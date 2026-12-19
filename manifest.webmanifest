@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "말문클릭 3D 한국어 타운 — 장소별 3D 방탈출",
+  "short_name": "말문 3D 타운",
+  "description": "말하면 3D 아바타가 따라 하는 한국어 방탈출! ☕ 카페 탈출 · 🍽️ 식당 탈출 · ✈️ 공항 탈출. 스탬프 10개를 모아 EXIT 문을 열어요!",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff7ec",
+  "theme_color": "#5a3418",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
