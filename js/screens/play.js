@@ -550,7 +550,7 @@ export function mountPlay(root, { room, onExit }) {
   // 데스크톱: 패널을 좌측 카드로
   if (window.innerWidth >= 981) panel.classList.add('desktop');
 
-  return { cleanup, debug: { state, get question() { return currentQ; }, get round() { return round; }, get actions() { return actions; }, get cafe() { return cafe; }, get avatar() { return avatar; } } };
+  return { cleanup, debug: { state, engine, get question() { return currentQ; }, get round() { return round; }, get actions() { return actions; }, get cafe() { return cafe; }, get avatar() { return avatar; } } };
 }
 
 function shuffle(arr) {
