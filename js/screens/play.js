@@ -314,6 +314,8 @@ export function mountPlay(root, { room, onExit }) {
         <div class="mission-tr">${esc(t('play.avatarDoing'))}</div>
       </div>
       <div class="pp-progress"><i style="width:${(state.stamps / goal) * 100}%"></i></div>`;
+    panel.scrollTop = 0;
+    requestAnimationFrame(() => { panel.scrollTop = 0; });
     setBubble(`${a.emoji} ${t('play.avatarDoing')}`);
     avatar.faceTo(0, 0, true);
     avatar.play(a.anim, {
@@ -372,6 +374,8 @@ export function mountPlay(root, { room, onExit }) {
         <div class="quiz-feedback" id="pg-fb"></div>
       </div>
       <div class="pp-progress"><i style="width:${(state.stamps / goal) * 100}%"></i></div>`;
+    panel.scrollTop = 0;
+    requestAnimationFrame(() => { panel.scrollTop = 0; });
     setBubble(t('play.quizPrompt'));
     const opts = panel.querySelectorAll('.quiz-opt');
     opts.forEach((btn) => btn.addEventListener('click', () => answerQuiz(q, Number(btn.dataset.i), opts)));
