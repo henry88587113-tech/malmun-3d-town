@@ -27,6 +27,7 @@ export function exportExcel() {
     ['총 플레이 수', stats.playsCount],
     ['총 학습 시간(분)', Math.round(stats.ms / 60000)],
     ['평균 정답률(%)', stats.acc],
+    ['평균 음성 발화 정확도(%)', stats.speechAcc],
     ['완주율(%)', stats.completionRate],
     ['평균 스탬프 달성률(%)', stats.stampRate],
     ['전체 정답 수', stats.totalCorrect],
@@ -39,16 +40,17 @@ export function exportExcel() {
   ws1['!cols'] = [{ wch: 30 }, { wch: 28 }];
 
   // 2) 학생별
-  const s2 = [['학생', '플레이 수', '총 시간(분)', '평균 점수', '스탬프 달성률(%)', '정답률(%)', '완주 수', '최근 활동', '취약 영역', '강한 영역']];
+  const s2 = [['학생', '플레이 수', '총 시간(분)', '총점', '평균 점수', '스탬프 달성률(%)', '정답률(%)', '발화 정확도(%)', '완주 수', '최근 활동', '취약 영역', '취약 표현', '강한 영역']];
   stats.students.forEach((s) => {
     s2.push([
-      s.name, s.plays, Math.round(s.ms / 60000), s.avgScore, s.stampRate, s.acc, s.completed,
+      s.name, s.plays, Math.round(s.ms / 60000), s.scoreTotal || 0, s.avgScore, s.stampRate, s.acc, s.speechAcc == null ? '—' : s.speechAcc, s.completed,
       fmt(s.last), s.weak.map((c) => `${catName(c.cat)} ${c.pct}%`).join(' / ') || '—',
+      s.weakExpr.map((e) => e.label).join(' / ') || '—',
       s.strong.map((c) => `${catName(c.cat)} ${c.pct}%`).join(' / ') || '—',
     ]);
   });
   const ws2 = window.XLSX.utils.aoa_to_sheet(s2);
-  ws2['!cols'] = [{ wch: 16 }, { wch: 9 }, { wch: 12 }, { wch: 10 }, { wch: 16 }, { wch: 11 }, { wch: 8 }, { wch: 18 }, { wch: 30 }, { wch: 30 }];
+  ws2['!cols'] = [{ wch: 16 }, { wch: 9 }, { wch: 12 }, { wch: 8 }, { wch: 10 }, { wch: 16 }, { wch: 11 }, { wch: 13 }, { wch: 8 }, { wch: 18 }, { wch: 30 }, { wch: 30 }, { wch: 30 }];
 
   // 3) 전체 이력
   const s3 = [['시간', '학습자', '방 코드', '장소', '레벨', '스탬프', '목표', '점수', '정답', '문제 수', '시간(초)', '완주', '문제별 결과']];

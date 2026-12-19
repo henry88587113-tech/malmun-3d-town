@@ -418,12 +418,36 @@ export function createAvatar(opts = {}) {
     if (dist < 0.05) { onArrive && onArrive(); return; }
     move.active = true; move.from.copy(from); move.to.set(x, from.y, z);
     move.t = 0; move.startT = null; move.dur = Math.max(0.35, dist / speed); move.onArrive = onArrive;
+    faceTargetY = null;
     anim = { name: 'walk', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
     setProps([]);
   }
+  // 자유 이동 시작 시 자동 이동(walkTo)을 즉시 취소
+  function cancelMove() {
+    move.active = false; move.onArrive = null;
+    if (anim.name === 'walk' && !anim.dur) {
+      anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+    }
+  }
+  // 제자리 걷기 애니메이션 on/off (키·방향패드·음성 이동에서 사용). 행동 애니메이션(유한 길이)은 방해하지 않음
+  function setWalking(on) {
+    if (on) {
+      if (anim.name !== 'walk' && !anim.dur) {
+        anim = { name: 'walk', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+        setProps([]);
+      }
+    } else if (anim.name === 'walk' && !move.active) {
+      anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
+    }
+  }
+  // 이동 방향으로 부드럽게 회전 (자유 이동용)
+  function faceDir(angle, dt = 0.16) {
+    faceTargetY = null;
+    root.rotation.y = lerpAngle(root.rotation.y, angle, Math.min(1, dt * 10));
+  }
   function faceTo(x, z, smooth = true) {
     const a = Math.atan2(x - root.position.x, z - root.position.z);
-    if (!smooth) { root.rotation.y = a; return; }
+    if (!smooth) { faceTargetY = null; root.rotation.y = a; return; }
     target.rootRotY = a;
     anim = { ...anim, faceTarget: a };
     faceTargetY = a;
@@ -445,6 +469,7 @@ export function createAvatar(opts = {}) {
       if (k >= 1) {
         move.active = false;
         const cb = move.onArrive; move.onArrive = null;
+        if (anim.name === 'walk') anim = { name: 'idle', t: 0, dur: 0, onEnd: null, loop: true, startT: null };
         if (cb) cb();
       }
     }
@@ -453,7 +478,7 @@ export function createAvatar(opts = {}) {
     const at = Math.max(0, t - anim.startT);
     const p = { ...IDLE };
     const fn = ANIMS[anim.name] || ANIMS.idle;
-    const ph = anim.dur ? Math.min(1, at / anim.dur) : (at * 0.5) % 1;
+    const ph = anim.dur ? Math.min(1, at / anim.dur) : (anim.name === 'walk' ? (at * 1.85) % 1 : (at * 0.5) % 1);
     fn(p, ph, t);
     // 부드럽게 보간
     const s = Math.min(1, dt * (anim.name === 'walk' ? 14 : 10));
@@ -499,5 +524,9 @@ export function createAvatar(opts = {}) {
   root.position.set(0, 0, 0);
   root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
 
-  return { root, play, stop, walkTo, faceTo, update, props, get animName() { return anim.name; }, get animT() { return anim.t; }, get animDur() { return anim.dur; }, setShirtColor(c) { mShirt.color.set(c); } };
+  return {
+    root, play, stop, walkTo, faceTo, faceDir, cancelMove, setWalking, update, props,
+    get animName() { return anim.name; }, get animT() { return anim.t; }, get animDur() { return anim.dur; }, get moveActive() { return move.active; },
+    setShirtColor(c) { mShirt.color.set(c); },
+  };
 }

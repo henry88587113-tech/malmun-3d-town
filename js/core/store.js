@@ -47,6 +47,15 @@ export function savePlay(play) {
   write(K_PLAYS, all.slice(0, 1500));
   return play;
 }
+// 관리자 샘플(데모) 데이터 일괄 저장 / 초기화
+export function savePlaysBulk(plays) {
+  const real = listPlays().filter((p) => !p.demo);
+  const merged = [...real, ...plays];
+  merged.sort((a, b) => new Date(b.endedAt || b.startedAt || 0) - new Date(a.endedAt || a.startedAt || 0));
+  write(K_PLAYS, merged.slice(0, 1500));
+  return merged.length;
+}
+export function clearDemoPlays() { write(K_PLAYS, listPlays().filter((p) => !p.demo)); }
 export function clearAll() { write(K_PLAYS, []); write(K_ROOMS, []); write(K_CUSTOM, []); }
 
 // ---------- 직접 추가 문제 ----------
@@ -61,38 +70,64 @@ export function addCustom(q) {
 }
 export function deleteCustom(id) { write(K_CUSTOM, listCustom().filter((q) => q.id !== id)); }
 
+// 음성 발화 정확도(%) — 저장된 값이 있으면 그대로, 없으면 첫 시도 성공률(스탬프 / (스탬프 + 실패 시도))로 계산
+export function speechAccOf(p) {
+  if (!p) return null;
+  if (typeof p.speechAcc === 'number' && !Number.isNaN(p.speechAcc)) return Math.max(0, Math.min(100, Math.round(p.speechAcc)));
+  if (p.mode === 'quiz') return null;
+  const ok = Number(p.stamps) || 0, tries = Number(p.attempts) || 0;
+  if (!ok && !tries) return null;
+  return Math.max(0, Math.min(100, Math.round((ok / (ok + tries)) * 100)));
+}
+
 // ---------- 집계 ----------
 export function computeStats(plays = listPlays()) {
   const learners = new Map();
   let correct = 0, total = 0, ms = 0, completed = 0, stampSum = 0, stampGoalSum = 0;
+  let speechSum = 0, speechN = 0, demoPlays = 0;
   const catMap = new Map();
   plays.forEach((p) => {
     correct += p.correct || 0; total += p.total || 0; ms += p.durationMs || 0;
     if (p.completed) completed++;
+    if (p.demo) demoPlays++;
     stampSum += p.stamps || 0; stampGoalSum += p.goal || 0;
+    const sa = speechAccOf(p);
+    if (sa != null) { speechSum += sa; speechN++; }
     (p.answers || []).forEach((a) => {
       if (!catMap.has(a.cat)) catMap.set(a.cat, { cat: a.cat, correct: 0, total: 0 });
       const c = catMap.get(a.cat); c.total++; if (a.correct) c.correct++;
     });
     const name = p.learner || '—';
-    if (!learners.has(name)) learners.set(name, { name, plays: 0, ms: 0, scoreSum: 0, correct: 0, total: 0, stamps: 0, goal: 0, last: null, completed: 0, cats: new Map() });
+    if (!learners.has(name)) learners.set(name, { name, plays: 0, ms: 0, scoreSum: 0, correct: 0, total: 0, stamps: 0, goal: 0, last: null, completed: 0, cats: new Map(), speechSum: 0, speechN: 0, demoPlays: 0, realPlays: 0, expr: new Map() });
     const L = learners.get(name);
     L.plays++; L.ms += p.durationMs || 0; L.scoreSum += p.score || 0; L.stamps += p.stamps || 0; L.goal += p.goal || 0;
     L.correct += p.correct || 0; L.total += p.total || 0;
     if (p.completed) L.completed++;
+    if (p.demo) L.demoPlays++; else L.realPlays++;
+    if (sa != null) { L.speechSum += sa; L.speechN++; }
     if (!L.last || new Date(p.endedAt) > new Date(L.last)) L.last = p.endedAt;
     (p.answers || []).forEach((a) => {
       if (!L.cats.has(a.cat)) L.cats.set(a.cat, { cat: a.cat, correct: 0, total: 0 });
       const c = L.cats.get(a.cat); c.total++; if (a.correct) c.correct++;
+      if (!a.correct) {
+        const lb = a.label || a.qid;
+        if (!L.expr.has(lb)) L.expr.set(lb, { label: lb, cat: a.cat, wrong: 0, total: 0 });
+        const e = L.expr.get(lb); e.wrong++; e.total++;
+      } else if (L.expr.has(a.label || a.qid)) {
+        L.expr.get(a.label || a.qid).total++;
+      }
     });
   });
   const cats = [...catMap.values()].map((c) => ({ ...c, pct: c.total ? Math.round((c.correct / c.total) * 100) : 0 })).sort((a, b) => a.pct - b.pct);
   const students = [...learners.values()].map((L) => {
     const sc = [...L.cats.values()].map((c) => ({ ...c, pct: c.total ? Math.round((c.correct / c.total) * 100) : 0 })).sort((a, b) => a.pct - b.pct);
     return {
-      name: L.name, plays: L.plays, ms: L.ms, avgScore: L.plays ? Math.round(L.scoreSum / L.plays) : 0,
+      name: L.name, plays: L.plays, ms: L.ms, avgScore: L.plays ? Math.round(L.scoreSum / L.plays) : 0, scoreTotal: L.scoreSum,
       acc: L.total ? Math.round((L.correct / L.total) * 100) : 0, stampRate: L.goal ? Math.round((L.stamps / L.goal) * 100) : 0,
       stamps: L.stamps, goal: L.goal, last: L.last, completed: L.completed, cats: sc,
+      speechAcc: L.speechN ? Math.round(L.speechSum / L.speechN) : null,
+      demoPlays: L.demoPlays, realPlays: L.realPlays, isDemo: L.demoPlays > 0 && L.realPlays === 0,
+      weakExpr: [...L.expr.values()].sort((a, b) => b.wrong - a.wrong || a.label.localeCompare(b.label)).slice(0, 4),
       weak: sc.filter((c) => c.total >= 2 && c.pct < 70).slice(0, 3),
       strong: [...sc].reverse().filter((c) => c.total >= 2 && c.pct >= 85).slice(0, 3),
     };
@@ -103,6 +138,7 @@ export function computeStats(plays = listPlays()) {
     acc: total ? Math.round((correct / total) * 100) : 0,
     completionRate: plays.length ? Math.round((completed / plays.length) * 100) : 0,
     stampRate: stampGoalSum ? Math.round((stampSum / stampGoalSum) * 100) : 0,
-    totalCorrect: correct, totalQuestions: total,
+    speechAcc: speechN ? Math.round(speechSum / speechN) : 0, speechCount: speechN,
+    totalCorrect: correct, totalQuestions: total, demoPlays, realPlays: plays.length - demoPlays,
   };
 }

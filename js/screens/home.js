@@ -11,7 +11,7 @@ export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('mm3d_level') === 'inter' ? 'inter' : 'beginner';
 
   root.innerHTML = `
-  ${header('home')}
+  ${header('lobby')}
   <div class="wrap">
     <section class="hero">
       <div class="hero-bg" style="background-image:url('./assets/cafe-hero.jpg')"></div>
@@ -22,6 +22,7 @@ export function mountHome(root, { rerender }) {
         <p class="lead">${esc(t('home.lead'))}</p>
         <div class="hero-cta">
           <button class="btn btn-amber btn-big" id="home-start">${esc(t('home.ctaStart'))}</button>
+          <button class="btn btn-blue btn-big" id="home-quiz">📝 ${esc(t('nav.quizOnly'))}</button>
           <a class="btn btn-white btn-big" href="#/create">${esc(t('home.ctaCreate'))}</a>
         </div>
         <div class="hero-stats">
@@ -129,6 +130,7 @@ export function mountHome(root, { rerender }) {
   renderActions();
 
   root.querySelector('#home-start').addEventListener('click', () => startDemo(level));
+  root.querySelector('#home-quiz').addEventListener('click', () => { location.hash = `#/quiz?level=${level}`; });
   root.querySelector('#home-how').addEventListener('click', openHowTo);
 
   // 장소 카드

@@ -81,14 +81,14 @@ export const INTER_QUESTIONS = [
 
   // 요청 표현 (request)
   { id: 'ir1', cat: 'request', show: '영수증 주세요', promptKey: 'play.quizMeaningPrompt', options: ['🧾 영수증을 달라고 해요', '🍬 설탕을 달라고 해요', '🥤 빨대를 달라고 해요'], answer: 0, tts: '영수증 주세요' },
-  { id: 'ir2', cat: 'request', show: '빨대 주세요', promptKey: 'play.quizMeaningPrompt', options: ['🥤 음료수를 빨대로 마셔요', '🍰 케이크를 먹어요', '💳 계산을 해요'], answer: 0, tts: '빨대 주세요' },
+  { id: 'ir2', cat: 'request', show: '빨대 주세요', promptKey: 'play.quizMeaningPrompt', options: ['🥤 빨대를 달라고 해요', '🍰 케이크를 달라고 해요', '🧾 영수증을 달라고 해요'], answer: 0, tts: '빨대 주세요' },
   { id: 'ir3', cat: 'request', show: '와이파이 비밀번호가 뭐예요?', promptKey: 'play.quizMeaningPrompt', options: ['📶 인터넷 비밀번호를 물어봐요', '💳 돈을 물어봐요', '🕐 시간을 물어봐요'], answer: 0, tts: '와이파이 비밀번호가 뭐예요' },
   { id: 'ir4', cat: 'request', show: '자리 옮겨도 돼요?', promptKey: 'play.quizMeaningPrompt', options: ['다른 자리로 가도 돼요?', '여기 앉으면 안 돼요?', '계산해도 돼요?'], answer: 0, tts: '자리 옮겨도 돼요' },
   { id: 'ir5', cat: 'request', show: '트레이 정리해 주세요', promptKey: 'play.quizMeaningPrompt', options: ['🍽️ 쟁반을 치워 달라고 해요', '☕ 커피를 더 달라고 해요', '🧾 영수증을 달라고 해요'], answer: 0, tts: '트레이 정리해 주세요' },
   { id: 'ir6', cat: 'request', show: '물 좀 더 ___', promptKey: 'play.quizBlankPrompt', options: ['주세요', '먹어요', '자요'], answer: 0, tts: '물 좀 더 주세요' },
 
   // 장소·시설 (place)
-  { id: 'ip1', cat: 'place', show: '카페 문에 쓰여 있는 영어: ___', promptKey: 'play.quizBlankPrompt', options: ['EXIT', 'OPEN', 'MENU'], answer: 0, tts: 'EXIT' },
+  { id: 'ip1', cat: 'place', show: '출구 문에 크게 쓰여 있는 영어: ___', promptKey: 'play.quizBlankPrompt', options: ['EXIT', 'OPEN', 'MENU'], answer: 0, tts: 'EXIT' },
   { id: 'ip2', cat: 'place', show: '음료를 받고 계산하는 곳: ___', promptKey: 'play.quizMeaningPrompt', options: ['카운터', '화장실', '테라스'], answer: 0, tts: '카운터' },
   { id: 'ip3', cat: 'place', show: '손을 씻으러 가는 곳: ___', promptKey: 'play.quizMeaningPrompt', options: ['화장실', '주방', '출구'], answer: 0, tts: '화장실' },
   { id: 'ip4', cat: 'place', show: '카페 메뉴가 적혀 있는 판: ___', promptKey: 'play.quizMeaningPrompt', options: ['메뉴판', '영수증', '진동벨'], answer: 0, tts: '메뉴판' },
@@ -154,13 +154,15 @@ function buildPickQuestion(item, cat, lang, rng, poolItems) {
   };
 }
 
-function buildChoiceQuestion(q, level) {
-  const opts = [...q.options];
+function buildChoiceQuestion(q, level, rng = Math.random) {
+  // 보기 순서 셔플 — 정답이 항상 첫 번째에 나오지 않게 한다
+  const correctText = q.options[q.answer];
+  const opts = shuffle([...q.options], rng);
   return {
     id: q.id, cat: q.cat || 'custom', level: q.level || level, kind: 'choice',
     show: { type: 'text', value: q.show }, promptKey: q.promptKey || 'play.quizBlankPrompt',
     promptText: q.promptText || null,
-    options: opts, answer: q.answer, answerText: opts[q.answer], tts: q.tts || q.show, essential: false,
+    options: opts, answer: Math.max(0, opts.indexOf(correctText)), answerText: correctText, tts: q.tts || q.show, essential: false,
   };
 }
 
@@ -175,7 +177,7 @@ export function generateRound(opts = {}) {
   if (level === 'inter') {
     const pool = [...INTER_QUESTIONS, ...custom.filter((q) => q.level !== 'beginner')];
     const picked = shuffle(pool, rng).slice(0, Math.min(count, pool.length));
-    return picked.map((q) => buildChoiceQuestion(q, 'inter'));
+    return picked.map((q) => buildChoiceQuestion(q, 'inter', rng));
   }
 
   // ----- 초보: 고정 필수 세트(숫자·요일·색상·기본 단어) 무조건 포함 + 카페 단어 + 직접 추가 문제 -----
@@ -221,7 +223,7 @@ export function generateRound(opts = {}) {
   // 표시 순서도 완전 랜덤 셔플
   const ordered = shuffle(chosen, rng);
   return ordered.map((c) => {
-    if (c.custom) return buildChoiceQuestion(c.custom, 'beginner');
+    if (c.custom) return buildChoiceQuestion(c.custom, 'beginner', rng);
     const pool = { number: NUMBER_ITEMS, day: DAY_ITEMS, color: COLOR_ITEMS, basic: BASIC_ITEMS, cafe: CAFE_ITEMS }[c.cat];
     return buildPickQuestion(c.item, c.cat, lang, rng, pool);
   });

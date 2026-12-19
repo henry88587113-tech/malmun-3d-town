@@ -3,8 +3,9 @@ import { mountHome } from './screens/home.js';
 import { mountCreate } from './screens/create.js';
 import { mountAdmin } from './screens/admin.js';
 import { mountPlay } from './screens/play.js';
+import { mountQuizOnly } from './screens/quizonly.js';
 import { closeModal } from './core/ui.js';
-import { getLang } from './core/i18n.js';
+import { getLang, t } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
 import * as store from './core/store.js';
 
@@ -22,6 +23,7 @@ function parseHash() {
   if (path === '/' || path === '') return { name: 'home', query };
   if (path.match(/^\/create\/?$/)) return { name: 'create', query };
   if (path.match(/^\/admin\/?$/)) return { name: 'admin', query };
+  if (path.match(/^\/quiz\/?$/)) return { name: 'quiz', query };
   if ((m = path.match(/^\/play\/([A-Za-z0-9_-]+)\/?$/))) return { name: 'play', query, params: { code: m[1] } };
   if (path.match(/^\/play\/?$/)) return { name: 'play', query, params: {} };
   return { name: 'home', query };
@@ -33,6 +35,7 @@ function render() {
   document.body.classList.remove('play-mode');
   const route = parseHash();
   current = route;
+  window.__mmRoute = route.name;
   const rerender = () => render();
 
   if (route.name === 'play') {
@@ -42,12 +45,12 @@ function render() {
     if (!room) {
       room = {
         code: route.params.code || 'DEMO', place: 'cafe', people: 'solo', level: route.query.level === 'inter' ? 'inter' : 'beginner',
-        goal: Number(route.query.goal) || 10, learner: route.query.name || store.getSavedName() || '—', demo: true,
+        goal: Number(route.query.goal) || 10, learner: route.query.name || store.getSavedName() || t('play.guest'), demo: true,
       };
     }
     if (route.query.level) room = { ...room, level: route.query.level === 'inter' ? 'inter' : 'beginner' };
     if (route.query.goal) room = { ...room, goal: Number(route.query.goal) || 10 };
-    room = { ...room, learner: room.name || room.learner || store.getSavedName() || '—' };
+    room = { ...room, learner: room.name || room.learner || store.getSavedName() || t('play.guest') };
     const inst = mountPlay(root, { room, onExit: () => { location.hash = '#/'; } });
     cleanup = () => inst.cleanup();
     window.__mmPlay = inst;
@@ -56,11 +59,10 @@ function render() {
 
   if (route.name === 'create') { mountCreate(root, { rerender }); cleanup = null; }
   else if (route.name === 'admin') { mountAdmin(root, { rerender }); cleanup = null; }
+  else if (route.name === 'quiz') { document.body.classList.remove('play-mode'); cleanup = mountQuizOnly(root, { rerender, query: route.query }); return; }
   else { mountHome(root, { rerender }); cleanup = null; }
 
   window.scrollTo({ top: 0, behavior: 'auto' });
-  // 라우트 디버그
-  window.__mmRoute = route.name;
 }
 
 window.addEventListener('hashchange', render);

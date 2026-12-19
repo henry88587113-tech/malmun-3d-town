@@ -4,10 +4,15 @@ import { openModal, closeModal } from '../core/ui.js';
 import { PHOTO_SOURCES, CODE_SOURCES } from '../data/sources.js';
 import { installButtonHtml, mountInstallButtons } from '../core/pwa.js';
 
-export function header(active = 'home') {
+// PLAY ON 3D 통합 메인 허브 — 상단 "🏠 홈" 버튼이 연결되는 곳
+export const HUB_URL = 'https://henry88587113-tech.github.io/playon-3d/#/';
+
+export function header(active = 'lobby') {
   const nav = [
-    ['home', '#/', `🏠 ${t('nav.home')}`],
+    ['hub', HUB_URL, `🏠 ${t('nav.home')}`, 'hub'],
+    ['lobby', '#/', `☕ ${t('nav.lobby')}`],
     ['create', '#/create', t('nav.create')],
+    ['quiz', '#/quiz', `📝 ${t('nav.quizOnly')}`],
     ['admin', '#/admin', t('nav.admin')],
   ];
   return `
@@ -17,7 +22,7 @@ export function header(active = 'home') {
       <span>말문클릭 3D 한국어 타운<small>MALMUN CLICK · 3D KOREAN TOWN</small></span>
     </a>
     <nav class="topnav">
-      ${nav.map(([id, href, label]) => `<a href="${href}" class="${active === id ? 'on' : ''}">${esc(label)}</a>`).join('')}
+      ${nav.map(([id, href, label, ext]) => `<a href="${href}" class="${active === id ? 'on' : ''}${ext ? ' hub-link' : ''}"${ext ? ' data-hub="1"' : ''}>${esc(label)}</a>`).join('')}
       <a href="javascript:void(0)" id="nav-how">${esc(t('nav.guide'))}</a>
     </nav>
     <span class="spacer"></span>

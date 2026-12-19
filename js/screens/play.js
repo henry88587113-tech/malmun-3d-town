@@ -6,11 +6,15 @@ import { t, pick, getLang, esc } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound } from '../data/quiz.js';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
+import { parseCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js';
 import { CATEGORY_KEYS } from '../data/quiz.js';
 import * as sfx from '../core/sfx.js';
 import { speak, stopSpeak } from '../core/tts.js';
 import * as store from '../core/store.js';
-import { pwaButton } from './common.js';
+import { pwaButton, HUB_URL } from './common.js';
+
+const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const WALK_BOUNDS = { minX: -7.0, maxX: 7.0, minZ: -5.5, maxZ: 5.5 };
 
 const SPOTS = [
   { x: 1.2, z: 2.1 }, { x: 3.4, z: 2.3 }, { x: 5.0, z: 1.7 }, { x: 2.0, z: 0.5 }, { x: 4.6, z: 0.1 },
@@ -23,7 +27,7 @@ export function mountPlay(root, { room, onExit }) {
   const level = params.level === 'inter' ? 'inter' : 'beginner';
   const goal = Math.max(3, Math.min(12, Number(params.goal) || 10));
   const place = params.place || 'cafe';
-  const learner = params.learner || store.getSavedName() || '—';
+  const learner = params.learner || store.getSavedName() || t('play.guest');
   const roomCode = params.code || 'DEMO';
 
   // ---------- 상태 ----------
@@ -39,10 +43,21 @@ export function mountPlay(root, { room, onExit }) {
   let cancelled = false;
   let currentQ = null;
 
+  // 자유 이동 상태 (WASD · 방향키 · 바닥 클릭 · 방향 패드 · 음성 명령)
+  const move = {
+    keys: new Set(),
+    pad: { x: 0, y: 0, active: false },
+    walk: null,      // { dirX, dirZ, until, onDone } — 음성 방향 이동
+    target: null,    // { x, z, onDone } — 바닥 클릭 · 음성 목적지 이동
+    moving: false,
+    speed: 2.75,
+  };
+
   // ---------- HTML ----------
   root.innerHTML = `
   <div class="play-page">
     <div class="play-top">
+      <a class="pt-btn pt-home" id="pg-hub" href="${HUB_URL}">🏠 ${esc(t('nav.home'))}</a>
       <button class="pt-btn" id="pg-back">${esc(t('play.leave'))}</button>
       <span class="pt-title">${esc(t('place.' + place))}</span>
       <span class="pt-pill hide-sm">${esc(t('play.room'))} <b>${esc(roomCode)}</b></span>
@@ -58,7 +73,33 @@ export function mountPlay(root, { room, onExit }) {
       <div class="level-badge ${level}" id="pg-level">${esc(level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${goal}${esc(t('create.stampsUnit'))}</div>
       <div class="exit-hint" id="pg-exit">${esc(t('play.exitLocked'))}</div>
       <div class="stamp-bar" id="pg-stamps"></div>
+      <div class="move-hint" id="pg-movehint">${esc(t('play.moveHint'))}</div>
       <div class="assistant-bubble" id="pg-bubble">${esc(t('play.sayThis'))}</div>
+      <div class="move-dock" id="pg-movedock">
+        <div class="move-pad" id="pg-pad" role="group" aria-label="${esc(t('play.movePad'))}">
+          <button type="button" class="mp-btn mp-up" data-dir="up" aria-label="${esc(t('play.moveUp'))}">▲</button>
+          <button type="button" class="mp-btn mp-left" data-dir="left" aria-label="${esc(t('play.moveLeft'))}">◀</button>
+          <button type="button" class="mp-btn mp-center" data-dir="stop" aria-label="${esc(t('play.moveStop'))}">⏹</button>
+          <button type="button" class="mp-btn mp-right" data-dir="right" aria-label="${esc(t('play.moveRight'))}">▶</button>
+          <button type="button" class="mp-btn mp-down" data-dir="down" aria-label="${esc(t('play.moveBack'))}">▼</button>
+        </div>
+      </div>
+      <div class="voice-dock" id="pg-voicedock">
+        <div class="voice-panel" id="pg-voicepanel" hidden>
+          <div class="vp-head">
+            <b>🎤 ${esc(t('play.voiceTitle'))}</b>
+            <button type="button" class="vp-close" id="pg-voice-close" aria-label="${esc(t('common.close'))}">✕</button>
+          </div>
+          <div class="vp-ex">${esc(t('play.voiceEx'))}</div>
+          <button type="button" class="vp-mic" id="pg-voice-mic">🎙️ ${esc(t('play.voiceMic'))}</button>
+          <div class="vp-sub">${esc(t('play.voiceActionLabel'))}</div>
+          <div class="vp-chips" id="pg-voice-actions"></div>
+          <div class="vp-sub">${esc(t('play.voiceMoveLabel'))}</div>
+          <div class="vp-chips" id="pg-voice-moves"></div>
+          <div class="vp-heard" id="pg-voice-heard"></div>
+        </div>
+        <button type="button" class="voice-toggle" id="pg-voice-toggle" aria-expanded="false">🎤 ${esc(t('play.voiceToggle'))}</button>
+      </div>
     </div>
     <div class="play-panel" id="pg-panel"></div>
   </div>`;
@@ -69,6 +110,8 @@ export function mountPlay(root, { room, onExit }) {
   const bubble = root.querySelector('#pg-bubble');
   const stampBar = root.querySelector('#pg-stamps');
   const exitHint = root.querySelector('#pg-exit');
+  const voicePanel = root.querySelector('#pg-voicepanel');
+  const voiceToggle = root.querySelector('#pg-voice-toggle');
 
   // ---------- 3D ----------
   const engine = createEngine(canvasWrap);
@@ -86,6 +129,7 @@ export function mountPlay(root, { room, onExit }) {
     startDist: isSmall ? 7.6 : 6.2, minDist: 3.4, maxDist: isSmall ? 9.0 : 7.2, maxPolar: 1.5, minPolar: 0.6,
   });
   engine.onUpdate((dt, time) => {
+    updateMove(dt, time);
     avatar.update(dt, time);
     cafe.update(dt, time);
     // 카메라 목표를 아바타 쪽으로 부드럽게
@@ -101,6 +145,354 @@ export function mountPlay(root, { room, onExit }) {
     cam.position.y = Math.max(0.9, Math.min(3.7, cam.position.y));
     cam.lookAt(tgt);
   });
+
+  // ---------- 자유 이동: WASD · 방향키 · 바닥 클릭 · 방향 패드 · 음성 명령 ----------
+  function camBasis() {
+    const cam = engine.camera;
+    const tgt = orbit.state.target;
+    let fx = tgt.x - cam.position.x, fz = tgt.z - cam.position.z;
+    const len = Math.hypot(fx, fz) || 1;
+    fx /= len; fz /= len;
+    return { fx, fz, rx: -fz, rz: fx };
+  }
+  function clampPos(x, z) {
+    return {
+      x: Math.max(WALK_BOUNDS.minX, Math.min(WALK_BOUNDS.maxX, x)),
+      z: Math.max(WALK_BOUNDS.minZ, Math.min(WALK_BOUNDS.maxZ, z)),
+    };
+  }
+  function stopAvatarWalk() {
+    move.moving = false;
+    if (!avatar.moveActive) avatar.setWalking(false);
+  }
+  function stopMoving() {
+    move.pad.active = false; move.pad.x = 0; move.pad.y = 0;
+    move.walk = null; move.target = null;
+    if (avatar.moveActive) avatar.cancelMove();
+    stopAvatarWalk();
+  }
+  function walkTarget(x, z, onDone = null) {
+    move.walk = null;
+    if (avatar.moveActive) avatar.cancelMove();
+    move.target = { x, z, onDone };
+  }
+  function startDirWalk(ix, iz, dist = 2.6, onDone = null) {
+    const b = camBasis();
+    let wx = b.rx * ix + b.fx * iz;
+    let wz = b.rz * ix + b.fz * iz;
+    const l = Math.hypot(wx, wz) || 1;
+    move.target = null;
+    if (avatar.moveActive) avatar.cancelMove();
+    move.walk = { dirX: wx / l, dirZ: wz / l, distLeft: dist, onDone };
+  }
+
+  let lastMoveTs = 0;
+  function applyMove(wx, wz, step, rdt) {
+    const len = Math.hypot(wx, wz) || 1;
+    wx /= len; wz /= len;
+    const p = clampPos(avatar.root.position.x + wx * step, avatar.root.position.z + wz * step);
+    avatar.root.position.x = p.x;
+    avatar.root.position.z = p.z;
+    avatar.faceDir(Math.atan2(wx, wz), rdt);
+    avatar.setWalking(true);
+    move.moving = true;
+  }
+
+  function updateMove(dt) {
+    if (!state.running || cancelled) return;
+    // 느린 기기에서도 같은 실제 속도로 걷도록 실제 경과 시간(rdt) 사용
+    const nowTs = performance.now();
+    const rdt = lastMoveTs ? Math.min(0.3, (nowTs - lastMoveTs) / 1000) : dt;
+    lastMoveTs = nowTs;
+    const k = move.keys;
+    let ix = 0, iz = 0;
+    if (k.has('KeyW') || k.has('ArrowUp')) iz += 1;
+    if (k.has('KeyS') || k.has('ArrowDown')) iz -= 1;
+    if (k.has('KeyD') || k.has('ArrowRight')) ix += 1;
+    if (k.has('KeyA') || k.has('ArrowLeft')) ix -= 1;
+    if (move.pad.active) { ix += move.pad.x; iz += move.pad.y; }
+    const step = move.speed * rdt;
+    let moved = false;
+    if (ix !== 0 || iz !== 0) {
+      // 미션 카드·퀴즈·포커스와 무관하게 언제나 우선 이동
+      if (move.walk || move.target) { move.walk = null; move.target = null; }
+      if (cmdBusy) cancelCommands();
+      if (avatar.moveActive) avatar.cancelMove();
+      const b = camBasis();
+      const wx = b.rx * ix + b.fx * iz;
+      const wz = b.rz * ix + b.fz * iz;
+      applyMove(wx, wz, step, rdt);
+      moved = true;
+    } else if (move.walk) {
+      if (avatar.moveActive) avatar.cancelMove();
+      const w = move.walk;
+      const s = Math.min(w.distLeft, step);
+      w.distLeft -= s;
+      applyMove(w.dirX, w.dirZ, s, rdt);
+      moved = true;
+      if (w.distLeft <= 0.001) {
+        const cb = w.onDone; move.walk = null;
+        stopAvatarWalk();
+        if (cb) cb();
+      }
+    } else if (move.target) {
+      if (avatar.moveActive) avatar.cancelMove();
+      const dx = move.target.x - avatar.root.position.x;
+      const dz = move.target.z - avatar.root.position.z;
+      const d = Math.hypot(dx, dz);
+      if (d <= Math.max(0.12, step)) {
+        avatar.root.position.x = move.target.x;
+        avatar.root.position.z = move.target.z;
+        const cb = move.target.onDone; move.target = null;
+        stopAvatarWalk();
+        if (cb) cb();
+      } else {
+        applyMove(dx / d, dz / d, step, rdt);
+        moved = true;
+      }
+    }
+    if (!moved && move.moving) stopAvatarWalk();
+  }
+
+  // ---------- 키보드 (capture 단계 → 패널 포커스·전파와 무관하게 항상 동작) ----------
+  function isTypingTarget(el) {
+    if (!el) return false;
+    const tag = (el.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
+  }
+  function onKeyDown(e) {
+    if (cancelled) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isTypingTarget(e.target)) return;
+    if (!MOVE_KEY_CODES.has(e.code)) return;
+    move.keys.add(e.code);
+    if (e.code.startsWith('Arrow')) e.preventDefault();
+  }
+  function onKeyUp(e) { move.keys.delete(e.code); }
+  function onWindowBlur() { move.keys.clear(); releasePad(); }
+  function releasePad() {
+    move.pad.active = false; move.pad.x = 0; move.pad.y = 0;
+    root.querySelectorAll('.mp-btn.active').forEach((b) => b.classList.remove('active'));
+  }
+  window.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('keyup', onKeyUp, true);
+  window.addEventListener('blur', onWindowBlur);
+
+  // ---------- 바닥 클릭 이동 (raycast) ----------
+  const raycaster = new THREE.Raycaster();
+  const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const pointerDown = { x: 0, y: 0, t: 0, onCanvas: false };
+  const canvasEl = engine.renderer.domElement;
+  function onCanvasDown(e) {
+    pointerDown.x = e.clientX; pointerDown.y = e.clientY; pointerDown.t = performance.now(); pointerDown.onCanvas = true;
+  }
+  function onCanvasUp(e) {
+    if (!pointerDown.onCanvas) return;
+    pointerDown.onCanvas = false;
+    if (e.button != null && e.button !== 0) return;
+    const dist = Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y);
+    if (dist > 8 || performance.now() - pointerDown.t > 650) return; // 카메라 드래그는 이동으로 보지 않음
+    const rect = canvasEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(new THREE.Vector2(nx, ny), engine.camera);
+    const pt = new THREE.Vector3();
+    if (!raycaster.ray.intersectPlane(floorPlane, pt)) return;
+    const p = clampPos(pt.x, pt.z);
+    let tx = p.x, tz = p.z;
+    markers.forEach((m) => { if (Math.hypot(m.spot.x - p.x, m.spot.z - p.z) < 0.7) { tx = m.spot.x; tz = m.spot.z + 0.5; } });
+    if (cmdBusy) cancelCommands();
+    walkTarget(tx, tz);
+    move.keys.clear();
+  }
+  canvasEl.addEventListener('pointerdown', onCanvasDown);
+  canvasEl.addEventListener('pointerup', onCanvasUp);
+
+  // ---------- 화면 위 방향 패드 (PC·모바일 겸용, 꾹 누르면 계속 · 톡 누르면 한 걸음) ----------
+  const PAD_DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
+  let padHold = null;
+  root.querySelectorAll('#pg-pad .mp-btn').forEach((btn) => {
+    const dir = btn.dataset.dir;
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (dir === 'stop') {
+        stopMoving(); if (cmdBusy) cancelCommands();
+        btn.classList.add('active');
+        return;
+      }
+      const v = PAD_DIRS[dir]; if (!v) return;
+      if (cmdBusy) cancelCommands();
+      if (move.walk || move.target) { move.walk = null; move.target = null; }
+      move.pad.x = v[0]; move.pad.y = v[1]; move.pad.active = true;
+      padHold = { dir, startT: performance.now() };
+      btn.classList.add('active');
+    });
+    const end = () => {
+      btn.classList.remove('active');
+      if (dir === 'stop' || !padHold || padHold.dir !== dir) return;
+      const held = performance.now() - padHold.startT;
+      padHold = null;
+      move.pad.active = false; move.pad.x = 0; move.pad.y = 0;
+      if (held < 190) {
+        const v = PAD_DIRS[dir];
+        if (v) startDirWalk(v[0], v[1], 1.1);
+      }
+    };
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointercancel', () => { btn.classList.remove('active'); if (padHold && padHold.dir === dir) { padHold = null; releasePad(); } });
+    btn.addEventListener('pointerleave', () => { if (padHold && padHold.dir === dir) { padHold = null; releasePad(); } });
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
+  // ---------- 음성 이동·동작 명령 (Web Speech API + 폴백 빠른 명령 버튼) ----------
+  const cmdQueue = [];
+  let cmdBusy = false;
+  let cmdRecog = null;
+  let cmdListening = false;
+  const voiceHeardEl = root.querySelector('#pg-voice-heard');
+  const voiceMicBtn = root.querySelector('#pg-voice-mic');
+
+  function setVoicePanel(open) {
+    voicePanel.hidden = !open;
+    voiceToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    voiceToggle.classList.toggle('on', open);
+  }
+  voiceToggle.addEventListener('click', () => setVoicePanel(voicePanel.hidden));
+  root.querySelector('#pg-voice-close').addEventListener('click', () => setVoicePanel(false));
+
+  function renderVoiceChips() {
+    root.querySelector('#pg-voice-moves').innerHTML = quickMoveCommands()
+      .map((c) => `<button type="button" class="vp-chip ${c.kind === 'stop' ? 'stop' : ''}" data-cmd="${esc(c.id)}">${esc(c.chip)}</button>`).join('');
+    root.querySelector('#pg-voice-actions').innerHTML = quickActionCommands()
+      .map((c) => `<button type="button" class="vp-chip action" data-cmd="${esc(c.id)}">${esc(c.chip)}</button>`).join('');
+    root.querySelectorAll('.vp-chip').forEach((b) => b.addEventListener('click', () => {
+      const cmd = findQuickCommand(b.dataset.cmd);
+      if (!cmd) return;
+      if (voiceHeardEl) voiceHeardEl.textContent = `👉 ${cmd.label}`;
+      // 버튼은 누르는 즉시 실행 — 진행 중인 음성 이동은 취소하고 새 명령을 바로 시작
+      cancelCommands();
+      stopMoving();
+      if (cmd.kind === 'stop') { setBubble(`⏹️ ${t('play.cmdStop')}`); return; }
+      runCommands([cmd]);
+    }));
+  }
+  renderVoiceChips();
+
+  function cancelCommands() {
+    cmdQueue.length = 0;
+    cmdBusy = false;
+  }
+  function runCommands(cmds) {
+    if (!cmds || !cmds.length) return;
+    if (cmds[0].kind === 'stop') {
+      // "멈춰"는 대기열을 비우고 즉시 정지
+      cancelCommands(); stopMoving();
+      setBubble(`⏹️ ${t('play.cmdStop')}`);
+      if (cmds.length > 1) { cmds.slice(1).forEach((c) => cmdQueue.push(c)); nextCommand(); }
+      return;
+    }
+    cmds.forEach((c) => cmdQueue.push(c));
+    if (!cmdBusy) nextCommand();
+  }
+  function nextCommand() {
+    if (cancelled) { cancelCommands(); return; }
+    const cmd = cmdQueue.shift();
+    if (!cmd) { cmdBusy = false; return; }
+    cmdBusy = true;
+    const done = (delay = 0) => { setTimeout(() => { if (!cancelled) nextCommand(); }, delay); };
+    if (cmd.kind === 'walk') {
+      setBubble(`👣 ${cmd.label}`);
+      startDirWalk(cmd.vec[0], cmd.vec[1], 2.6, () => done(60));
+    } else if (cmd.kind === 'goto') {
+      const d = DEST[cmd.dest];
+      if (!d) { done(0); return; }
+      setBubble(`${d.emoji} ${t('play.cmdGoing')} ${d.label}`);
+      walkTarget(d.x, d.z, () => done(80));
+    } else if (cmd.kind === 'stop') {
+      stopMoving();
+      setBubble(`⏹️ ${t('play.cmdStop')}`);
+      done(120);
+    } else if (cmd.kind === 'action') {
+      doCommandAction(cmd);
+      done(420);
+    } else done(0);
+  }
+  function doCommandAction(cmd) {
+    if (state.phase === 'mission') {
+      const cur = actions[state.idx];
+      if (cur && cur.id === cmd.actionId) { successAction(cmd.label); return; }
+    }
+    stopMoving();
+    avatar.faceTo(0, 0, true);
+    avatar.play(cmd.anim);
+    setBubble(`${cmd.emoji} ${cmd.ko}`);
+    sfx.sfxTap();
+  }
+  function handleCommandHeard(alts) {
+    const list = (Array.isArray(alts) ? alts : [alts]).filter(Boolean).map(String);
+    const text = list[0] || '';
+    if (voiceHeardEl) voiceHeardEl.textContent = text ? `🗣️ ${text}` : '';
+    if (!list.length) return;
+    if (state.phase === 'mission') {
+      const a = actions[state.idx];
+      if (a && list.some((x) => matchSpoken(x, a))) { successAction(text); return; }
+    }
+    for (const alt of list) {
+      const cmds = parseCommands(alt);
+      if (cmds.length) { runCommands(cmds); return; }
+    }
+    setBubble(`${t('play.cmdUnknown')}${text ? ` (${text})` : ''}`);
+  }
+  function stopCmdListen() {
+    if (cmdRecog) { try { cmdRecog.stop(); } catch (_) {} }
+    cmdListening = false;
+    if (voiceMicBtn) { voiceMicBtn.classList.remove('listening'); voiceMicBtn.textContent = `🎙️ ${t('play.voiceMic')}`; }
+  }
+  function startCmdListen() {
+    if (!recogSupported) {
+      toast(t('play.noSpeech'));
+      if (voiceHeardEl) voiceHeardEl.textContent = '💡 ' + t('play.voiceFallback');
+      return;
+    }
+    if (cmdListening) { stopCmdListen(); return; }
+    try {
+      cmdRecog = new SR();
+      cmdRecog.lang = 'ko-KR';
+      cmdRecog.interimResults = false;
+      cmdRecog.maxAlternatives = 4;
+      cmdRecog.continuous = false;
+      cmdRecog.onstart = () => {
+        cmdListening = true;
+        if (voiceMicBtn) { voiceMicBtn.classList.add('listening'); voiceMicBtn.textContent = `⏹️ ${t('play.voiceListening')}`; }
+      };
+      cmdRecog.onresult = (ev) => {
+        const alts = [];
+        for (let i = 0; i < ev.results.length; i++) for (let j = 0; j < ev.results[i].length; j++) alts.push(ev.results[i][j].transcript);
+        handleCommandHeard(alts);
+      };
+      cmdRecog.onerror = (e) => {
+        cmdListening = false;
+        if (voiceMicBtn) { voiceMicBtn.classList.remove('listening'); voiceMicBtn.textContent = `🎙️ ${t('play.voiceMic')}`; }
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          toast(t('play.noSpeech'));
+          if (voiceHeardEl) voiceHeardEl.textContent = '💡 ' + t('play.voiceFallback');
+        } else if (e.error === 'no-speech') {
+          if (voiceHeardEl) voiceHeardEl.textContent = t('play.tryAgain');
+        }
+      };
+      cmdRecog.onend = () => {
+        cmdListening = false;
+        if (voiceMicBtn) { voiceMicBtn.classList.remove('listening'); voiceMicBtn.textContent = `🎙️ ${t('play.voiceMic')}`; }
+      };
+      cmdRecog.start();
+    } catch (_) {
+      recogSupported = false;
+      toast(t('play.noSpeech'));
+      if (voiceHeardEl) voiceHeardEl.textContent = '💡 ' + t('play.voiceFallback');
+    }
+  }
+  voiceMicBtn.addEventListener('click', startCmdListen);
 
   // ---------- 스탬프바 ----------
   function renderStamps() {
@@ -216,8 +608,18 @@ export function mountPlay(root, { room, onExit }) {
     const action = actions[state.idx];
     const heardEl = panel.querySelector('#pg-heard');
     if (heardEl) heardEl.textContent = text ? t('play.heard') + text : '';
-    const matched = alts.length ? alts.some((a) => matchSpoken(a, action)) : matchSpoken(text, action);
+    const list = alts.length ? alts : [text];
+    const matched = list.some((a) => matchSpoken(a, action));
     if (matched) { successAction(text); return; }
+    // 미션 문장이 아니면 이동·동작 음성 명령으로 시도 (실패 횟수에 넣지 않음)
+    for (const alt of list) {
+      const cmds = parseCommands(alt);
+      if (cmds.length) {
+        if (voiceHeardEl) voiceHeardEl.textContent = `🗣️ ${alt}`;
+        runCommands(cmds);
+        return;
+      }
+    }
     state.attempts++;
     setBubble(`${t('play.tryAgain')} (${text || '—'})`);
     sfx.sfxWrong();
@@ -388,7 +790,7 @@ export function mountPlay(root, { room, onExit }) {
     state.total++;
     if (ok) state.correct++;
     state.score += ok ? 10 : 0;
-    state.answers.push({ qid: q.id, cat: q.cat, correct: ok });
+    state.answers.push({ qid: q.id, cat: q.cat, correct: ok, label: q.tts || q.answerText || q.id });
     const sc = root.querySelector('#pg-score');
     if (sc) sc.textContent = String(state.score);
     const fb = panel.querySelector('#pg-fb');
@@ -459,6 +861,8 @@ export function mountPlay(root, { room, onExit }) {
       stamps: state.stamps, score: state.score, correct: state.correct, total: state.total,
       durationMs, completed: true, startedAt: new Date(startedAt).toISOString(), endedAt: new Date(endAt).toISOString(),
       answers: state.answers, attempts: state.attempts,
+      speechAcc: Math.max(0, Math.min(100, Math.round((state.stamps / Math.max(1, state.stamps + state.attempts)) * 100))),
+      mode: 'escape',
     };
     store.savePlay(play);
     showComplete(play);
@@ -517,6 +921,7 @@ export function mountPlay(root, { room, onExit }) {
     exitHint.classList.remove('open');
     root.querySelector('#pg-score').textContent = '0';
     buildMarkers(); renderStamps(); renderMission();
+    stopMoving(); cancelCommands(); move.keys.clear();
     avatar.root.position.set(2.4, 0, 1.2);
     avatar.play('idle');
   }
@@ -548,7 +953,15 @@ export function mountPlay(root, { room, onExit }) {
     state.running = false;
     clearInterval(timerId);
     stopListen();
+    stopCmdListen();
     stopSpeak();
+    cancelCommands();
+    move.keys.clear();
+    window.removeEventListener('keydown', onKeyDown, true);
+    window.removeEventListener('keyup', onKeyUp, true);
+    window.removeEventListener('blur', onWindowBlur);
+    canvasEl.removeEventListener('pointerdown', onCanvasDown);
+    canvasEl.removeEventListener('pointerup', onCanvasUp);
     orbit.dispose();
     engine.dispose();
     tex.disposeAll();
@@ -570,7 +983,24 @@ export function mountPlay(root, { room, onExit }) {
   // 데스크톱: 패널을 좌측 카드로
   if (window.innerWidth >= 981) panel.classList.add('desktop');
 
-  return { cleanup, debug: { state, engine, get question() { return currentQ; }, get round() { return round; }, get actions() { return actions; }, get cafe() { return cafe; }, get avatar() { return avatar; } } };
+  return {
+    cleanup,
+    debug: {
+      state, engine, move,
+      get question() { return currentQ; },
+      get round() { return round; },
+      get actions() { return actions; },
+      get cafe() { return cafe; },
+      get avatar() { return avatar; },
+      get cmdListening() { return cmdListening; },
+      get cmdQueue() { return cmdQueue; },
+      runCommand(text) { const cmds = parseCommands(text); runCommands(cmds); return cmds; },
+      runQuick(id) { const c = findQuickCommand(id); if (c) runCommands([c]); return c; },
+      spoken(text, alts = null) { handleSpoken(text, alts || [text]); },
+      commandSpoken(text) { handleCommandHeard(Array.isArray(text) ? text : [text]); },
+      stop() { stopMoving(); cancelCommands(); },
+    },
+  };
 }
 
 function shuffle(arr) {

@@ -1,16 +1,22 @@
-// 말문클릭 3D 한국어 타운 — 전용 관리자 (학습 효과 분석 · 문제은행 · 방 관리 · 엑셀)
+// 말문클릭 3D 한국어 타운 — 전용 관리자 (학습 효과 분석 · 샘플 데이터 · 랭킹 그래프 · 문제은행 · 방 관리 · 엑셀)
 import { t, esc, getLang } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer } from './common.js';
 import * as store from '../core/store.js';
 import { openModal, closeModal, toast, fmtDate, fmtDur, fmtTime } from '../core/ui.js';
 import { exportExcel } from '../core/excel.js';
 import { bankSummary, randomCheck, allQuestions, generateRound, CATEGORY_KEYS } from '../data/quiz.js';
+import { seedSampleIfNeeded, seedSamplePlays, clearSamplePlays } from '../core/sample.js';
 
 function catName(cat) { return CATEGORY_KEYS[cat] ? t(CATEGORY_KEYS[cat]) : cat; }
 
 export function mountAdmin(root, { rerender }) {
   let tab = localStorage.getItem('mm3d_admin_tab') || 'dash';
+  let rankMode = localStorage.getItem('mm3d_admin_rank') || 'score';
+  if (!['score', 'time', 'speech'].includes(rankMode)) rankMode = 'score';
   const checkState = { result: null };
+
+  // 관리자 첫 방문: 현실적인 샘플 학생 20명 자동 시드 (직접 [샘플 초기화] 한 뒤에는 다시 채우지 않음)
+  try { seedSampleIfNeeded(); } catch (_) {}
 
   root.innerHTML = `
   ${header('admin')}
@@ -19,6 +25,7 @@ export function mountAdmin(root, { rerender }) {
       <h1>${esc(t('admin.title'))}</h1>
       <p>${esc(t('admin.sub'))}</p>
     </div>
+    <div class="sample-bar" id="adm-sample-bar"></div>
     <div class="guide-bar" id="admin-guide">
       <span class="gb-title">💡 ${esc(t('admin.guide'))}</span>
       <span class="gstep on" data-t="dash"><span class="dot">1</span>${esc(t('admin.tabDash'))}</span>
@@ -48,6 +55,35 @@ export function mountAdmin(root, { rerender }) {
     paint();
   }));
 
+  const stats = () => store.computeStats();
+
+  function paintSampleBar() {
+    const bar = root.querySelector('#adm-sample-bar');
+    if (!bar) return;
+    const s = stats();
+    const hasSample = s.demoPlays > 0;
+    bar.innerHTML = `
+      <div class="sb-left">
+        <span class="sample-badge ${hasSample ? '' : 'off'}">${esc(t('admin.sampleBadge'))}</span>
+        <span class="sb-note">${esc(hasSample ? t('admin.sampleNote') : t('admin.sampleCleared'))}</span>
+      </div>
+      <div class="sb-actions">
+        ${hasSample
+          ? `<button type="button" class="btn btn-sm btn-white" id="adm-sample-reset">${esc(t('admin.sampleReset'))}</button>`
+          : `<button type="button" class="btn btn-sm btn-amber" id="adm-sample-reseed">${esc(t('admin.sampleReseed'))}</button>`}
+      </div>`;
+    bar.querySelector('#adm-sample-reset')?.addEventListener('click', () => {
+      clearSamplePlays();
+      toast(t('admin.sampleResetDone'));
+      paint();
+    });
+    bar.querySelector('#adm-sample-reseed')?.addEventListener('click', () => {
+      seedSamplePlays();
+      toast(t('admin.sampleSeeded'));
+      paint();
+    });
+  }
+
   function paint() {
     root.querySelectorAll('.admin-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     root.querySelectorAll('#admin-guide .gstep').forEach((el) => {
@@ -56,6 +92,7 @@ export function mountAdmin(root, { rerender }) {
       el.classList.toggle('on', el.dataset.t === tab);
       el.classList.toggle('done', b2 < a);
     });
+    paintSampleBar();
     const body = root.querySelector('#admin-body');
     if (tab === 'dash') body.innerHTML = dashHtml();
     else if (tab === 'students') body.innerHTML = studentsHtml();
@@ -65,17 +102,41 @@ export function mountAdmin(root, { rerender }) {
     bindBody(body);
   }
 
-  const stats = () => store.computeStats();
-
   function kpis(s) {
     return `<div class="kpis">
       <div class="kpi"><div class="kl">👩‍🎓 ${esc(t('admin.kpiStudents'))}</div><div class="kv">${s.learners}</div><div class="ks">${esc(t('common.people'))}</div></div>
       <div class="kpi"><div class="kl">🎮 ${esc(t('admin.kpiPlays'))}</div><div class="kv">${s.playsCount}</div><div class="ks">${esc(t('admin.colPlays'))}</div></div>
       <div class="kpi"><div class="kl">⏱ ${esc(t('admin.kpiTime'))}</div><div class="kv">${Math.round(s.ms / 60000)}<span style="font-size:13px">${esc(t('common.min'))}</span></div><div class="ks">${esc(fmtTime(s.ms))}</div></div>
       <div class="kpi"><div class="kl">🎯 ${esc(t('admin.kpiAcc'))}</div><div class="kv">${s.acc}%</div><div class="ks">${s.totalCorrect}/${s.totalQuestions}</div></div>
+      <div class="kpi"><div class="kl">🎙️ ${esc(t('admin.kpiSpeech'))}</div><div class="kv">${s.speechAcc}%</div><div class="ks">${esc(t('admin.kpiSpeechSub'))}</div></div>
       <div class="kpi"><div class="kl">🚪 ${esc(t('admin.kpiRate'))}</div><div class="kv">${s.completionRate}%</div><div class="ks">${s.completed}/${s.playsCount}</div></div>
       <div class="kpi"><div class="kl">🎟️ ${esc(t('admin.kpiStamp'))}</div><div class="kv">${s.stampRate}%</div><div class="ks">${esc(t('admin.colStamps'))}</div></div>
     </div>`;
+  }
+
+  function rankValue(st) {
+    if (rankMode === 'time') return st.ms || 0;
+    if (rankMode === 'speech') return st.speechAcc == null ? -1 : st.speechAcc;
+    return st.scoreTotal || 0;
+  }
+  function rankListHtml(s) {
+    const list = s.students.filter((st) => (rankMode === 'speech' ? st.speechAcc != null : true));
+    const sorted = [...list].sort((a, b) => rankValue(b) - rankValue(a)).slice(0, 10);
+    if (!sorted.length) return `<div style="color:var(--ink2);font-size:13px">—</div>`;
+    const max = Math.max(1, ...sorted.map(rankValue));
+    return sorted.map((st, i) => {
+      const v = rankValue(st);
+      const disp = rankMode === 'score' ? `${v}${t('admin.pt')}`
+        : rankMode === 'time' ? `${Math.max(1, Math.round(v / 60000))}${t('admin.minUnit')}`
+          : `${v}%`;
+      const pct = Math.max(4, Math.round((Math.max(0, v) / max) * 100));
+      return `<div class="rank-row ${i < 3 ? 'top' + (i + 1) : ''}">
+        <span class="rk-no">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>
+        <span class="rk-name">${esc(st.name)}${st.isDemo ? ` <span class="mini-tag demo">${esc(t('admin.rankSampleTag'))}</span>` : ''}</span>
+        <span class="rk-bar"><i style="width:${pct}%"></i></span>
+        <span class="rk-val">${esc(disp)}</span>
+      </div>`;
+    }).join('');
   }
 
   function dashHtml() {
@@ -88,6 +149,16 @@ export function mountAdmin(root, { rerender }) {
     const strong = s.cats.filter((c) => c.pct >= 85);
     return `
       ${kpis(s)}
+      <div class="card rank-card">
+        <h3>${esc(t('admin.rankTitle'))} <span class="sub">TOP 10</span>
+          <span class="rank-tabs" id="rank-tabs">
+            <button type="button" data-rk="score" class="${rankMode === 'score' ? 'on' : ''}">${esc(t('admin.rankScore'))}</button>
+            <button type="button" data-rk="time" class="${rankMode === 'time' ? 'on' : ''}">${esc(t('admin.rankTime'))}</button>
+            <button type="button" data-rk="speech" class="${rankMode === 'speech' ? 'on' : ''}">${esc(t('admin.rankSpeech'))}</button>
+          </span>
+        </h3>
+        <div class="rank-list" id="rank-list">${rankListHtml(s)}</div>
+      </div>
       <div class="card" style="margin-top:14px">
         <h3>${esc(t('admin.catTitle'))} <span class="sub">${esc(t('admin.correct'))} / ${esc(t('admin.wrong'))}</span>
           <span style="margin-left:auto"><button class="btn btn-sm btn-green" id="dl-excel">${esc(t('admin.excel'))}</button></span>
@@ -115,16 +186,18 @@ export function mountAdmin(root, { rerender }) {
           <thead><tr>
             <th>${esc(t('admin.colName'))}</th><th>${esc(t('admin.colPlays'))}</th><th>${esc(t('admin.colTime'))}</th>
             <th>${esc(t('admin.colScore'))}</th><th>${esc(t('admin.colStamp'))}</th><th>${esc(t('admin.colAcc'))}</th>
+            <th>${esc(t('admin.colSpeech'))}</th>
             <th>${esc(t('admin.weakOfStudent'))}</th><th>${esc(t('admin.colLast'))}</th>
           </tr></thead>
           <tbody>
             ${s.students.map((st) => `<tr>
-              <td><b>${esc(st.name)}</b></td>
+              <td><b>${esc(st.name)}</b>${st.isDemo ? ` <span class="mini-tag demo">${esc(t('admin.rankSampleTag'))}</span>` : ''}</td>
               <td>${st.plays}</td>
               <td>${esc(fmtDur(st.ms))}</td>
               <td>${st.avgScore}</td>
               <td><span class="bar-mini green" style="display:inline-block;vertical-align:middle;width:54px"><i style="width:${Math.min(100, st.stampRate)}%"></i></span> ${st.stampRate}%</td>
               <td><span class="bar-mini ${st.acc >= 70 ? 'green' : 'red'}" style="display:inline-block;vertical-align:middle;width:54px"><i style="width:${st.acc}%"></i></span> ${st.acc}%</td>
+              <td>${st.speechAcc == null ? '—' : `<span class="bar-mini ${st.speechAcc >= 70 ? 'green' : 'red'}" style="display:inline-block;vertical-align:middle;width:54px"><i style="width:${st.speechAcc}%"></i></span> ${st.speechAcc}%`}</td>
               <td>${st.weak.length ? st.weak.map((c) => `<span class="weak-chip">${esc(catName(c.cat))} ${c.pct}%</span>`).join('') : '<span style="color:#0c8a55;font-weight:800">—</span>'}</td>
               <td>${esc(fmtDate(st.last))}</td>
             </tr>`).join('')}
@@ -143,18 +216,21 @@ export function mountAdmin(root, { rerender }) {
           <div class="stu-card">
             <div class="sh">
               <div>
-                <div class="nm">${esc(st.name)}</div>
+                <div class="nm">${esc(st.name)}${st.isDemo ? ` <span class="mini-tag demo">${esc(t('admin.rankSampleTag'))}</span>` : ''}</div>
                 <div class="meta">${esc(t('admin.colLast'))}: ${esc(fmtDate(st.last))} · ${esc(t('admin.colPlays'))} ${st.plays}</div>
               </div>
               <span class="chip">${st.acc}%</span>
             </div>
-            <div class="stu-mini">
+            <div class="stu-mini four">
               <div><b>${esc(fmtDur(st.ms))}</b><span>${esc(t('admin.colTime'))}</span></div>
               <div><b>${st.avgScore}</b><span>${esc(t('admin.colScore'))}</span></div>
               <div><b>${st.stampRate}%</b><span>${esc(t('admin.colStamp'))}</span></div>
+              <div><b>${st.speechAcc == null ? '—' : st.speechAcc + '%'}</b><span>${esc(t('admin.speechShort'))}</span></div>
             </div>
             <div style="margin-top:8px;font-size:12px;font-weight:900;color:var(--ink2)">${esc(t('admin.weakOfStudent'))}</div>
             <div>${st.weak.length ? st.weak.map((c) => `<span class="weak-chip">${esc(catName(c.cat))} ${c.pct}%</span>`).join('') : `<span style="font-size:12px;color:#0c8a55;font-weight:800">${esc(t('play.completeNone'))}</span>`}</div>
+            <div style="margin-top:8px;font-size:12px;font-weight:900;color:var(--ink2)">${esc(t('admin.weakExpr'))}</div>
+            <div>${st.weakExpr.length ? st.weakExpr.map((e) => `<span class="expr-chip">${esc(e.label)} <small>${e.wrong}✗</small></span>`).join('') : `<span style="font-size:12px;color:var(--ink2);font-weight:800">—</span>`}</div>
             ${st.cats.length ? `<div style="margin-top:8px">${st.cats.slice(0, 6).map((c) => `<div class="cat-row" style="margin-top:3px"><span class="nm" style="width:80px;font-size:11.5px">${esc(catName(c.cat))}</span><span class="bar" style="height:10px"><i style="width:${c.pct}%;background:${c.pct >= 70 ? 'linear-gradient(90deg,#52dfa1,#16a566)' : 'linear-gradient(90deg,#ffb07a,#e8453c)'}"></i></span><span class="pc" style="width:40px;font-size:11.5px">${c.pct}%</span></div>`).join('')}</div>` : ''}
           </div>`).join('')}
       </div>
@@ -175,8 +251,8 @@ export function mountAdmin(root, { rerender }) {
         <tbody>
           ${plays.map((p) => `<tr>
             <td>${esc(fmtDate(p.endedAt || p.startedAt))}</td>
-            <td><b>${esc(p.learner || '—')}</b>${p.roomCode && p.roomCode === 'DEMO' ? ' <span class="badge-demo">DEMO</span>' : ''}</td>
-            <td>${esc(p.level === 'inter' ? t('level.inter') : t('level.beginner'))}</td>
+            <td><b>${esc(p.learner || '—')}</b>${p.demo ? ` <span class="mini-tag demo">${esc(t('admin.rankSampleTag'))}</span>` : (p.roomCode && p.roomCode === 'DEMO' ? ' <span class="badge-demo">DEMO</span>' : '')}</td>
+            <td>${esc(p.level === 'inter' ? t('level.inter') : t('level.beginner'))}${p.mode === 'quiz' ? ' · 📝' : ''}</td>
             <td>🎟️ ${p.stamps || 0}/${p.goal || 0}</td>
             <td>⭐ ${p.score || 0}</td>
             <td>${p.total ? Math.round((p.correct / p.total) * 100) : 0}%</td>
@@ -252,6 +328,13 @@ export function mountAdmin(root, { rerender }) {
     body.querySelector('#dl-excel')?.addEventListener('click', doExcel);
     body.querySelector('#dl-excel2')?.addEventListener('click', doExcel);
     body.querySelectorAll('[data-detail]').forEach((b) => b.addEventListener('click', () => showDetail(b.dataset.detail)));
+    body.querySelectorAll('#rank-tabs button').forEach((b) => b.addEventListener('click', () => {
+      rankMode = b.dataset.rk;
+      localStorage.setItem('mm3d_admin_rank', rankMode);
+      body.querySelectorAll('#rank-tabs button').forEach((x) => x.classList.toggle('on', x === b));
+      const rl = body.querySelector('#rank-list');
+      if (rl) rl.innerHTML = rankListHtml(stats());
+    }));
     body.querySelector('#bank-check')?.addEventListener('click', () => {
       const res = randomCheck(20, 10);
       checkState.result = res;
@@ -272,9 +355,9 @@ export function mountAdmin(root, { rerender }) {
     body.querySelectorAll('[data-delq]').forEach((b) => b.addEventListener('click', () => { store.deleteCustom(b.dataset.delq); paint(); }));
     body.querySelectorAll('[data-del-room]').forEach((b) => b.addEventListener('click', () => { store.deleteRoom(b.dataset.delRoom); toast(t('toast.roomDeleted')); paint(); }));
     body.querySelector('#reset-all')?.addEventListener('click', () => {
-      if (confirm(t('admin.resetConfirm'))) { store.clearAll(); toast(t('toast.resetDone')); paint(); }
+      if (confirm(t('admin.resetConfirm'))) { store.clearAll(); clearSamplePlays(); toast(t('toast.resetDone')); paint(); }
     });
-    if (checkState.result) {
+    if (checkState.result && tab === 'bank') {
       const box = body.querySelector('#bank-check-box');
       if (box && !box.innerHTML.trim()) box.innerHTML = renderCheck(checkState.result);
     }
@@ -301,11 +384,12 @@ export function mountAdmin(root, { rerender }) {
   function showDetail(playId) {
     const p = store.listPlays().find((x) => x.id === playId);
     if (!p) return;
-    const rows = (p.answers || []).map((a, i) => `<div class="q-item"><span>${i + 1}. ${esc(a.qid)} <small>[${esc(catName(a.cat))}]</small></span><small style="color:${a.correct ? '#0c8a55' : '#c0211a'};font-weight:900">${a.correct ? t('admin.correct') : t('admin.wrong')}</small></div>`).join('');
+    const sa = store.speechAccOf(p);
+    const rows = (p.answers || []).map((a, i) => `<div class="q-item"><span>${i + 1}. ${a.label ? esc(a.label) + ' ' : ''}<small>(${esc(a.qid)} · ${esc(catName(a.cat))})</small></span><small style="color:${a.correct ? '#0c8a55' : '#c0211a'};font-weight:900">${a.correct ? t('admin.correct') : t('admin.wrong')}</small></div>`).join('');
     openModal(`
       <button class="x" data-close>✕</button>
       <h3>${esc(t('admin.detailTitle'))}</h3>
-      <p>${esc(p.learner || '—')} · ${esc(p.level === 'inter' ? t('level.inter') : t('level.beginner'))} · 🎟️ ${p.stamps}/${p.goal} · ⭐ ${p.score} · ${esc(fmtTime(p.durationMs))}</p>
+      <p>${esc(p.learner || '—')} · ${esc(p.level === 'inter' ? t('level.inter') : t('level.beginner'))} · 🎟️ ${p.stamps}/${p.goal} · ⭐ ${p.score} · ${esc(fmtTime(p.durationMs))}${sa != null ? ` · 🎙️ ${sa}%` : ''}${p.demo ? ` · <span class="mini-tag demo">${esc(t('admin.rankSampleTag'))}</span>` : ''}</p>
       <div style="margin-top:10px;max-height:52vh;overflow:auto">${rows || '—'}</div>`, { wide: true });
   }
 
