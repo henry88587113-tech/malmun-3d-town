@@ -301,7 +301,19 @@ export function mountPlay(root, { room, onExit }) {
     stopSpeak();
     const a = actions[state.idx];
     state.phase = 'acting';
-    panel.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    // 아바타 동작에 집중: 패널을 짧은 안내 카드로 교체
+    panel.scrollTop = 0;
+    panel.innerHTML = `
+      <div class="pp-head">
+        <span class="pp-step">${state.idx + 1} / ${actions.length} · ${esc(t('play.actionMission'))}</span>
+        <span class="pp-emoji" style="font-size:34px">${a.emoji}</span>
+      </div>
+      <div style="text-align:center;padding:10px 4px 4px">
+        <div style="font-size:54px;line-height:1">${a.emoji}</div>
+        <div class="mission-phrase ${a.small ? 'small' : ''}" style="margin-top:6px">${esc(a.ko)}</div>
+        <div class="mission-tr">${esc(t('play.avatarDoing'))}</div>
+      </div>
+      <div class="pp-progress"><i style="width:${(state.stamps / goal) * 100}%"></i></div>`;
     setBubble(`${a.emoji} ${t('play.avatarDoing')}`);
     avatar.faceTo(0, 0, true);
     avatar.play(a.anim, {
