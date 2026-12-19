@@ -233,6 +233,7 @@ export function mountPlay(root, { room, onExit }) {
 
   function renderMission() {
     const a = actions[state.idx];
+    panel.scrollTop = 0;
     const lang = getLang();
     state.phase = 'mission';
     const trText = pick(a.tr);
@@ -268,6 +269,7 @@ export function mountPlay(root, { room, onExit }) {
 
   function showFallback() {
     const a = actions[state.idx];
+    const keepScroll = panel.scrollTop;
     const choices = buildActionChoices(a, level);
     const wrap = panel.querySelector('#pg-fallback-list');
     const html = `
@@ -277,12 +279,13 @@ export function mountPlay(root, { room, onExit }) {
           ${choices.map((c) => `<button class="choice-btn" data-correct="${c.correct ? '1' : '0'}">${esc(c.ko)}</button>`).join('')}
         </div>
       </div>`;
-    if (wrap) { wrap.innerHTML = html; bindChoices(wrap); return; }
+    if (wrap) { wrap.innerHTML = html; bindChoices(wrap); panel.scrollTop = keepScroll; return; }
     const div = document.createElement('div');
     div.id = 'pg-fallback-list';
     div.innerHTML = html;
     panel.appendChild(div);
     bindChoices(div);
+    panel.scrollTop = keepScroll;
   }
   function bindChoices(scope) {
     scope.querySelectorAll('.choice-btn').forEach((b) => b.addEventListener('click', () => {
@@ -332,6 +335,7 @@ export function mountPlay(root, { room, onExit }) {
   // ---------- 확인 문제 ----------
   function renderQuiz() {
     state.phase = 'quiz';
+    panel.scrollTop = 0;
     const q = round[state.idx % round.length];
     currentQ = q || null;
     if (!q) { nextMission(); return; }
