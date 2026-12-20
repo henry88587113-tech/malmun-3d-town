@@ -11,13 +11,13 @@ export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('mm3d_level') === 'inter' ? 'inter' : 'beginner';
 
   root.innerHTML = `
-  ${header('lobby')}
+  ${header('home')}
   <div class="wrap">
     <section class="hero">
       <div class="hero-bg" style="background-image:url('./assets/cafe-hero.jpg')"></div>
       <div class="hero-shade"></div>
       <div class="hero-inner">
-        <span class="hero-badge">☕ ${esc(t('home.badge'))}</span>
+        <span class="hero-badge">${esc(t('home.badge'))}</span>
         <h1>${esc(t('home.t1'))}<br><span class="hl">${esc(t('home.t2'))}</span></h1>
         <p class="lead">${esc(t('home.lead'))}</p>
         <div class="hero-cta">
@@ -33,7 +33,7 @@ export function mountHome(root, { rerender }) {
         </div>
       </div>
       <div class="hero-scene-tags">
-        <span>☕ 카페 탈출</span><span>🍽️ 식당 탈출</span><span>✈️ 공항 탈출</span>
+        <span>${esc(t('place.cafe'))}</span><span>${esc(t('place.restaurant'))}</span><span>${esc(t('place.airport'))}</span>
       </div>
     </section>
 

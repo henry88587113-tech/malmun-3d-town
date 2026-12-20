@@ -301,7 +301,10 @@ export function buildCafe(scene, { tex }) {
   group.add(tableGroup);
   const tableSpots = [[-4.1, 2.0], [-1.9, 1.2], [-6.0, -0.4], [-4.4, 4.4], [-1.4, 4.2], [-3.2, -2.4]];
   const chairs = [];
+  const chairSpots = [];   // 정밀 착석 좌표 (좌판 높이·테이블 정면 방향)
+  const tableObstacles = [];
   tableSpots.forEach(([x, z], idx) => {
+    tableObstacles.push({ x, z, r: 0.72 });
     const top = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.07, 24), woodMat);
     top.position.set(x, 0.76, z); top.castShadow = top.receiveShadow = true;
     tableGroup.add(top);
@@ -324,25 +327,33 @@ export function buildCafe(scene, { tex }) {
       slice.rotation.y = 0.4;
       tableGroup.add(slice);
     }
-    // 의자 2개
+    // 의자 2개 (등받이가 바깥쪽 → 사람은 테이블 정면을 바라보고 앉음)
     [[0.86, 0], [-0.86, 0]].forEach(([dx, dz], ci) => {
       const ch = new THREE.Group();
       ch.position.set(x + dx, 0, z + dz);
       const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.07, 0.46), std('#7a5232', { rough: 0.8 }));
       seat.position.y = 0.45; seat.castShadow = true; ch.add(seat);
       const back = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.07), std('#7a5232', { rough: 0.8 }));
-      back.position.set(0, 0.72, 0.2 * Math.sign(dx)); back.castShadow = true; ch.add(back);
+      back.position.set(0, 0.72, 0.2); back.castShadow = true; ch.add(back);
       [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]].forEach(([lx, lz]) => {
         const l = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.44, 6), std('#3a2b20', { rough: 0.5, metal: 0.3 }));
         l.position.set(lx, 0.22, lz); ch.add(l);
       });
-      ch.rotation.y = dx > 0 ? -Math.PI / 2 : Math.PI / 2;
+      // dx>0(오른쪽 의자) → 테이블(-x)을 바라봄 (yaw -π/2), dx<0 → +x 를 바라봄 (yaw +π/2)
+      ch.rotation.y = dx > 0 ? Math.PI / 2 : -Math.PI / 2;
       tableGroup.add(ch);
       chairs.push(ch);
+      chairSpots.push({
+        id: `chair-${idx}${dx > 0 ? 'e' : 'w'}`, kind: 'seat',
+        x: x + dx, z: z + dz, y: 0, seatY: 0.485,
+        faceYaw: dx > 0 ? -Math.PI / 2 : Math.PI / 2,
+        tableX: x, tableZ: z, label: '의자', emoji: '🪑',
+      });
     });
   });
 
-  // 창가 바 좌석
+  // 창가 바 좌석 (높은 스툴 — 좌판 y=0.75, 창문 쪽(-x)을 바라봄)
+  const stoolSpots = [];
   for (let i = 0; i < 4; i++) {
     const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.17, 0.06, 16), std('#6b4726', { rough: 0.7 }));
     stool.position.set(-W / 2 + 1.05, 0.72, -1.2 + i * 1.3); stool.castShadow = true;
@@ -350,6 +361,11 @@ export function buildCafe(scene, { tex }) {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.7, 8), std('#3a2b20', { rough: 0.4, metal: 0.4 }));
     pole.position.set(-W / 2 + 1.05, 0.36, -1.2 + i * 1.3);
     group.add(pole);
+    stoolSpots.push({
+      id: `stool-${i}`, kind: 'seat', tag: 'window',
+      x: -W / 2 + 1.05, z: -1.2 + i * 1.3, y: 0, seatY: 0.75,
+      faceYaw: -Math.PI / 2, label: '창가 의자', emoji: '🪟',
+    });
   }
 
   // ---------- 출구 EXIT 문 ----------
@@ -546,11 +562,34 @@ export function buildCafe(scene, { tex }) {
     doorPivot.rotation.y = doorAngle;
   });
 
+  // ---------- 정밀 이동 좌표(spots) · 장애물(obstacles) 등록 ----------
+  const standSpots = [
+    { id: 'counter', kind: 'stand', x: -2.2, z: -2.95, y: 0, faceYaw: Math.PI, label: '카운터', emoji: '☕' },
+    { id: 'menu', kind: 'stand', x: 2.6, z: -4.55, y: 0, faceYaw: Math.PI, label: '메뉴판', emoji: '📋' },
+    { id: 'pickup', kind: 'stand', x: 0.55, z: -2.95, y: 0, faceYaw: Math.PI, label: '픽업대', emoji: '🥤' },
+    { id: 'window', kind: 'stand', x: -5.65, z: 0.75, y: 0, faceYaw: -Math.PI / 2, label: '창가', emoji: '🪟' },
+    { id: 'exit', kind: 'stand', x: 5.25, z: -4.55, y: 0, faceYaw: Math.atan2(5.4 - 5.25, -D / 2 + 0.22 - (-4.55)), label: '출구', emoji: '🚪' },
+    { id: 'table', kind: 'stand', x: -1.9, z: 2.05, y: 0, faceYaw: Math.PI, label: '테이블', emoji: '🪑' },
+  ];
+  const spots = [...chairSpots, ...stoolSpots, ...standSpots];
+  const obstacles = [
+    ...tableObstacles,
+    // 카운터 (x -5.4..1.0, z -4.85..-3.75)
+    { x: -4.4, z: -4.3, r: 0.95 }, { x: -2.2, z: -4.3, r: 0.95 }, { x: 0.0, z: -4.3, r: 0.95 },
+    // 화분 · 스탠딩 테이블
+    { x: -6.4, z: 4.6, r: 0.5 }, { x: 5.4, z: -3.2, r: 0.55 },
+    { x: 2.4, z: 4.6, r: 0.55 }, { x: 6.0, z: 2.4, r: 0.55 },
+    // 옷걸이
+    { x: 6.9, z: 5.6, r: 0.45 },
+  ];
+  const walkBounds = { minX: -7.0, maxX: 7.0, minZ: -5.5, maxZ: 5.5 };
+
   return {
     group, updaters, setExitOpen, isExitOpen: () => exitOpen,
     exitPosition: new THREE.Vector3(5.4, 0, -D / 2 + 1.5),
     center: new THREE.Vector3(0, 0, 0),
     bounds: { W, D, H },
+    spots, obstacles, walkBounds,
     update(dt, t) { updaters.forEach((fn) => fn(dt, t)); },
   };
 }

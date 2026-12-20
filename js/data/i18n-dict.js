@@ -13,6 +13,7 @@ export const LANGS = [
 export const DICT = {
   // ---------- 공통 / 내비 ----------
   'nav.home': ['홈', 'Home', 'ホーム', '首页', 'Trang chủ', 'Beranda', 'Inicio'],
+  'brand.name': ['말문클릭 3D 한국어 타운', 'Malmun Click 3D Korean Town', 'マルムンクリック 3D 韓国語タウン', 'Malmun Click 3D 韩语小镇', 'Malmun Click 3D Thị trấn tiếng Hàn', 'Malmun Click 3D Kota Korea', 'Malmun Click 3D Ciudad Coreana'],
   'nav.lobby': ['카페 로비', 'Café Lobby', 'カフェロビー', '咖啡厅大厅', 'Sảnh quán cà phê', 'Lobi Kafe', 'Vestíbulo del café'],
   'nav.quizOnly': ['문제 풀이만', 'Quiz Only', '問題だけ', '只做题', 'Chỉ giải đề', 'Hanya Soal', 'Solo preguntas'],
   'nav.create': ['🎮 방 만들기', '🎮 Create Room', '🎮 ルーム作成', '🎮 创建房间', '🎮 Tạo phòng', '🎮 Buat Ruang', '🎮 Crear sala'],
@@ -58,7 +59,7 @@ export const DICT = {
   'pwa.note': ['무료 · 설치 용량 거의 없음 · 브라우저 설정에서 언제든 삭제 가능', 'Free · almost no storage · remove anytime in browser settings', '無料・容量ほぼゼロ・ブラウザ設定からいつでも削除可能', '免费 · 几乎不占空间 · 可随时在浏览器设置中删除', 'Miễn phí · gần như không tốn dung lượng · xóa bất cứ lúc nào trong cài đặt trình duyệt', 'Gratis · hampir tanpa penyimpanan · hapus kapan saja di setelan browser', 'Gratis · casi sin almacenamiento · quítala cuando quieras en el navegador'],
 
   // ---------- 홈 ----------
-  'home.badge': ['1탄 ☕ 카페 탈출 LIVE', 'Vol.1 ☕ Café Escape LIVE', '第1弾 ☕ カフェ脱出 LIVE', '第1弹 ☕ 咖啡厅逃脱 LIVE', 'Tập 1 ☕ Thoát quán cà phê LIVE', 'Vol.1 ☕ Kabur Kafe LIVE', 'Vol.1 ☕ Escape del Café LIVE'],
+  'home.badge': ['1탄 카페 탈출 LIVE', 'Vol.1 Café Escape LIVE', '第1弾 カフェ脱出 LIVE', '第1弹 咖啡厅逃脱 LIVE', 'Tập 1 Thoát quán cà phê LIVE', 'Vol.1 Kabur Kafe LIVE', 'Vol.1 Escape del Café LIVE'],
   'home.t1': ['실사 한국 카페에서', 'In a real Korean café,', 'リアルな韓国カフェで、', '在实景韩国咖啡厅里，', 'Trong quán cà phê Hàn Quốc thật,', 'Di kafe Korea sungguhan,', 'En un café coreano real,'],
   'home.t2': ['스탬프 10개를 모아 탈출하라!', 'collect 10 stamps and escape!', 'スタンプ10個を集めて脱出せよ！', '集齐10枚印章，逃出去！', 'hãy thu 10 con dấu và trốn thoát!', 'kumpulkan 10 stempel lalu kabur!', '¡reúne 10 sellos y escapa!'],
   'home.lead': ['카페에서 쓸 한국어 행동 10개를 말하면, 3D 아바타가 그대로 따라 해요. 스탬프를 모아 출구 EXIT 문을 열면 탈출 성공!', 'Say 10 Korean café actions and the 3D avatar copies you. Collect stamps to open the EXIT door and escape!', 'カフェで使う韓国語の行動10個を話すと、3Dアバターがそのまま真似します。スタンプを集めてEXITの扉を開ければ脱出成功！', '说出10个咖啡厅韩语动作，3D虚拟形象就照样做！集齐印章打开EXIT出口门，逃脱成功！', 'Nói 10 hành động tiếng Hàn ở quán cà phê, avatar 3D sẽ làm theo y hệt. Thu đủ con dấu để mở cửa EXIT và thoát!', 'Ucapkan 10 aksi bahasa Korea di kafe, avatar 3D menirukannya. Kumpulkan stempel untuk membuka pintu EXIT dan kabur!', 'Di 10 acciones en coreano de café y el avatar 3D te imitará. ¡Reúne sellos, abre la puerta EXIT y escapa!'],
@@ -99,7 +100,7 @@ export const DICT = {
   'home.how3d': ['행동 성공 → 스탬프 +1! 확인 문제를 맞히면 점수도 쏙쏙!', 'Action success → stamp +1! Answer the check quiz for more points!', '行動成功→スタンプ+1！確認問題に正解すると点数もアップ！', '动作成功 → 印章 +1！答对确认题还能得分！', 'Làm đúng hành động → con dấu +1! Trả lời câu hỏi để thêm điểm!', 'Aksi berhasil → stempel +1! Jawab kuis untuk menambah skor!', '¡Acción lograda → sello +1! Responde el quiz y suma puntos.'],
   'home.how4t': ['출구 EXIT 문 열기!', 'Open the EXIT door!', 'EXITの扉を開ける！', '打开EXIT出口门！', 'Mở cửa EXIT!', 'Buka pintu EXIT!', '¡Abre la puerta EXIT!'],
   'home.how4d': ['목표 스탬프를 다 모으면 출구 문이 활짝! 문을 열고 탈출 성공!', 'Fill the stamp goal and the exit door swings open! Step out and escape!', '目標スタンプが集まると出口の扉が開きます！外に出て脱出成功！', '集齐目标印章，出口门大开！走出去，逃脱成功！', 'Đủ con dấu mục tiêu, cửa EXIT mở toang! Bước ra là thoát thành công!', 'Cukup target stempel, pintu EXIT terbuka! Keluar dan kabur!', '¡Completa los sellos y la puerta EXIT se abre! ¡Sal y escapa!'],
-  'home.foot': ['말문클릭 3D 한국어 타운 · 1탄 ☕ 카페 탈출 · 무료 체험 · 설치 없이 브라우저에서 바로', 'Malmun Click 3D Korean Town · Vol.1 ☕ Café Escape · Free · right in your browser', 'マルムンクリック3D韓国語タウン・第1弾☕カフェ脱出・無料・ブラウザですぐ', 'Malmun Click 3D韩语小镇 · 第1弹 ☕ 咖啡厅逃脱 · 免费 · 浏览器直接玩', 'Malmun Click 3D Thị trấn tiếng Hàn · Tập 1 ☕ Thoát quán cà phê · Miễn phí · chơi ngay trên trình duyệt', 'Malmun Click 3D Kota Korea · Vol.1 ☕ Kabur Kafe · Gratis · langsung di browser', 'Malmun Click 3D Ciudad Coreana · Vol.1 ☕ Escape del Café · Gratis · en tu navegador'],
+  'home.foot': ['말문클릭 3D 한국어 타운 · 1탄 카페 탈출 · 무료 체험 · 설치 없이 브라우저에서 바로', 'Malmun Click 3D Korean Town · Vol.1 Café Escape · Free · right in your browser', 'マルムンクリック3D韓国語タウン・第1弾カフェ脱出・無料・ブラウザですぐ', 'Malmun Click 3D韩语小镇 · 第1弹 咖啡厅逃脱 · 免费 · 浏览器直接玩', 'Malmun Click 3D Thị trấn tiếng Hàn · Tập 1 Thoát quán cà phê · Miễn phí · chơi ngay trên trình duyệt', 'Malmun Click 3D Kota Korea · Vol.1 Kabur Kafe · Gratis · langsung di browser', 'Malmun Click 3D Ciudad Coreana · Vol.1 Escape del Café · Gratis · en tu navegador'],
 
   // ---------- 장소 ----------
   'place.cafe': ['☕ 카페 탈출', '☕ Café Escape', '☕ カフェ脱出', '☕ 咖啡厅逃脱', '☕ Thoát quán cà phê', '☕ Kabur Kafe', '☕ Escape del Café'],
@@ -389,4 +390,24 @@ export const DICT = {
   'webgl.note': ['💡 3D가 안 되는 기기에서도 문제 풀이·학습 기록은 그대로 저장돼요.', '💡 Even on devices without 3D, your quiz answers and learning records are saved as usual.', '💡 3Dが使えない端末でも、問題演習・学習記録はそのまま保存されます。', '💡 即使在不支持3D的设备上，做题和学习记录也会照常保存。', '💡 Ngay cả trên thiết bị không có 3D, kết quả giải đề và lịch sử học tập vẫn được lưu như bình thường.', '💡 Bahkan di perangkat tanpa 3D, jawaban soal dan catatan belajar tetap tersimpan seperti biasa.', '💡 Incluso en dispositivos sin 3D, tus respuestas y registros de aprendizaje se guardan igual que siempre.'],
   'webgl.home': ['🏠 홈으로 돌아가기', '🏠 Back to home', '🏠 ホームへ戻る', '🏠 返回首页', '🏠 Về trang chủ', '🏠 Kembali ke beranda', '🏠 Volver al inicio'],
   'src.self': ['자체 제작', 'Made in-house', '自社制作', '自制', 'Tự sản xuất', 'Buatan sendiri', 'Hecho propio'],
+  // ---------- 2모드 조작 선택 · 정밀 동선 (2026-12-20 vmove1) ----------
+  'ctrl.aria': ['움직이는 방법 선택', 'Choose how to move', '動き方を選ぶ', '选择移动方式', 'Chọn cách di chuyển', 'Pilih cara bergerak', 'Elige cómo moverte'],
+  'ctrl.voice': ['말로 움직이기', 'Move by voice', '声で動く', '语音移动', 'Đi bằng giọng nói', 'Gerak dengan suara', 'Mover por voz'],
+  'ctrl.keys': ['자판으로 움직이기', 'Move with keyboard', 'キーボードで動く', '键盘移动', 'Đi bằng bàn phím', 'Gerak dengan papan tombol', 'Mover con teclado'],
+  'ctrl.voicePlaceholder': ['예: 일어나서 커피 주문해', 'e.g. 일어나서 커피 주문해', '例：일어나서 커피 주문해', '例：일어나서 커피 주문해', 'VD: 일어나서 커피 주문해', 'Mis. 일어나서 커피 주문해', 'Ej.: 일어나서 커피 주문해'],
+  'ctrl.send': ['명령 실행', 'Run command', 'コマンド実行', '执行指令', 'Chạy lệnh', 'Jalankan perintah', 'Ejecutar orden'],
+  'ctrl.more': ['🎛 더 많은 명령', '🎛 More commands', '🎛 もっとコマンド', '🎛 更多指令', '🎛 Thêm lệnh', '🎛 Perintah lain', '🎛 Más comandos'],
+  'ctrl.keysHint': ['⌨️ WASD / 방향키 · 바닥 클릭 · 드래그로 시점 회전 · 우하단 패드', '⌨️ WASD / arrow keys · click the floor · drag to rotate · pad bottom-right', '⌨️ WASD / 矢印キー・床クリック・ドラッグで視点回転・右下パッド', '⌨️ WASD / 方向键 · 点地面 · 拖动转视角 · 右下方向键', '⌨️ WASD / phím mũi tên · nhấp sàn · kéo để xoay · bảng điều khiển góc dưới', '⌨️ WASD / tombol panah · klik lantai · seret untuk memutar · tombol kanan bawah', '⌨️ WASD / flechas · clic en el suelo · arrastra para girar · panel abajo a la derecha'],
+  'play.standing': ['일어서요', 'Standing up', '立ち上がります', '站起来', 'Đứng lên', 'Berdiri', 'Me levanto'],
+  'play.sitting': ['의자에 앉아요', 'Sitting on the chair', '椅子に座ります', '坐到椅子上', 'Ngồi lên ghế', 'Duduk di kursi', 'Me siento en la silla'],
+  'play.looking': ['바라봐요', 'Looking', '見ています', '看着', 'Đang nhìn', 'Melihat', 'Mirando'],
+  'play.waving': ['손을 흔들어요', 'Waving', '手を振ります', '挥手', 'Vẫy tay', 'Melambai', 'Saludando'],
+  'play.greeting': ['인사해요', 'Saying hello', 'あいさつします', '打招呼', 'Chào hỏi', 'Menyapa', 'Saludando'],
+  'play.jump': ['점프!', 'Jump!', 'ジャンプ！', '跳！', 'Nhảy!', 'Lompat!', '¡Salto!'],
+  'play.drink': ['마셔요', 'Drinking', '飲みます', '喝', 'Uống', 'Minum', 'Bebiendo'],
+  'play.liftCup': ['컵을 들어요', 'Lifting the cup', 'カップを持ち上げます', '拿起杯子', 'Nâng cốc lên', 'Angkat cangkir', 'Levantando la taza'],
+  'play.eat': ['먹어요', 'Eating', '食べます', '吃', 'Ăn', 'Makan', 'Comiendo'],
+  'play.pay': ['계산해요', 'Paying', '会計します', '结账', 'Thanh toán', 'Bayar', 'Pagando'],
+  'play.thanks': ['고마워요', 'Thank you', 'ありがとう', '谢谢', 'Cảm ơn', 'Terima kasih', 'Gracias'],
+  'play.quizCommandPrompt': ['“이 말”의 뜻은?', 'What does this phrase mean?', '「この言葉」の意味は？', '“这句话”是什么意思？', '“Câu này” có nghĩa là gì?', 'Apa arti “kalimat ini”?', '¿Qué significa “esta frase”?'],
 };

@@ -323,6 +323,32 @@ a { color: inherit; }
 .emoji-burst { position: absolute; z-index: 9; font-size: 34px; pointer-events: none; animation: burstUp 1.5s ease-out forwards; }
 @keyframes burstUp { 0% { transform: translateY(0) scale(.5); opacity: 1 } 100% { transform: translateY(-140px) scale(1.5); opacity: 0 } }
 
+/* ---------- 2모드 조작 선택 + 정밀 동선 음성 바 (2026-12-20 vmove1) ---------- */
+.ctrl-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 6px 10px; background: rgba(30,17,9,.95); border-bottom: 1px solid rgba(255,255,255,.09); z-index: 28; position: relative; }
+.ctrl-switch { display: inline-flex; flex: 0 0 auto; gap: 3px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.14); }
+.cs-btn { border: 0; background: transparent; color: #ffe9cf; font-weight: 900; font-size: 12.5px; padding: 7px 12px; border-radius: 999px; white-space: nowrap; cursor: pointer; line-height: 1.2; }
+.cs-btn:hover { background: rgba(255,255,255,.1); }
+.cs-btn.on { background: linear-gradient(135deg, #ffcf5a, #ff9a3c); color: #3f2206; box-shadow: 0 3px 10px rgba(255,170,60,.35); }
+.voice-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.play-page.ctrl-keys .voice-bar { display: none; }
+.play-page.ctrl-voice #pg-movedock, .play-page.ctrl-voice #pg-movehint { display: none; }
+.keys-hint { display: none; flex: 1 1 auto; align-items: center; font-size: 12px; font-weight: 800; color: #ffe9cf; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 7px 12px; white-space: normal; line-height: 1.3; }
+.play-page.ctrl-keys .keys-hint { display: inline-flex; }
+.vb-mic { flex: 0 0 auto; border: 0; border-radius: 999px; padding: 10px 15px; font-weight: 900; font-size: 13.5px; color: #fff; background: linear-gradient(135deg, #ff9a3c, #f0691a); box-shadow: 0 4px 12px rgba(240,105,26,.35); white-space: nowrap; cursor: pointer; }
+.vb-mic.listening { background: linear-gradient(135deg, #e8453c, #c0211a); animation: micPulse 1s infinite; }
+.vb-form { display: flex; align-items: center; gap: 4px; flex: 1 1 220px; min-width: 0; }
+.vb-input { flex: 1 1 auto; min-width: 0; width: 100%; border: 1.5px solid #f3d9b6; border-radius: 999px; padding: 9px 13px; font-size: 13px; font-weight: 700; background: #fffdf8; color: var(--brown); }
+.vb-input::placeholder { color: #a98a68; font-weight: 600; }
+.vb-send { flex: 0 0 auto; border: 0; border-radius: 999px; padding: 9px 13px; font-weight: 900; font-size: 13px; background: linear-gradient(135deg, #ffb347, #ff8a2a); color: #3f2206; cursor: pointer; }
+.vb-more { flex: 0 0 auto; border: 1px dashed rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #ffe9cf; border-radius: 999px; padding: 8px 11px; font-size: 11.5px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.vb-more.on { background: rgba(255,207,90,.25); border-color: #ffcf5a; color: #fff; }
+.vb-chips { display: flex; gap: 6px; width: 100%; overflow-x: auto; padding: 1px 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.vb-chips::-webkit-scrollbar { display: none; }
+.vb-chip { flex: 0 0 auto; border: 1.5px solid #ffcf5a; background: linear-gradient(180deg, #fff8e8, #ffeccb); color: #5a2f08; border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 900; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+.vb-chip:hover { background: #ffe1a8; }
+.ctrl-bar .voice-panel { width: 100%; max-width: 560px; max-height: min(230px, 32vh); margin-top: 2px; }
+.voice-dock { display: none; }
+
 .play-panel { position: relative; z-index: 20; background: var(--panel); border-radius: 26px 26px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.35); padding: 12px 16px 14px; max-height: 56vh; overflow-y: auto; border-top: 3px solid #ffcf5a; flex: 0 0 auto; }
 .play-panel.desktop { position: absolute; left: 14px; top: 62px; bottom: auto; width: 344px; border-radius: 22px; max-height: 56vh; border-top: 0; border: 2px solid rgba(255,255,255,.5); padding: 16px; background: #fffdf9; }
 .pp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -566,6 +592,18 @@ table.data tr:hover td { background: #fffaf2; }
   .voice-dock { right: 8px; bottom: 122px; }
   .voice-toggle { padding: 7px 10px; font-size: 11.5px; }
   .voice-panel { width: min(300px, calc(100vw - 20px)); max-height: min(230px, 30vh); padding: 10px; }
+  .ctrl-bar { padding: 6px 8px; gap: 5px 6px; }
+  .ctrl-switch { flex: 1 1 100%; }
+  .cs-btn { flex: 1; padding: 8px 6px; font-size: 11.5px; }
+  .vb-mic { padding: 9px 12px; font-size: 12.5px; }
+  .vb-form { flex: 1 1 150px; }
+  .vb-input { padding: 8px 11px; font-size: 12.5px; }
+  .vb-more { padding: 8px 10px; font-size: 11px; }
+  .vb-more { font-size: 0; padding: 8px 11px; }
+  .vb-more::after { content: '🎛'; font-size: 15px; }
+  .vb-chip { padding: 6px 10px; font-size: 11.5px; }
+  .keys-hint { font-size: 11px; padding: 6px 10px; }
+  .ctrl-bar .voice-panel { max-height: min(200px, 26vh); }
   .vp-chips { gap: 4px; }
   .vp-chip { padding: 6px 4px; font-size: 11px; }
   .rank-row { grid-template-columns: 30px 108px 1fr 76px; gap: 6px; }

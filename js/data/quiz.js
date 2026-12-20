@@ -96,7 +96,7 @@ export const INTER_QUESTIONS = [
   { id: 'ip6', cat: 'place', show: '카페 바깥으로 나가는 문: ___', promptKey: 'play.quizMeaningPrompt', options: ['출구 (EXIT)', '입구 (ENTRANCE)', '창문'], answer: 0, tts: '출구' },
 
   // 문장 (sentence)
-  { id: 'is1', cat: 'sentence', show: '아이스 아메리카노 주문해', promptKey: 'play.quizMeaningPrompt', options: ['🧊 차가운 커피를 시켜요', '🔥 뜨거운 커피를 시켜요', '🍰 케이크를 시켜요'], answer: 0, tts: '아이스 아메리카노 주문해' },
+  { id: 'is1', cat: 'sentence', show: '아이스 아메리카노 주문해', promptKey: 'play.quizMeaningPrompt', options: ['🧊 차가운 커피를 주문해요', '🔥 뜨거운 커피를 주문해요', '🍰 케이크를 주문해요'], answer: 0, tts: '아이스 아메리카노 주문해' },
   { id: 'is2', cat: 'sentence', show: '카페에서 나갈 때 하는 인사: "안녕히 ___"', promptKey: 'play.quizBlankPrompt', options: ['가세요', '먹어요', '마셔요'], answer: 0, tts: '안녕히 가세요' },
   { id: 'is3', cat: 'sentence', show: '케이크 먹어', promptKey: 'play.quizMeaningPrompt', options: ['🍰 케이크를 먹어요', '☕ 커피를 마셔요', '💳 계산을 해요'], answer: 0, tts: '케이크 먹어' },
   { id: 'is4', cat: 'sentence', show: '물 마셔', promptKey: 'play.quizMeaningPrompt', options: ['🥤 물을 마셔요', '🍞 빵을 먹어요', '🪑 의자에 앉아요'], answer: 0, tts: '물 마셔' },

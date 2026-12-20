@@ -12,8 +12,8 @@ function detectLang() {
     const saved = localStorage.getItem(LS_KEY);
     if (saved && LANGS.some((l) => l.code === saved)) return saved;
   } catch (_) {}
-  const nav = (navigator.language || 'ko').slice(0, 2).toLowerCase();
-  return LANGS.some((l) => l.code === nav) ? nav : 'ko';
+  // 최초 접속 시 저장된 언어가 없으면 무조건 한국어(ko)로 시작
+  return 'ko';
 }
 let lang = detectLang();
 

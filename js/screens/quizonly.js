@@ -84,11 +84,14 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
     if (!q) { finish(); return; }
     state.locked = false;
     countEl.textContent = `${state.idx + 1} / ${count}`;
+    const isCmdQ = q.promptKey === 'play.quizMeaningPrompt' && q.show.type === 'text' && !String(q.show.value).includes('___') && !/[?？]$/.test(String(q.show.value)) && !String(q.show.value).includes(':');
+    const promptTxt = isCmdQ ? t('play.quizCommandPrompt') : (q.promptText || t(q.promptKey));
+    const shownVal = isCmdQ ? `“${q.show.value}”` : q.show.value;
     const showHtml = q.show.type === 'swatch'
       ? `<div class="quiz-show"><span class="swatch" style="background:${esc(q.show.hex)}"></span>${esc(q.show.value)}</div>`
       : q.show.type === 'emoji'
         ? `<div class="quiz-show"><span style="font-size:40px">${esc(q.show.emoji || '')}</span>${esc(q.show.value)}</div>`
-        : `<div class="quiz-show" style="font-size:${String(q.show.value).length > 12 ? 24 : 34}px">${esc(q.show.value)}</div>`;
+        : `<div class="quiz-show" style="font-size:${String(shownVal).length > 12 ? 24 : 34}px">${esc(shownVal)}</div>`;
     stage.innerHTML = `
       <div class="qz-top">
         <span class="qz-step">${state.idx + 1} / ${count} · ${esc(t('play.quizMission'))}</span>
@@ -96,7 +99,7 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
       </div>
       <div class="qz-progress"><i style="width:${(state.idx / count) * 100}%"></i></div>
       <div class="quiz-box">
-        <div class="quiz-prompt">${esc(q.promptText || t(q.promptKey))}</div>
+        <div class="quiz-prompt">${esc(promptTxt)}</div>
         ${showHtml}
         <div class="quiz-opts" id="qz-opts">
           ${q.options.map((o, i) => `<button class="quiz-opt" data-i="${i}">${esc(o)}</button>`).join('')}

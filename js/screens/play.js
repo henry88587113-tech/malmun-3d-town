@@ -2,11 +2,12 @@
 import { createEngine, makeTextureLoader, attachOrbit, THREE, labelSprite, canvasTex } from '../three/engine.js';
 import { buildCafe } from '../three/cafe.js';
 import { createAvatar } from '../three/avatar.js';
+import { createActionRunner } from '../three/action-queue.js';
 import { t, pick, getLang, esc } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound } from '../data/quiz.js';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { parseCommands, quickMoveCommands, quickActionCommands, findQuickCommand, DEST } from '../data/move-commands.js';
+import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js';
 import { CATEGORY_KEYS } from '../data/quiz.js';
 import * as sfx from '../core/sfx.js';
 import { speak, stopSpeak } from '../core/tts.js';
@@ -15,6 +16,7 @@ import { pwaButton, HUB_URL } from './common.js';
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const WALK_BOUNDS = { minX: -7.0, maxX: 7.0, minZ: -5.5, maxZ: 5.5 };
+const CTRL_KEY = 'mm3d_ctrl_mode_v1';
 
 const SPOTS = [
   { x: 1.2, z: 2.1 }, { x: 3.4, z: 2.3 }, { x: 5.0, z: 1.7 }, { x: 2.0, z: 0.5 }, { x: 4.6, z: 0.1 },
@@ -57,8 +59,8 @@ export function mountPlay(root, { room, onExit }) {
   root.innerHTML = `
   <div class="play-page">
     <div class="play-top">
-      <a class="pt-btn pt-home" id="pg-hub" href="${HUB_URL}">🏠 ${esc(t('nav.home'))}</a>
-      <button class="pt-btn" id="pg-back">${esc(t('play.leave'))}</button>
+      <button class="pt-btn pt-home" id="pg-home">🏠 ${esc(t('nav.home'))}</button>
+      <a class="pt-btn" id="pg-hub" href="${HUB_URL}">← PLAY ON 3D</a>
       <span class="pt-title">${esc(t('place.' + place))}</span>
       <span class="pt-pill hide-sm">${esc(t('play.room'))} <b>${esc(roomCode)}</b></span>
       <span class="pt-pill hide-sm">👤 <b>${esc(learner)}</b></span>
@@ -67,6 +69,34 @@ export function mountPlay(root, { room, onExit }) {
       <span class="spacer"></span>
       <button class="pt-btn" id="pg-sound">${sfx.isMuted() ? '🔇' : '🔊'}</button>
       <button class="pt-btn" id="pg-install">📲</button>
+    </div>
+    <div class="ctrl-bar" id="pg-ctrlbar">
+      <div class="ctrl-switch" role="tablist" aria-label="${esc(t('ctrl.aria'))}">
+        <button type="button" class="cs-btn" id="pg-ctrl-voice" data-ctrl="voice" role="tab" aria-selected="true">🎤 ${esc(t('ctrl.voice'))}</button>
+        <button type="button" class="cs-btn" id="pg-ctrl-keys" data-ctrl="keys" role="tab" aria-selected="false">⌨️ ${esc(t('ctrl.keys'))}</button>
+      </div>
+      <div class="voice-bar" id="pg-voicebar">
+        <button type="button" class="vb-mic" id="pg-voice-mic">🎙️ ${esc(t('play.voiceMic'))}</button>
+        <form class="vb-form" id="pg-cmd-form" autocomplete="off">
+          <input class="vb-input" id="pg-cmd-input" type="text" enterkeyhint="done" placeholder="${esc(t('ctrl.voicePlaceholder'))}" aria-label="${esc(t('ctrl.voicePlaceholder'))}">
+          <button type="submit" class="vb-send" aria-label="${esc(t('ctrl.send'))}">▶</button>
+        </form>
+        <button type="button" class="vb-more" id="pg-voice-toggle" aria-expanded="false">${esc(t('ctrl.more'))}</button>
+        <div class="vb-chips" id="pg-chain-chips"></div>
+        <div class="voice-panel" id="pg-voicepanel" hidden>
+          <div class="vp-head">
+            <b>🎤 ${esc(t('play.voiceTitle'))}</b>
+            <button type="button" class="vp-close" id="pg-voice-close" aria-label="${esc(t('common.close'))}">✕</button>
+          </div>
+          <div class="vp-ex">${esc(t('play.voiceEx'))}</div>
+          <div class="vp-sub">${esc(t('play.voiceActionLabel'))}</div>
+          <div class="vp-chips" id="pg-voice-actions"></div>
+          <div class="vp-sub">${esc(t('play.voiceMoveLabel'))}</div>
+          <div class="vp-chips" id="pg-voice-moves"></div>
+          <div class="vp-heard" id="pg-voice-heard"></div>
+        </div>
+      </div>
+      <div class="keys-hint" id="pg-keyshint">${esc(t('ctrl.keysHint'))}</div>
     </div>
     <div class="play-stage" id="pg-stage">
       <div class="play-canvas-wrap" id="pg-canvas"></div>
@@ -83,22 +113,6 @@ export function mountPlay(root, { room, onExit }) {
           <button type="button" class="mp-btn mp-right" data-dir="right" aria-label="${esc(t('play.moveRight'))}">▶</button>
           <button type="button" class="mp-btn mp-down" data-dir="down" aria-label="${esc(t('play.moveBack'))}">▼</button>
         </div>
-      </div>
-      <div class="voice-dock" id="pg-voicedock">
-        <div class="voice-panel" id="pg-voicepanel" hidden>
-          <div class="vp-head">
-            <b>🎤 ${esc(t('play.voiceTitle'))}</b>
-            <button type="button" class="vp-close" id="pg-voice-close" aria-label="${esc(t('common.close'))}">✕</button>
-          </div>
-          <div class="vp-ex">${esc(t('play.voiceEx'))}</div>
-          <button type="button" class="vp-mic" id="pg-voice-mic">🎙️ ${esc(t('play.voiceMic'))}</button>
-          <div class="vp-sub">${esc(t('play.voiceActionLabel'))}</div>
-          <div class="vp-chips" id="pg-voice-actions"></div>
-          <div class="vp-sub">${esc(t('play.voiceMoveLabel'))}</div>
-          <div class="vp-chips" id="pg-voice-moves"></div>
-          <div class="vp-heard" id="pg-voice-heard"></div>
-        </div>
-        <button type="button" class="voice-toggle" id="pg-voice-toggle" aria-expanded="false">🎤 ${esc(t('play.voiceToggle'))}</button>
       </div>
     </div>
     <div class="play-panel" id="pg-panel"></div>
@@ -128,15 +142,54 @@ export function mountPlay(root, { room, onExit }) {
     startTheta: 0.28, startPolar: isSmall ? 1.32 : 1.36,
     startDist: isSmall ? 7.6 : 6.2, minDist: 3.4, maxDist: isSmall ? 9.0 : 7.2, maxPolar: 1.5, minPolar: 0.6,
   });
+
+  // ---------- 2모드 조작 선택 (🎤 말로 움직이기 | ⌨️ 자판으로 움직이기) ----------
+  let ctrlMode = 'voice';
+  try { ctrlMode = localStorage.getItem(CTRL_KEY) === 'keys' ? 'keys' : 'voice'; } catch (_) {}
+  const playPage = root.querySelector('.play-page');
+  function applyCtrlMode(mode) {
+    ctrlMode = mode === 'keys' ? 'keys' : 'voice';
+    playPage.classList.toggle('ctrl-voice', ctrlMode === 'voice');
+    playPage.classList.toggle('ctrl-keys', ctrlMode === 'keys');
+    root.querySelectorAll('.cs-btn').forEach((b) => {
+      const on = b.dataset.ctrl === ctrlMode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (ctrlMode === 'keys' && typeof stopCmdListen === 'function') stopCmdListen();
+    layoutDesktopPanel();
+  }
+  function layoutDesktopPanel() {
+    if (!panel.classList.contains('desktop')) return;
+    const bar = root.querySelector('#pg-ctrlbar');
+    const top = Math.round((bar ? bar.getBoundingClientRect().bottom : 100) + 8);
+    panel.style.top = top + 'px';
+    panel.style.maxHeight = `calc(100vh - ${top + 14}px)`;
+  }
+  window.addEventListener('resize', layoutDesktopPanel);
+  function setCtrlMode(mode, save = true) {
+    applyCtrlMode(mode);
+    if (save) { try { localStorage.setItem(CTRL_KEY, ctrlMode); } catch (_) {} }
+    return ctrlMode;
+  }
+
+  // ---------- 정밀 동선 실행기 (좌표 기반 이동 + 연속 행동 체인) ----------
+  const runner = createActionRunner({
+    avatar, engine,
+    spots: cafe.spots, obstacles: cafe.obstacles, bounds: cafe.walkBounds || WALK_BOUNDS,
+    onBubble: (txt) => { if (txt) setBubble(txt); },
+    onSpeak: (txt) => { if (txt) speak(txt); },
+  });
+  runner.setCameraTarget(orbit.state.target);
   engine.onUpdate((dt, time) => {
     updateMove(dt, time);
     avatar.update(dt, time);
     cafe.update(dt, time);
-    // 카메라 목표를 아바타 쪽으로 부드럽게
+    // 카메라 목표를 아바타 쪽으로 부드럽게 (정밀 동선 중에도 아바타가 화면 가운데 보이게)
     const tgt = orbit.state.target;
-    const ax = Math.max(0.6, Math.min(4.8, avatar.root.position.x * 0.55 + 0.9));
-    const az = Math.max(-1.4, Math.min(1.6, avatar.root.position.z * 0.3 + 0.2));
-    tgt.lerp(new THREE.Vector3(ax, isSmall ? 1.35 : 1.15, az), Math.min(1, dt * 1.1));
+    const ax = Math.max(-5.0, Math.min(5.0, avatar.root.position.x * 0.85 + 0.25));
+    const az = Math.max(-2.6, Math.min(3.2, avatar.root.position.z * 0.55 + 0.35));
+    tgt.lerp(new THREE.Vector3(ax, isSmall ? 1.35 : 1.15, az), Math.min(1, dt * 1.6));
     orbit.apply();
     // 카메라가 벽 밖으로 나가지 않게 실내로 제한
     const cam = engine.camera;
@@ -216,7 +269,8 @@ export function mountPlay(root, { room, onExit }) {
     if (ix !== 0 || iz !== 0) {
       // 미션 카드·퀴즈·포커스와 무관하게 언제나 우선 이동
       if (move.walk || move.target) { move.walk = null; move.target = null; }
-      if (cmdBusy) cancelCommands();
+      if (runner.busy && !runner.state.hold) runner.cancel();
+      if (avatar.seated) avatar.standInstant();
       if (avatar.moveActive) avatar.cancelMove();
       const b = camBasis();
       const wx = b.rx * ix + b.fx * iz;
@@ -302,7 +356,8 @@ export function mountPlay(root, { room, onExit }) {
     const p = clampPos(pt.x, pt.z);
     let tx = p.x, tz = p.z;
     markers.forEach((m) => { if (Math.hypot(m.spot.x - p.x, m.spot.z - p.z) < 0.7) { tx = m.spot.x; tz = m.spot.z + 0.5; } });
-    if (cmdBusy) cancelCommands();
+    if (runner.busy && !runner.state.hold) runner.cancel();
+    if (avatar.seated) avatar.standInstant();
     walkTarget(tx, tz);
     move.keys.clear();
   }
@@ -317,12 +372,13 @@ export function mountPlay(root, { room, onExit }) {
     btn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       if (dir === 'stop') {
-        stopMoving(); if (cmdBusy) cancelCommands();
+        stopMoving(); runner.cancel(); runner.state.hold = false;
         btn.classList.add('active');
         return;
       }
       const v = PAD_DIRS[dir]; if (!v) return;
-      if (cmdBusy) cancelCommands();
+      if (runner.busy && !runner.state.hold) runner.cancel();
+      if (avatar.seated) avatar.standInstant();
       if (move.walk || move.target) { move.walk = null; move.target = null; }
       move.pad.x = v[0]; move.pad.y = v[1]; move.pad.active = true;
       padHold = { dir, startT: performance.now() };
@@ -345,13 +401,12 @@ export function mountPlay(root, { room, onExit }) {
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
   });
 
-  // ---------- 음성 이동·동작 명령 (Web Speech API + 폴백 빠른 명령 버튼) ----------
-  const cmdQueue = [];
-  let cmdBusy = false;
+  // ---------- 음성 이동·동작 명령 (복합문 체인 · Web Speech API + 명령 입력창 + 폴백 칩) ----------
   let cmdRecog = null;
   let cmdListening = false;
   const voiceHeardEl = root.querySelector('#pg-voice-heard');
   const voiceMicBtn = root.querySelector('#pg-voice-mic');
+  const chainChipsEl = root.querySelector('#pg-chain-chips');
 
   function setVoicePanel(open) {
     voicePanel.hidden = !open;
@@ -362,6 +417,14 @@ export function mountPlay(root, { room, onExit }) {
   root.querySelector('#pg-voice-close').addEventListener('click', () => setVoicePanel(false));
 
   function renderVoiceChips() {
+    if (chainChipsEl) {
+      chainChipsEl.innerHTML = quickChainCommands()
+        .map((c) => `<button type="button" class="vb-chip" data-chain="${esc(c.text)}">${esc(c.chip)}</button>`).join('');
+      chainChipsEl.querySelectorAll('.vb-chip').forEach((b) => b.addEventListener('click', () => {
+        if (voiceHeardEl) voiceHeardEl.textContent = `🗣️ ${b.dataset.chain}`;
+        handleCommandHeard([b.dataset.chain]);
+      }));
+    }
     root.querySelector('#pg-voice-moves').innerHTML = quickMoveCommands()
       .map((c) => `<button type="button" class="vp-chip ${c.kind === 'stop' ? 'stop' : ''}" data-cmd="${esc(c.id)}">${esc(c.chip)}</button>`).join('');
     root.querySelector('#pg-voice-actions').innerHTML = quickActionCommands()
@@ -371,64 +434,151 @@ export function mountPlay(root, { room, onExit }) {
       if (!cmd) return;
       if (voiceHeardEl) voiceHeardEl.textContent = `👉 ${cmd.label}`;
       // 버튼은 누르는 즉시 실행 — 진행 중인 음성 이동은 취소하고 새 명령을 바로 시작
-      cancelCommands();
-      stopMoving();
+      runner.cancel(); stopMoving();
       if (cmd.kind === 'stop') { setBubble(`⏹️ ${t('play.cmdStop')}`); return; }
-      runCommands([cmd]);
+      if (cmd.kind === 'chain') { handleCommandHeard([cmd.label]); return; }
+      if (cmd.kind === 'walk') { startDirWalk(cmd.vec[0], cmd.vec[1], 2.6); return; }
+      if (cmd.kind === 'goto') { runTokens([{ t: 'goto', dest: cmd.dest, emoji: DEST[cmd.dest]?.emoji, label: cmd.label }]); return; }
+      if (cmd.kind === 'action') {
+        if (state.phase === 'mission') {
+          const cur = actions[state.idx];
+          if (cur && cur.id === cmd.actionId) { successAction(cmd.label); return; }
+        }
+        runTokens([{ t: 'action', actionId: cmd.actionId, anim: cmd.anim, emoji: cmd.emoji, label: cmd.ko, ko: cmd.ko }]);
+      }
     }));
   }
   renderVoiceChips();
 
-  function cancelCommands() {
-    cmdQueue.length = 0;
-    cmdBusy = false;
+  // 명령 입력창 (마이크가 없거나 조용한 곳에서도 문장을 그대로 입력해 실행)
+  const cmdForm = root.querySelector('#pg-cmd-form');
+  const cmdInput = root.querySelector('#pg-cmd-input');
+  if (cmdForm) cmdForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const txt = (cmdInput.value || '').trim();
+    if (!txt) return;
+    cmdInput.value = '';
+    if (voiceHeardEl) voiceHeardEl.textContent = `🗣️ ${txt}`;
+    handleCommandHeard([txt]);
+  });
+  root.querySelectorAll('.cs-btn').forEach((b) => b.addEventListener('click', () => setCtrlMode(b.dataset.ctrl)));
+
+  // ---------- 토큰 → 정밀 스텝 변환 ----------
+  function seatSpotFor(near) {
+    if (near === 'table') return runner.nearestSeat(null, 'table');
+    if (near) return runner.nearestSeat(null, near) || runner.nearestSeat();
+    return runner.nearestSeat();
   }
-  function runCommands(cmds) {
-    if (!cmds || !cmds.length) return;
-    if (cmds[0].kind === 'stop') {
-      // "멈춰"는 대기열을 비우고 즉시 정지
+  function orderSteps(item = '아메리카노 한 잔 주세요!', anim = 'order') {
+    return [
+      { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${DEST.counter.label}` },
+      { type: 'anim', name: anim, faceCamera: false, bubble: `🙋 ${item}`, say: item },
+    ];
+  }
+  function tokenSteps(tk) {
+    if (!tk) return [];
+    const label = tk.label || '';
+    const emoji = tk.emoji || '✨';
+    switch (tk.t) {
+      case 'stand': return [{ type: 'stand', bubble: `🧍 ${t('play.standing')}` }];
+      case 'sit': {
+        const seat = seatSpotFor(tk.near);
+        return [{ type: 'sit', spot: seat ? seat.id : null, near: tk.near || null, bubble: `${emoji} ${t('play.sitting')}` }];
+      }
+      case 'goto': {
+        if (tk.dest === 'chair') {
+          const seat = runner.nearestSeat();
+          if (!seat) return [];
+          const appr = runner.approachPoint(seat);
+          return [{ type: 'walk', x: appr.x, z: appr.z, face: seat.faceYaw, bubble: `${emoji} ${t('play.cmdGoing')} ${seat.label}` }];
+        }
+        const d = DEST[tk.dest];
+        if (!d) return [];
+        return [{ type: 'walk', spot: d.id, face: d.id, bubble: `${d.emoji} ${t('play.cmdGoing')} ${d.label}` }];
+      }
+      case 'look': {
+        if (tk.dest) {
+          const d = DEST[tk.dest];
+          if (d) return [
+            { type: 'walk', spot: d.id, face: d.id, bubble: `${d.emoji} ${t('play.cmdGoing')} ${d.label}` },
+            { type: 'anim', name: 'look', dur: 2.0, bubble: `👀 ${d.label} ${t('play.looking')}` },
+          ];
+        }
+        return [{ type: 'anim', name: 'look', faceCamera: true, bubble: `👀 ${t('play.looking')}` }];
+      }
+      case 'order': return orderSteps(tk.item || '아메리카노 한 잔 주세요!');
+      case 'wave': return [{ type: 'anim', name: 'greet', faceCamera: true, bubble: `👋 ${t('play.waving')}`, say: '안녕하세요!' }];
+      case 'greet': return [{ type: 'anim', name: 'greet', faceCamera: true, bubble: `👋 ${t('play.greeting')}`, say: '안녕하세요!' }];
+      case 'bow': return [{ type: 'anim', name: 'bow', faceCamera: true, bubble: `🙇 ${label}` }];
+      case 'jump': return [{ type: 'anim', name: 'jump', faceCamera: true, bubble: `🦘 ${t('play.jump')}` }];
+      case 'clap': return [{ type: 'anim', name: 'clap', faceCamera: true, bubble: `👏 ${label}` }];
+      case 'point': return [{ type: 'anim', name: 'point', faceCamera: true, bubble: `👉 ${label}` }];
+      case 'drink': return [{ type: 'anim', name: 'drinkWater', faceCamera: true, bubble: `🥤 ${t('play.drink')}`, say: '꿀꺽꿀꺽, 시원해요!' }];
+      case 'liftCup': return [{ type: 'anim', name: 'liftCup', faceCamera: true, bubble: `☕ ${t('play.liftCup')}` }];
+      case 'eat': return [{ type: 'anim', name: 'eatCake', faceCamera: true, bubble: `🍰 ${t('play.eat')}` }];
+      case 'pay': return [
+        { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${DEST.counter.label}` },
+        { type: 'anim', name: 'pay', faceCamera: false, bubble: `💳 ${t('play.pay')}`, say: '카드로 계산할게요.' },
+      ];
+      case 'thank': return [{ type: 'anim', name: 'thank', faceCamera: true, bubble: `🙏 ${t('play.thanks')}`, say: '감사합니다!' }];
+      case 'wait': return [{ type: 'anim', name: 'wait', faceCamera: true, bubble: `⏳ ${label}` }];
+      case 'turn': return [{ type: 'faceCamera', bubble: `🔄 ${label}` }, { type: 'anim', name: 'look', dur: 1.6, bubble: `🔄 ${label}` }];
+      case 'action': return [{ type: 'anim', name: tk.anim, faceCamera: true, bubble: `${emoji} ${tk.ko || label}`, say: tk.ko || label }];
+      case 'walkDir': return [{ type: 'walkDir', vec: tk.vec, dist: 2.4, bubble: `👣 ${label}` }];
+      default: return [];
+    }
+  }
+  function tokensToSteps(tokens) {
+    const steps = [];
+    tokens.forEach((tk) => {
+      if (!tk || tk.t === 'stop') return;
+      tokenSteps(tk).forEach((s) => {
+        const last = steps[steps.length - 1];
+        // 같은 목적지로 연달아 걷는 중복 스텝은 하나로 합침 (예: go to the board + point)
+        if (last && s.type === 'walk' && last.type === 'walk' && s.spot && last.spot === s.spot) return;
+        steps.push(s);
+      });
+    });
+    return steps;
+  }
+  function cancelCommands() { runner.cancel(); runner.state.hold = false; }
+  function runTokens(tokens, opts = {}) {
+    if (cancelled) return;
+    if (!tokens || !tokens.length) return;
+    if (tokens.length === 1 && tokens[0].t === 'stop') {
       cancelCommands(); stopMoving();
       setBubble(`⏹️ ${t('play.cmdStop')}`);
-      if (cmds.length > 1) { cmds.slice(1).forEach((c) => cmdQueue.push(c)); nextCommand(); }
       return;
     }
-    cmds.forEach((c) => cmdQueue.push(c));
-    if (!cmdBusy) nextCommand();
-  }
-  function nextCommand() {
-    if (cancelled) { cancelCommands(); return; }
-    const cmd = cmdQueue.shift();
-    if (!cmd) { cmdBusy = false; return; }
-    cmdBusy = true;
-    const done = (delay = 0) => { setTimeout(() => { if (!cancelled) nextCommand(); }, delay); };
-    if (cmd.kind === 'walk') {
-      setBubble(`👣 ${cmd.label}`);
-      startDirWalk(cmd.vec[0], cmd.vec[1], 2.6, () => done(60));
-    } else if (cmd.kind === 'goto') {
-      const d = DEST[cmd.dest];
-      if (!d) { done(0); return; }
-      setBubble(`${d.emoji} ${t('play.cmdGoing')} ${d.label}`);
-      walkTarget(d.x, d.z, () => done(80));
-    } else if (cmd.kind === 'stop') {
-      stopMoving();
-      setBubble(`⏹️ ${t('play.cmdStop')}`);
-      done(120);
-    } else if (cmd.kind === 'action') {
-      doCommandAction(cmd);
-      done(420);
-    } else done(0);
-  }
-  function doCommandAction(cmd) {
-    if (state.phase === 'mission') {
-      const cur = actions[state.idx];
-      if (cur && cur.id === cmd.actionId) { successAction(cmd.label); return; }
-    }
+    const steps = tokensToSteps(tokens);
+    if (!steps.length) return;
     stopMoving();
-    avatar.faceTo(0, 0, true);
-    avatar.play(cmd.anim);
-    setBubble(`${cmd.emoji} ${cmd.ko}`);
-    sfx.sfxTap();
+    runner.state.hold = false;
+    runner.run(steps, { onDone: opts.onDone || null });
   }
+
+  // 미션 문장과 체인 토큰 매칭 (예: 미션 '일어나' + "일어나서 커피 주문해" → 일어서고 주문까지 이어서!)
+  function missionTokenTypes(actionId) {
+    const map = {
+      sit: ['sit'], stand: ['stand'], greet: ['wave', 'greet'], order: ['order'], orderIced: ['order', 'action:orderIced'],
+      liftCup: ['liftCup'], drinkWater: ['drink'], eatCake: ['eat'], wait: ['wait'], pay: ['pay'], thank: ['thank'],
+    };
+    return map[actionId] || ['action:' + actionId];
+  }
+  function isMissionToken(actionId, tk) {
+    if (!tk) return false;
+    const want = missionTokenTypes(actionId);
+    return want.some((w) => (w.startsWith('action:') ? (tk.t === 'action' && tk.actionId === w.slice(7)) : tk.t === w));
+  }
+  function splitMissionTokens(action, tokens) {
+    const idx = tokens.findIndex((tk) => isMissionToken(action.id, tk));
+    if (idx < 0) return { missionToken: null, before: [], extra: tokens };
+    const missionToken = tokens[idx];
+    const before = tokens.slice(0, idx).filter((tk) => !isMissionToken(action.id, tk));
+    const extra = tokens.slice(idx + 1).filter((tk) => !isMissionToken(action.id, tk));
+    return { missionToken, before, extra };
+  }
+
   function handleCommandHeard(alts) {
     const list = (Array.isArray(alts) ? alts : [alts]).filter(Boolean).map(String);
     const text = list[0] || '';
@@ -436,11 +586,21 @@ export function mountPlay(root, { room, onExit }) {
     if (!list.length) return;
     if (state.phase === 'mission') {
       const a = actions[state.idx];
-      if (a && list.some((x) => matchSpoken(x, a))) { successAction(text); return; }
+      for (const alt of list) {
+        const tokens = parseChain(alt);
+        if (a && matchSpoken(alt, a)) {
+          const { missionToken, before, extra } = splitMissionTokens(a, tokens);
+          successAction(alt, { beforeTokens: before, extraTokens: extra, missionToken });
+          return;
+        }
+        if (tokens.length) { runTokens(tokens); return; }
+      }
+      setBubble(`${t('play.cmdUnknown')}${text ? ` (${text})` : ''}`);
+      return;
     }
     for (const alt of list) {
-      const cmds = parseCommands(alt);
-      if (cmds.length) { runCommands(cmds); return; }
+      const tokens = parseChain(alt);
+      if (tokens.length) { runTokens(tokens); return; }
     }
     setBubble(`${t('play.cmdUnknown')}${text ? ` (${text})` : ''}`);
   }
@@ -609,14 +769,25 @@ export function mountPlay(root, { room, onExit }) {
     const heardEl = panel.querySelector('#pg-heard');
     if (heardEl) heardEl.textContent = text ? t('play.heard') + text : '';
     const list = alts.length ? alts : [text];
-    const matched = list.some((a) => matchSpoken(a, action));
-    if (matched) { successAction(text); return; }
-    // 미션 문장이 아니면 이동·동작 음성 명령으로 시도 (실패 횟수에 넣지 않음)
     for (const alt of list) {
-      const cmds = parseCommands(alt);
-      if (cmds.length) {
+      const matched = action && state.phase === 'mission' && matchSpoken(alt, action);
+      const tokens = parseChain(alt);
+      if (matched) {
+        // 미션 문장 + 복합 명령이 섞여 있으면(예: 미션 '일어나' + "일어나서 커피 주문해") 이어서 전부 실행
+        const { missionToken, before, extra } = splitMissionTokens(action, tokens);
         if (voiceHeardEl) voiceHeardEl.textContent = `🗣️ ${alt}`;
-        runCommands(cmds);
+        successAction(alt, { beforeTokens: before, extraTokens: extra, missionToken });
+        return;
+      }
+      if (tokens.length && state.phase !== 'mission') {
+        if (voiceHeardEl) voiceHeardEl.textContent = `🗣️ ${alt}`;
+        runTokens(tokens);
+        return;
+      }
+      if (tokens.length && state.phase === 'mission' && !matched) {
+        // 자유 이동·동작 명령 (미션 성공 아님 — 실패 횟수에도 넣지 않음)
+        if (voiceHeardEl) voiceHeardEl.textContent = `🗣️ ${alt}`;
+        runTokens(tokens);
         return;
       }
     }
@@ -663,10 +834,12 @@ export function mountPlay(root, { room, onExit }) {
     const first = state.idx === 0;
     if (first) setBubble(t('play.sayThis'));
     highlightMarker(state.idx);
-    // 아바타는 스테이션 근처로 서서 대기
-    const spot = SPOTS[state.idx % SPOTS.length];
-    avatar.walkTo(spot.x, spot.z + 0.55, {});
-    avatar.faceTo(0, 0, true);
+    // 아바타는 스테이션 근처로 서서 대기 (정밀 동선 실행 중에는 방해하지 않음)
+    if (!runner.busy && !avatar.seated) {
+      const spot = SPOTS[state.idx % SPOTS.length];
+      avatar.walkTo(spot.x, spot.z + 0.55, {});
+      avatar.faceTo(0, 0, true);
+    }
   }
 
   function showFallback() {
@@ -696,8 +869,65 @@ export function mountPlay(root, { room, onExit }) {
     }));
   }
 
-  // ---------- 행동 성공 ----------
-  function successAction(spokenText) {
+  // ---------- 행동 성공 (정밀 동선 체인으로 실행) ----------
+  function actionSteps(a, missionToken) {
+    const em = a.emoji;
+    const say = a.ko;
+    switch (a.id) {
+      case 'sit': return [{ type: 'sit', bubble: `🪑 ${t('play.sitting')}` }];
+      case 'stand': return [{ type: 'stand', bubble: `🧍 ${t('play.standing')}` }];
+      case 'order': return orderSteps((missionToken && missionToken.item) || '아메리카노 한 잔 주세요!', 'order');
+      case 'greet': return [{ type: 'anim', name: 'greet', faceCamera: true, bubble: `👋 ${say}`, say }];
+      case 'liftCup': return [{ type: 'anim', name: 'liftCup', faceCamera: true, bubble: `☕ ${say}`, say }];
+      case 'drinkWater': return [{ type: 'anim', name: 'drinkWater', faceCamera: true, bubble: `🥤 ${say}`, say }];
+      case 'eatCake': return [{ type: 'anim', name: 'eatCake', faceCamera: true, bubble: `🍰 ${say}`, say }];
+      case 'wait': return [{ type: 'anim', name: 'wait', faceCamera: true, bubble: `⏳ ${say}`, say }];
+      case 'pay': return [
+        { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${DEST.counter.label}` },
+        { type: 'anim', name: 'pay', faceCamera: false, bubble: `💳 ${say}`, say: '카드로 계산할게요.' },
+      ];
+      case 'thank': return [{ type: 'anim', name: 'thank', faceCamera: true, bubble: `🙏 ${say}`, say }];
+      case 'orderIced': return orderSteps((missionToken && missionToken.item) || '아이스 아메리카노 한 잔 주세요!', 'orderIced');
+      case 'askReceipt': return [
+        { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${DEST.counter.label}` },
+        { type: 'anim', name: 'askReceipt', faceCamera: false, bubble: `🧾 ${say}`, say },
+      ];
+      case 'moveSeat': {
+        const seats = runner.spotsOfKind('seat').filter((s) => s.id !== runner.state.lastSeatId);
+        const cur = avatar.root.position;
+        const next = [...seats].sort((x, y) => Math.hypot(x.x - cur.x, x.z - cur.z) - Math.hypot(y.x - cur.x, y.z - cur.z))[0];
+        return [{ type: 'sit', spot: next ? next.id : null, bubble: `🪑 ${say}` }];
+      }
+      case 'askWifi': return [
+        { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${DEST.counter.label}` },
+        { type: 'anim', name: 'askWifi', faceCamera: false, bubble: `📶 ${say}`, say },
+      ];
+      case 'takeout': return [
+        { type: 'walk', spot: 'pickup', face: 'pickup', bubble: `🥤 ${t('play.cmdGoing')} ${DEST.pickup.label}` },
+        { type: 'anim', name: 'takeout', faceCamera: false, bubble: `🛍️ ${say}`, say },
+      ];
+      case 'addSugar': return [{ type: 'anim', name: 'addSugar', faceCamera: true, bubble: `🍬 ${say}`, say }];
+      case 'bringStraw': return [
+        { type: 'walk', spot: 'pickup', face: 'pickup', bubble: `🥤 ${t('play.cmdGoing')} ${DEST.pickup.label}` },
+        { type: 'anim', name: 'bringStraw', faceCamera: false, bubble: `🥤 ${say}`, say },
+      ];
+      case 'waitBuzzer': return [
+        { type: 'walk', spot: 'pickup', face: 'pickup', bubble: `🥤 ${t('play.cmdGoing')} ${DEST.pickup.label}` },
+        { type: 'anim', name: 'waitBuzzer', faceCamera: false, bubble: `📳 ${say}`, say },
+      ];
+      case 'tidyTray': return [
+        { type: 'walk', spot: 'table', face: 'table', bubble: `🪑 ${t('play.cmdGoing')} ${DEST.table.label}` },
+        { type: 'anim', name: 'tidyTray', faceCamera: false, bubble: `🍽️ ${say}`, say },
+      ];
+      case 'bye': return [
+        { type: 'walk', spot: 'exit', face: 'exit', bubble: `🚪 ${t('play.cmdGoing')} ${DEST.exit.label}` },
+        { type: 'anim', name: 'bye', faceCamera: false, bubble: `🚪 ${say}`, say },
+      ];
+      default: return [{ type: 'anim', name: a.anim, faceCamera: true, bubble: `${em} ${say}`, say }];
+    }
+  }
+
+  function successAction(spokenText, opts = {}) {
     if (state.phase !== 'mission') return;
     stopListen();
     stopSpeak();
@@ -719,19 +949,31 @@ export function mountPlay(root, { room, onExit }) {
     panel.scrollTop = 0;
     requestAnimationFrame(() => { panel.scrollTop = 0; });
     setBubble(`${a.emoji} ${t('play.avatarDoing')}`);
-    avatar.faceTo(0, 0, true);
-    avatar.play(a.anim, {
-      onEnd: () => {
+    stopMoving();
+    runner.state.hold = true;
+    const steps = [...tokensToSteps(opts.beforeTokens || []), ...actionSteps(a, opts.missionToken || null)];
+    let finished = false;
+    const finish = () => {
+      if (finished || cancelled) return;
+      finished = true;
+      runner.state.hold = false;
+      state.stamps++;
+      renderStamps();
+      sfx.sfxStamp();
+      burstEmoji(a.emoji);
+      setBubble(`${t('play.stampPlus')} 🎉`);
+      const prog = panel.querySelector('.pp-progress i');
+      if (prog) prog.style.width = `${Math.min(100, (state.stamps / goal) * 100)}%`;
+      const extra = opts.extraTokens || [];
+      setTimeout(() => {
         if (cancelled) return;
-        state.stamps++;
-        renderStamps();
-        sfx.sfxStamp();
-        burstEmoji(a.emoji);
-        setBubble(`${t('play.stampPlus')} 🎉`);
-        const prog = panel.querySelector('.pp-progress i');
-        if (prog) prog.style.width = `${Math.min(100, (state.stamps / goal) * 100)}%`;
-        setTimeout(() => { if (!cancelled) renderQuiz(); }, 520);
-      },
+        renderQuiz();
+        // 미션 문장에 이어 붙인 추가 명령(예: "일어나서 커피 주문해")도 이어서 실행
+        if (extra.length) setTimeout(() => { if (!cancelled) runTokens(extra); }, 650);
+      }, 520);
+    };
+    runner.run(steps, { onDone: finish }).then((ok) => {
+      if (!ok && !cancelled && state.phase === 'acting' && !finished) finish();
     });
   }
 
@@ -756,11 +998,14 @@ export function mountPlay(root, { room, onExit }) {
     currentQ = q || null;
     if (!q) { nextMission(); return; }
     const catName = CATEGORY_KEYS[q.cat] ? t(CATEGORY_KEYS[q.cat]) : q.cat;
+    const isCmdQ = q.promptKey === 'play.quizMeaningPrompt' && q.show.type === 'text' && !String(q.show.value).includes('___') && !/[?？]$/.test(String(q.show.value)) && !String(q.show.value).includes(':');
+    const promptTxt = isCmdQ ? t('play.quizCommandPrompt') : (q.promptText || t(q.promptKey));
+    const shownVal = isCmdQ ? `“${q.show.value}”` : q.show.value;
     const showHtml = q.show.type === 'swatch'
       ? `<div class="quiz-show"><span class="swatch" style="background:${esc(q.show.hex)}"></span>${esc(q.show.value)}</div>`
       : q.show.type === 'emoji'
         ? `<div class="quiz-show"><span style="font-size:40px">${esc(q.show.emoji || '')}</span>${esc(q.show.value)}</div>`
-        : `<div class="quiz-show" style="font-size:${String(q.show.value).length > 12 ? 24 : 34}px">${esc(q.show.value)}</div>`;
+        : `<div class="quiz-show" style="font-size:${String(shownVal).length > 12 ? 24 : 34}px">${esc(shownVal)}</div>`;
     panel.innerHTML = `
       <div class="pp-head">
         <span class="pp-step">${state.idx + 1} / ${actions.length} · ${esc(t('play.quizMission'))}</span>
@@ -768,7 +1013,7 @@ export function mountPlay(root, { room, onExit }) {
       </div>
       <div class="quiz-box" style="margin-top:8px">
         <span class="quiz-cat">${esc(catName)}</span>
-        <div class="quiz-prompt">${esc(q.promptText || t(q.promptKey))}</div>
+        <div class="quiz-prompt">${esc(promptTxt)}</div>
         ${showHtml}
         <div class="quiz-opts" id="pg-quiz-opts">
           ${q.options.map((o, i) => `<button class="quiz-opt" data-i="${i}">${esc(o)}</button>`).join('')}
@@ -842,8 +1087,11 @@ export function mountPlay(root, { room, onExit }) {
       </div>`;
     panel.querySelector('#pg-exit-go').addEventListener('click', escapeRun);
     // 아바타를 문 앞으로
-    avatar.walkTo(cafe.exitPosition.x - 0.4, cafe.exitPosition.z + 0.3, {});
-    avatar.faceTo(cafe.exitPosition.x + 2, cafe.exitPosition.z, true);
+    if (avatar.seated) avatar.standInstant();
+    if (!runner.busy) {
+      avatar.walkTo(cafe.exitPosition.x - 0.4, cafe.exitPosition.z + 0.3, {});
+      avatar.faceTo(cafe.exitPosition.x + 2, cafe.exitPosition.z, true);
+    }
     setTimeout(() => { if (!cancelled) speak('탈출 성공!'); }, 400);
   }
 
@@ -922,7 +1170,9 @@ export function mountPlay(root, { room, onExit }) {
     root.querySelector('#pg-score').textContent = '0';
     buildMarkers(); renderStamps(); renderMission();
     stopMoving(); cancelCommands(); move.keys.clear();
+    avatar.standInstant();
     avatar.root.position.set(2.4, 0, 1.2);
+    avatar.root.rotation.y = 0;
     avatar.play('idle');
   }
 
@@ -931,7 +1181,7 @@ export function mountPlay(root, { room, onExit }) {
     if (onExit) onExit(); else location.hash = '#/';
   }
 
-  root.querySelector('#pg-back').addEventListener('click', leave);
+  root.querySelector('#pg-home').addEventListener('click', leave);
   root.querySelector('#pg-sound').addEventListener('click', (e) => {
     sfx.setMuted(!sfx.isMuted());
     e.currentTarget.textContent = sfx.isMuted() ? '🔇' : '🔊';
@@ -962,6 +1212,8 @@ export function mountPlay(root, { room, onExit }) {
     window.removeEventListener('blur', onWindowBlur);
     canvasEl.removeEventListener('pointerdown', onCanvasDown);
     canvasEl.removeEventListener('pointerup', onCanvasUp);
+    window.removeEventListener('resize', layoutDesktopPanel);
+    runner.dispose();
     orbit.dispose();
     engine.dispose();
     tex.disposeAll();
@@ -978,24 +1230,28 @@ export function mountPlay(root, { room, onExit }) {
   }, 7000);
 
   // 시작
+  applyCtrlMode(ctrlMode);
   renderMission();
   setTimeout(() => { if (!cancelled) { const el = bubble; el.classList.remove('hide'); } }, 100);
   // 데스크톱: 패널을 좌측 카드로
   if (window.innerWidth >= 981) panel.classList.add('desktop');
+  layoutDesktopPanel();
 
   return {
     cleanup,
     debug: {
-      state, engine, move,
+      state, engine, move, runner, orbit,
       get question() { return currentQ; },
       get round() { return round; },
       get actions() { return actions; },
       get cafe() { return cafe; },
       get avatar() { return avatar; },
       get cmdListening() { return cmdListening; },
-      get cmdQueue() { return cmdQueue; },
-      runCommand(text) { const cmds = parseCommands(text); runCommands(cmds); return cmds; },
-      runQuick(id) { const c = findQuickCommand(id); if (c) runCommands([c]); return c; },
+      get ctrlMode() { return ctrlMode; },
+      setCtrlMode,
+      parseChain,
+      runCommand(text) { const tokens = parseChain(text); if (tokens.length) runTokens(tokens); return tokens; },
+      runQuick(id) { const c = findQuickCommand(id); if (c) { if (c.kind === 'chain') handleCommandHeard([c.label]); else runTokens(parseChain(c.label)); } return c; },
       spoken(text, alts = null) { handleSpoken(text, alts || [text]); },
       commandSpoken(text) { handleCommandHeard(Array.isArray(text) ? text : [text]); },
       stop() { stopMoving(); cancelCommands(); },
