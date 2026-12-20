@@ -715,7 +715,7 @@ table.data tr:hover td { background: #fffaf2; }
   .more-grid { grid-template-columns: 1fr; gap: 12px; }
 }
 
-/* ---------- 20261220-tts1: 목표 앞 [👆 클릭하세요] 팝업 (편의점 · 병원 · 지하철 · 카페 공통) ---------- */
+/* ---------- 20261220-more4: 목표 앞 [👆 클릭하세요] 팝업 (편의점 · 병원 · 지하철 · 카페 공통) ---------- */
 .near-cta { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 12; display: flex; flex-direction: column; align-items: center; gap: 1px; border: 3px solid #ffffff; border-radius: 999px; padding: 8px 18px; background: linear-gradient(135deg, #ffe066, #f5a623); color: #5a3000; font-weight: 900; box-shadow: 0 10px 26px rgba(120,70,0,.42), 0 0 0 6px rgba(255,207,90,.28); animation: nearGlow 1.3s infinite; white-space: nowrap; max-width: 88vw; cursor: pointer; }
 .near-cta[hidden] { display: none !important; }
 .near-cta .nc-main { font-size: 18px; letter-spacing: -.4px; line-height: 1.1; }
@@ -725,4 +725,13 @@ table.data tr:hover td { background: #fffaf2; }
 @media (max-width: 980px) {
   .near-cta { padding: 8px 16px; }
   .near-cta .nc-main { font-size: 17px; }
+}
+
+/* 20261220-more4: 1280 데스크톱에서 VI·ID 처럼 긴 언어 라벨이 헤더를 넓혀 앱 설치 버튼이 화면 밖으로 밀리던 가로 넘침(31~55px) 방지 */
+@media (min-width: 1000px) and (max-width: 1360px) {
+  .topbar { gap: 7px; }
+  .brand { font-size: 16px; }
+  .topnav { gap: 3px; margin-left: 4px; }
+  .topnav a, .topnav button { padding: 8px 8px; font-size: 13px; }
+  .pwa-install-btn { padding: 9px 11px; }
 }
