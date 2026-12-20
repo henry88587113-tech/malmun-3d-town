@@ -1,5 +1,6 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code)
-import { mountHome } from './screens/home.js';
+import { mountHome } from './screens/home.js?v=20261220-more1';
+import { mountMore } from './screens/more.js?v=20261220-more1';
 import { mountCreate } from './screens/create.js';
 import { mountAdmin } from './screens/admin.js';
 import { mountPlay } from './screens/play.js';
@@ -22,6 +23,7 @@ function parseHash() {
   new URLSearchParams(queryStr || '').forEach((v, k) => { query[k] = v; });
   let m;
   if (path === '/' || path === '') return { name: 'home', query };
+  if (path.match(/^\/more\/?$/)) return { name: 'more', query };
   if (path.match(/^\/create\/?$/)) return { name: 'create', query };
   if (path.match(/^\/admin\/?$/)) return { name: 'admin', query };
   if (path.match(/^\/quiz\/?$/)) return { name: 'quiz', query };
@@ -61,7 +63,8 @@ function render() {
       return;
     }
 
-    if (route.name === 'create') { mountCreate(root, { rerender }); cleanup = null; }
+    if (route.name === 'more') { mountMore(root, { rerender }); cleanup = null; }
+    else if (route.name === 'create') { mountCreate(root, { rerender }); cleanup = null; }
     else if (route.name === 'admin') { mountAdmin(root, { rerender }); cleanup = null; }
     else if (route.name === 'quiz') { document.body.classList.remove('play-mode'); cleanup = mountQuizOnly(root, { rerender, query: route.query }); return; }
     else { mountHome(root, { rerender }); cleanup = null; }
