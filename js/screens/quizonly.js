@@ -43,7 +43,6 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
     </div>
     <section class="quiz-stage" id="qz-stage"></section>
   </div>
-  ${sourceButton()}
   ${footer()}`;
 
   bindHeader(root, { rerender });

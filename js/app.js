@@ -5,8 +5,9 @@ import { mountAdmin } from './screens/admin.js';
 import { mountPlay } from './screens/play.js';
 import { mountQuizOnly } from './screens/quizonly.js';
 import { closeModal } from './core/ui.js';
-import { getLang, t } from './core/i18n.js';
+import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
+import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import * as store from './core/store.js';
 
 const root = document.getElementById('app');
@@ -37,32 +38,58 @@ function render() {
   current = route;
   window.__mmRoute = route.name;
   const rerender = () => render();
+  let fallbackRoom = null;
 
-  if (route.name === 'play') {
-    document.body.classList.add('play-mode');
-    // 방 설정 읽기: 저장된 방 → 없으면 기본 데모(카페·초보·10개)
-    let room = route.params.code ? store.getRoom(route.params.code) : null;
-    if (!room) {
-      room = {
-        code: route.params.code || 'DEMO', place: 'cafe', people: 'solo', level: route.query.level === 'inter' ? 'inter' : 'beginner',
-        goal: Number(route.query.goal) || 10, learner: route.query.name || store.getSavedName() || t('play.guest'), demo: true,
-      };
+  try {
+    if (route.name === 'play') {
+      document.body.classList.add('play-mode');
+      // 방 설정 읽기: 저장된 방 → 없으면 기본 데모(카페·초보·10개)
+      let room = route.params.code ? store.getRoom(route.params.code) : null;
+      if (!room) {
+        room = {
+          code: route.params.code || 'DEMO', place: 'cafe', people: 'solo', level: route.query.level === 'inter' ? 'inter' : 'beginner',
+          goal: Number(route.query.goal) || 10, learner: route.query.name || store.getSavedName() || t('play.guest'), demo: true,
+        };
+      }
+      if (route.query.level) room = { ...room, level: route.query.level === 'inter' ? 'inter' : 'beginner' };
+      if (route.query.goal) room = { ...room, goal: Number(route.query.goal) || 10 };
+      room = { ...room, learner: room.name || room.learner || store.getSavedName() || t('play.guest') };
+      fallbackRoom = room;
+      const inst = mountPlay(root, { room, onExit: () => { location.hash = '#/'; } });
+      cleanup = () => inst.cleanup();
+      window.__mmPlay = inst;
+      return;
     }
-    if (route.query.level) room = { ...room, level: route.query.level === 'inter' ? 'inter' : 'beginner' };
-    if (route.query.goal) room = { ...room, goal: Number(route.query.goal) || 10 };
-    room = { ...room, learner: room.name || room.learner || store.getSavedName() || t('play.guest') };
-    const inst = mountPlay(root, { room, onExit: () => { location.hash = '#/'; } });
-    cleanup = () => inst.cleanup();
-    window.__mmPlay = inst;
-    return;
+
+    if (route.name === 'create') { mountCreate(root, { rerender }); cleanup = null; }
+    else if (route.name === 'admin') { mountAdmin(root, { rerender }); cleanup = null; }
+    else if (route.name === 'quiz') { document.body.classList.remove('play-mode'); cleanup = mountQuizOnly(root, { rerender, query: route.query }); return; }
+    else { mountHome(root, { rerender }); cleanup = null; }
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  } catch (e) {
+    if (isWebGLError(e)) {
+      // 3D 화면을 열지 못한 경우: 영문 오류 대신 친절한 7개국어 안전 화면 + [📝 2D 문제 풀이만 바로 열기]
+      console.warn('[webgl] 3D 화면을 열지 못해 안전 화면으로 전환', e && e.message);
+      reportWebGLError(e);
+      document.body.classList.remove('play-mode');
+      cleanup = null;
+      window.__mmPlay = null;
+      window.__mmWebglError = String((e && e.message) || e).slice(0, 200);
+      const lv = fallbackRoom && fallbackRoom.level === 'inter' ? 'inter' : 'beginner';
+      const goal = (fallbackRoom && fallbackRoom.goal) || 10;
+      const quizHash = `#/quiz?level=${lv}&goal=${goal}`;
+      showWebGLFallback(root, {
+        error: e,
+        roomLabel: fallbackRoom ? `${t('place.' + (fallbackRoom.place || 'cafe'))} · ${t('play.room')} ${fallbackRoom.code || 'DEMO'}` : '',
+        onRetry: () => render(),
+        onQuiz: () => { location.hash = quizHash; },
+      });
+    } else {
+      console.error(e);
+      root.innerHTML = `<div class="fatal-err"><h2>${esc(t('webgl.title'))}</h2><p>${esc(String((e && e.message) || e))}</p><a class="btn btn-amber" href="#/">${esc(t('webgl.home'))}</a></div>`;
+    }
   }
-
-  if (route.name === 'create') { mountCreate(root, { rerender }); cleanup = null; }
-  else if (route.name === 'admin') { mountAdmin(root, { rerender }); cleanup = null; }
-  else if (route.name === 'quiz') { document.body.classList.remove('play-mode'); cleanup = mountQuizOnly(root, { rerender, query: route.query }); return; }
-  else { mountHome(root, { rerender }); cleanup = null; }
-
-  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 window.addEventListener('hashchange', render);

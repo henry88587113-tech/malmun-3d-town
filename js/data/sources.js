@@ -1,9 +1,9 @@
 // 말문클릭 3D 한국어 타운 — 사진 출처 · 라이선스 목록 (모두 상업적 이용 가능: CC0 / CC BY / Public Domain)
 export const PHOTO_SOURCES = [
   {
-    file: 'cafe-hero.jpg', title: '엔제리너스 신정호수점 1층 내부.jpg', author: '김바삭 (Kim Ba-sak)', lic: 'CC BY 4.0',
-    page: 'https://commons.wikimedia.org/wiki/File:%EC%97%94%EC%A0%9C%EB%A6%AC%EB%84%88%EC%8A%A4_%EC%8B%A0%EC%A0%95%ED%98%B8%EC%88%98%EC%A0%90_1%EC%B8%B5_%EB%82%B4%EB%B6%80.jpg',
-    ko: '홈 히어로 · ☕ 카페 탈출 대표 사진', en: 'Home hero · Café Escape key photo',
+    file: 'cafe-hero.jpg', title: '실제 3D 카페 화면 캡처 (자체 제작)', author: '말문클릭 3D', lic: '자체 제작', own: true,
+    page: '',
+    ko: '홈 히어로 · ☕ 카페 탈출 대표 화면 (실제 3D 체험 화면 캡처)', en: 'Home hero · Café Escape key visual (real 3D scene capture)',
   },
   {
     file: 'cafe-interior-a.jpg', title: '2020-08-24 things places in south korea IMG 1015.jpg', author: 'Choi Kwang-mo', lic: 'CC0',
@@ -81,14 +81,14 @@ export const PHOTO_SOURCES = [
     ko: '✈️ 공항 탈출 미리보기 사진', en: 'Airport Escape preview photo',
   },
   {
-    file: 'convenience-hero.jpg', title: 'GS25 Okcheon Museong Branch 20240730.jpg', author: 'LandAndTree', lic: 'CC0',
-    page: 'https://commons.wikimedia.org/wiki/File:GS25_Okcheon_Museong_Branch_20240730.jpg',
-    ko: '🏪 편의점 탈출 카드 사진', en: 'Convenience Store Escape card photo',
+    file: 'convenience-hero.jpg', title: '편의점 탈출 카드 이미지 (AI 생성 · 자체 제작)', author: '말문클릭 3D', lic: '자체 제작', own: true,
+    page: '',
+    ko: '🏪 편의점 탈출 카드 이미지 — 밝고 선명한 매장 내부 (AI 생성)', en: 'Convenience Store Escape card image — bright store interior (AI generated)',
   },
   {
-    file: 'hospital-hero.jpg', title: '2026 Warszawa Szpital Kliniczny Dzieciątka Jezus, pawilon 11, korytarz, 1.jpg', author: 'Cybularny', lic: 'CC0',
-    page: 'https://commons.wikimedia.org/wiki/File:2026_Warszawa_Szpital_Kliniczny_Dzieci%C4%85tka_Jezus,_pawilon_11,_korytarz,_1.jpg',
-    ko: '🏥 병원 탈출 카드 사진', en: 'Hospital Escape card photo',
+    file: 'hospital-hero.jpg', title: '병원 탈출 카드 이미지 (AI 생성 · 자체 제작)', author: '말문클릭 3D', lic: '자체 제작', own: true,
+    page: '',
+    ko: '🏥 병원 탈출 카드 이미지 — 밝은 병원 복도·접수대 (AI 생성)', en: 'Hospital Escape card image — bright hospital corridor & desk (AI generated)',
   },
   {
     file: 'subway-hero.jpg', title: '20250721 9호선 동작역 급행 일반 승강장.jpg', author: 'Striker9498', lic: 'CC0',

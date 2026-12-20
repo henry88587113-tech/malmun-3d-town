@@ -102,7 +102,6 @@ export function mountHome(root, { rerender }) {
       </div>
     </section>
   </div>
-  ${sourceButton()}
   ${footer()}
   <div id="home-rooms"></div>`;
 
