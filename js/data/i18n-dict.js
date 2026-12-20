@@ -433,7 +433,7 @@ export const DICT = {
   'more.myHomeDesc': ["6개 공간 · 양방향 24미션 · 스티커 도감 · 초1/70대 안심 모드", "6 rooms · 24 two-way missions · sticker book · safe mode for all ages", "6つの部屋・双方向ミッション24個・シール図鑑・小1/70代安心モード", "6个空间 · 双向24个任务 · 贴纸图鉴 · 小一/70岁安心模式", "6 không gian · 24 nhiệm vụ hai chiều · sổ sticker · chế độ an tâm lớp 1/70 tuổi", "6 ruang · 24 misi dua arah · buku stiker · mode tenang kelas 1/70 tahun", "6 espacios · 24 misiones en dos direcciones · álbum de pegatinas · modo seguro 1.º/70+"],
   'more.myHomeFoot': ["거실 · 주방 · 침실 · 욕실 · 세탁실 · 현관", "Living room · Kitchen · Bedroom · Bath · Laundry · Entry", "リビング・キッチン・寝室・浴室・洗濯室・玄関", "客厅 · 厨房 · 卧室 · 浴室 · 洗衣房 · 玄关", "Phòng khách · Bếp · Phòng ngủ · Nhà tắm · Giặt phơi · Cửa ra vào", "Ruang tamu · Dapur · Kamar tidur · Kamar mandi · Cuci jemur · Pintu masuk", "Salón · Cocina · Dormitorio · Baño · Lavadero · Recibidor"],
 
-  // ---------- 20261220-3themes: 🏪 편의점 · 🏥 병원 · 🚇 지하철 테마 ----------
+  // ---------- 20261220-tts1: 🏪 편의점 · 🏥 병원 · 🚇 지하철 테마 ----------
   'theme.conv.counter': ['계산대', 'Checkout', 'レジ', '收银台', 'Quầy thanh toán', 'Kasir', 'Caja'],
   'theme.conv.bag': ['봉투대', 'Bagging counter', '袋詰め台', '装袋台', 'Quầy lấy túi', 'Meja kantong', 'Mostrador de bolsas'],
   'theme.conv.microwave': ['전자레인지', 'Microwave', '電子レンジ', '微波炉', 'Lò vi sóng', 'Microwave', 'Microondas'],

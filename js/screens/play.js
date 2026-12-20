@@ -15,7 +15,7 @@ import { CATEGORY_KEYS } from '../data/quiz.js';
 import { THEMES, getTheme, themeActions, themeDestMap, themeSpotOf } from '../data/themes.js';
 import { normalizePlace, placeTitleKey } from '../data/places.js';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js';
+import { speak, stopSpeak } from '../core/tts.js?v=20261220-tts1';
 import * as store from '../core/store.js';
 import { pwaButton, HUB_URL } from './common.js';
 
