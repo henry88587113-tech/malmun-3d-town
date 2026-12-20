@@ -1,6 +1,6 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code)
-import { mountHome } from './screens/home.js?v=20261220-more1';
-import { mountMore } from './screens/more.js?v=20261220-more1';
+import { mountHome } from './screens/home.js?v=20261220-more2';
+import { mountMore } from './screens/more.js?v=20261220-more2';
 import { mountCreate } from './screens/create.js';
 import { mountAdmin } from './screens/admin.js';
 import { mountPlay } from './screens/play.js';
