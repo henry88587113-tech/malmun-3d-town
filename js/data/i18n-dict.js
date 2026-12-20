@@ -467,4 +467,22 @@ export const DICT = {
   'play.completeSub.hospital': ['병원 문을 열고 건강하게 나왔어요!', 'You opened the hospital door and stepped out!', '病院の扉を開けて外に出ました！', '你打开医院的门，走了出来！', 'Bạn đã mở cửa bệnh viện và bước ra ngoài!', 'Kamu membuka pintu rumah sakit dan keluar!', '¡Abriste la puerta del hospital y saliste!'],
   'play.completeSub.subway': ['지하철역 출구로 나와 바깥으로 나왔어요!', 'You passed the gate and walked out of the station!', '改札を抜けて駅の外に出ました！', '你走出闸机，来到了站外！', 'Bạn đã qua cổng và ra khỏi nhà ga!', 'Kamu melewati gerbang dan keluar dari stasiun!', '¡Pasaste el torniquete y saliste de la estación!'],
   'play.clickHere': ['👆 클릭하세요', '👆 Click here', '👆 クリックしてください', '👆 点这里', '👆 Nhấn vào đây', '👆 Klik di sini', '👆 Pulsa aquí'],
+
+  // ---------- 20261220-aicmd1: 자유 문장 AI 명령 해석 + 30초 오늘의 표현 3개 복습 ----------
+  'ctrl.phConv': ['예: 계산대로 가서 물 사기', 'e.g. 계산대로 가서 물 사기', '例：계산대로 가서 물 사기', '例：계산대로 가서 물 사기', 'VD: 계산대로 가서 물 사기', 'Mis. 계산대로 가서 물 사기', 'Ej.: 계산대로 가서 물 사기'],
+  'ctrl.phHospital': ['예: 접수처에 가서 앉기', 'e.g. 접수처에 가서 앉기', '例：접수처에 가서 앉기', '例：접수처에 가서 앉기', 'VD: 접수처에 가서 앉기', 'Mis. 접수처에 가서 앉기', 'Ej.: 접수처에 가서 앉기'],
+  'ctrl.phSubway': ['예: 개찰구로 이동하기', 'e.g. 개찰구로 이동하기', '例：개찰구로 이동하기', '例：개찰구로 이동하기', 'VD: 개찰구로 이동하기', 'Mis. 개찰구로 이동하기', 'Ej.: 개찰구로 이동하기'],
+  'ai.thinking': ['🤖 AI가 이해하는 중...', '🤖 AI is understanding…', '🤖 AIが理解しています…', '🤖 AI正在理解…', '🤖 AI đang hiểu…', '🤖 AI sedang memahami…', '🤖 La IA está entendiendo…'],
+  'ai.failed': ['AI가 못 알아들었어요. “의자에 앉아” “카운터로 가”처럼 말해 보세요', 'AI didn’t catch that. Try “sit down” or “go left”', 'AIが理解できませんでした。「sit down」「go left」のように言ってみましょう', 'AI没能理解。试试说“sit down”或“go left”', 'AI chưa hiểu. Hãy thử “sit down” hoặc “go left”', 'AI belum paham. Coba “sit down” atau “go left”', 'La IA no lo entendió. Prueba “sit down” o “go left”'],
+  'ai.ack': ['네, 해볼게요!', 'Sure, will do!', 'はい、やってみます！', '好的，我试试！', 'Vâng, để tôi thử!', 'Oke, saya coba!', '¡Claro, lo hago!'],
+  'review.title': ['📝 30초 오늘의 표현 3개 복습', '📝 30-second review: 3 expressions today', '📝 30秒で今日の表現3つを復習', '📝 30秒复习今天的3个表达', '📝 Ôn nhanh 3 câu hôm nay trong 30 giây', '📝 Ulasan 30 detik: 3 ungkapan hari ini', '📝 Repaso de 30 s: 3 expresiones de hoy'],
+  'review.sub': ['한 번씩 소리 내어 따라 해 보세요!', 'Listen and say each one out loud!', '1回ずつ声に出して言ってみましょう！', '每个都出声跟着说一遍吧！', 'Nghe và đọc to từng câu nhé!', 'Dengarkan dan ucapkan tiap kalimat!', '¡Escucha y repite cada una en voz alta!'],
+  'review.listen': ['🔊 천천히 듣기', '🔊 Listen slowly', '🔊 ゆっくり聞く', '🔊 慢速听', '🔊 Nghe chậm', '🔊 Dengar pelan', '🔊 Escuchar despacio'],
+  'review.speak': ['🎤 따라 말하기', '🎤 Say it', '🎤 まねして言う', '🎤 跟着说', '🎤 Nói theo', '🎤 Ucapkan', '🎤 Repítelo'],
+  'review.tap': ['✅ 읽었어요', '✅ I said it', '✅ 言えました', '✅ 我读了', '✅ Tôi đã đọc', '✅ Sudah saya baca', '✅ Ya lo dije'],
+  'review.listening': ['🎤 듣고 있어요...', '🎤 Listening…', '🎤 聞いています…', '🎤 正在听…', '🎤 Đang nghe…', '🎤 Mendengarkan…', '🎤 Escuchando…'],
+  'review.noSpeech': ['이 브라우저는 따라 말하기가 안 돼요. [✅ 읽었어요]를 눌러 주세요!', 'This browser can’t listen. Tap [✅ I said it] instead!', 'このブラウザは音声入力に未対応です。[✅ 言えました]を押してください！', '此浏览器不支持跟读，请点[✅ 我读了]！', 'Trình duyệt này không nghe được. Hãy nhấn [✅ Tôi đã đọc]!', 'Browser ini tidak bisa mendengar. Tekan [✅ Sudah saya baca]!', 'Este navegador no puede escuchar. ¡Pulsa [✅ Ya lo dije]!'],
+  'review.speakNo': ['잘 안 들렸어요. 다시 말하거나 [✅ 읽었어요]를 눌러도 돼요!', 'Didn’t catch that. Say it again or tap [✅ I said it]!', '聞き取れませんでした。もう一度言うか[✅ 言えました]を押してください！', '没听清。再说一次，或点[✅ 我读了]！', 'Chưa nghe rõ. Hãy nói lại hoặc nhấn [✅ Tôi đã đọc]!', 'Belum terdengar. Coba lagi atau tekan [✅ Sudah saya baca]!', 'No te escuché. ¡Repítelo o pulsa [✅ Ya lo dije]!'],
+  'review.wrongTag': ['🔁 다시 볼 표현', '🔁 One to review', '🔁 復習したい表現', '🔁 要再看一遍的表达', '🔁 Câu cần ôn lại', '🔁 Perlu diulang', '🔁 Para repasar'],
+  'review.done': ['오늘의 복습 완료! 🎉', 'Today’s review complete! 🎉', '今日の復習完了！🎉', '今天的复习完成啦！🎉', 'Hoàn thành ôn tập hôm nay! 🎉', 'Ulasan hari ini selesai! 🎉', '¡Repaso de hoy completado! 🎉'],
 };
