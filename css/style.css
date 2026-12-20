@@ -714,3 +714,15 @@ table.data tr:hover td { background: #fffaf2; }
   .more-hero h1 { font-size: 24px; }
   .more-grid { grid-template-columns: 1fr; gap: 12px; }
 }
+
+/* ---------- 20261220-3themes: 목표 앞 [👆 클릭하세요] 팝업 (편의점 · 병원 · 지하철 · 카페 공통) ---------- */
+.near-cta { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 12; display: flex; flex-direction: column; align-items: center; gap: 1px; border: 3px solid #ffffff; border-radius: 999px; padding: 8px 18px; background: linear-gradient(135deg, #ffe066, #f5a623); color: #5a3000; font-weight: 900; box-shadow: 0 10px 26px rgba(120,70,0,.42), 0 0 0 6px rgba(255,207,90,.28); animation: nearGlow 1.3s infinite; white-space: nowrap; max-width: 88vw; cursor: pointer; }
+.near-cta[hidden] { display: none !important; }
+.near-cta .nc-main { font-size: 18px; letter-spacing: -.4px; line-height: 1.1; }
+.near-cta .nc-sub { font-size: 10.5px; font-weight: 800; opacity: .9; }
+.near-cta:active { transform: translate(-50%, -50%) scale(.95); }
+@keyframes nearGlow { 0% { box-shadow: 0 10px 26px rgba(120,70,0,.42), 0 0 0 0 rgba(255,196,60,.8) } 70% { box-shadow: 0 10px 26px rgba(120,70,0,.42), 0 0 0 12px rgba(255,196,60,0) } 100% { box-shadow: 0 10px 26px rgba(120,70,0,.42), 0 0 0 0 rgba(255,196,60,0) } }
+@media (max-width: 980px) {
+  .near-cta { padding: 8px 16px; }
+  .near-cta .nc-main { font-size: 17px; }
+}

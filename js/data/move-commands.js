@@ -139,22 +139,22 @@ function detectOrderItem(norm) {
  * 한국어 문장에서 이동·동작 토큰을 **문장 순서대로** 뽑아낸다 (복합문 자동 분해).
  * @returns {Array<object>} 예: "일어나서 커피 주문해" → [{t:'stand'},{t:'order',item:'아메리카노 한 잔 주세요!'}]
  */
-export function parseChain(text) {
+export function parseChain(text, destDefs = null) {
   const norm = normText(text);
   if (!norm) return [];
 
-  // 1) 모든 후보 매치 수집
+  // 1) 모든 후보 매치 수집 (테마가 destDefs 를 주면 그 테마의 목적지 목록을 사용)
   const cands = [];
   const pushCand = (key, idx, len, make) => {
     if (idx < 0 || !key) return;
     cands.push({ idx, len, end: idx + len, make });
   };
-  DEST_KEYS.forEach((d) => d.keys.forEach((k) => {
+  (destDefs && destDefs.length ? destDefs : DEST_KEYS).forEach((d) => d.keys.forEach((k) => {
     const kk = normText(k); if (!kk) return;
     let from = 0;
     while (true) {
       const i = norm.indexOf(kk, from); if (i < 0) break;
-      pushCand(kk, i, kk.length, () => ({ t: 'dest', dest: d.dest, emoji: d.emoji, label: d.label }));
+      pushCand(kk, i, kk.length, () => ({ t: 'dest', dest: d.dest, emoji: d.emoji, label: d.labelKey || d.label || d.dest }));
       from = i + 1;
     }
   }));

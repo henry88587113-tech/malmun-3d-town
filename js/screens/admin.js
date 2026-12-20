@@ -5,6 +5,7 @@ import * as store from '../core/store.js';
 import { openModal, closeModal, toast, fmtDate, fmtDur, fmtTime } from '../core/ui.js';
 import { exportExcel } from '../core/excel.js';
 import { bankSummary, randomCheck, allQuestions, generateRound, CATEGORY_KEYS } from '../data/quiz.js';
+import { placeTitleKey } from '../data/places.js';
 import { seedSampleIfNeeded, seedSamplePlays, clearSamplePlays } from '../core/sample.js';
 
 function catName(cat) { return CATEGORY_KEYS[cat] ? t(CATEGORY_KEYS[cat]) : cat; }
@@ -305,7 +306,7 @@ export function mountAdmin(root, { rerender }) {
       <h3>${esc(t('admin.roomsTitle'))} <span class="sub">${rooms.length}</span></h3>
       ${rooms.length ? rooms.map((r) => `<div class="room-card">
         <span class="code">${esc(r.code)}</span>
-        <span class="rmeta">${esc(r.place === 'cafe' ? t('place.cafe') : r.place)} · ${esc(r.peopleLabel || r.people || '')} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${r.goal}${esc(t('create.stampsUnit'))} · ${esc(fmtDate(r.createdAt))}</span>
+        <span class="rmeta">${esc(t(placeTitleKey(r.place)))} · ${esc(r.peopleLabel || r.people || '')} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${r.goal}${esc(t('create.stampsUnit'))} · ${esc(fmtDate(r.createdAt))}</span>
         <a class="btn btn-sm btn-amber" href="#/play/${esc(r.code)}">${esc(t('home.enter'))}</a>
         <button class="btn btn-sm btn-ghost" data-del-room="${esc(r.code)}">${esc(t('admin.deleteRoom'))}</button>
       </div>`).join('') : `<p>${esc(t('admin.noRooms'))}</p>`}

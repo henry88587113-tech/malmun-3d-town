@@ -109,7 +109,63 @@ export const CATEGORY_KEYS = {
   number: 'play.cat.number', day: 'play.cat.day', color: 'play.cat.color', basic: 'play.cat.basic',
   cafe: 'play.cat.cafe', order: 'play.cat.order', request: 'play.cat.request', place: 'play.cat.place',
   sentence: 'play.cat.sentence', custom: 'play.cat.custom', action: 'play.cat.action',
+  conv: 'play.cat.conv', convPhrase: 'play.cat.convPhrase',
+  hospital: 'play.cat.hospital', hospitalPhrase: 'play.cat.hospitalPhrase',
+  subway: 'play.cat.subway', subwayPhrase: 'play.cat.subwayPhrase',
 };
+
+/**
+ * 테마(편의점·병원·지하철) 스마트 출제 — 한 판에 같은 문제 0건 · 보기 순서 셔플 · 단일 정답.
+ * · beginner: 단어 pick 문항(theme.items) + 문장 choice 문항(theme.questions)
+ * · inter: 문장 choice 문항만
+ * @param {object} theme THEMES.conv | THEMES.hospital | THEMES.subway
+ */
+export function generateThemeRound(theme, { level = 'beginner', count = 5, seed = null, lang = 'ko' } = {}) {
+  if (!theme) return [];
+  const rng = seed != null ? mulberry32(hashSeed(seed)) : Math.random;
+  const items = Array.isArray(theme.items) ? theme.items : [];
+  const qs = Array.isArray(theme.questions) ? theme.questions : [];
+  const itemPool = items.map((it) => ({ kind: 'item', it }));
+  const choicePool = qs.map((q) => ({ kind: 'choice', q }));
+  const pool = level === 'inter' ? choicePool : [...itemPool, ...choicePool];
+  const picked = shuffle(pool, rng).slice(0, Math.min(count, pool.length));
+  return picked.map((p) => {
+    if (p.kind === 'item') return buildPickQuestion(p.it, theme.catKey, lang, rng, items);
+    return buildChoiceQuestion({ ...p.q, cat: theme.phraseCatKey }, level === 'inter' ? 'inter' : 'beginner', rng);
+  });
+}
+
+/** 테마 문제은행 자동 감사: 단일 정답·보기 중복 0·빈 값 0·id 중복 0 */
+export function auditThemeBank(theme) {
+  const problems = [];
+  if (!theme) return { ok: false, total: 0, problems: ['theme 없음'] };
+  const items = Array.isArray(theme.items) ? theme.items : [];
+  const qs = Array.isArray(theme.questions) ? theme.questions : [];
+  const ids = [...items.map((x) => x.id), ...qs.map((x) => x.id)];
+  if (new Set(ids).size !== ids.length) problems.push('id 중복');
+  if (ids.length < 30) problems.push(`문항 수 ${ids.length} (30 미만)`);
+  items.forEach((it) => {
+    if (!it.ko || !it.ko.trim()) problems.push(`${it.id}: ko 빈값`);
+    const tr = it.ko.trim();
+    const others = items.filter((x) => x.id !== it.id).map((x) => x.ko.trim());
+    if (others.includes(tr)) problems.push(`${it.id}: 같은 정답 단어 중복 '${tr}'`);
+    if (!it.names || ['en', 'ja', 'zh', 'vi', 'id', 'es'].some((l) => !it.names[l] || !String(it.names[l]).trim())) problems.push(`${it.id}: names 번역 누락`);
+  });
+  qs.forEach((q) => {
+    if (!Array.isArray(q.options) || q.options.length !== 3) { problems.push(`${q.id}: 보기 3개 아님`); return; }
+    const opts = q.options.map((o) => String(o).trim());
+    if (opts.some((o) => !o)) problems.push(`${q.id}: 빈 보기`);
+    if (new Set(opts).size !== opts.length) problems.push(`${q.id}: 보기 중복`);
+    if (!(q.answer >= 0 && q.answer < opts.length)) problems.push(`${q.id}: answer 범위 오류`);
+    if (!q.show || !String(q.show).trim()) problems.push(`${q.id}: show 빈값`);
+    if (!q.promptKey) problems.push(`${q.id}: promptKey 없음`);
+    // 단일 정답 감사: 정답 보기가 정확히 하나의 텍스트이고, 다른 보기가 정답을 포함하지 않는다
+    const correct = opts[q.answer];
+    opts.forEach((o, i) => { if (i !== q.answer && o === correct) problems.push(`${q.id}: 복수 정답`); });
+    if (!q.tts || !String(q.tts).trim()) problems.push(`${q.id}: tts 빈값`);
+  });
+  return { ok: problems.length === 0, total: ids.length, problems };
+}
 
 // ---------- 유틸 ----------
 function hashSeed(str) {

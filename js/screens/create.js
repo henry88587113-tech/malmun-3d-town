@@ -1,7 +1,7 @@
 // 말문클릭 3D 한국어 타운 — 방 만들기 (장소 · 인원수 · 레벨 · 스탬프 목표 · 불빛 순서 가이드)
 import { t, esc } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer } from './common.js';
-import { PLACES } from '../data/places.js';
+import { PLACES, placeTitleKey } from '../data/places.js';
 import * as store from '../core/store.js';
 import { openModal, closeModal, copyText, toast, siteBase } from '../core/ui.js';
 
@@ -16,6 +16,7 @@ export function mountCreate(root, { rerender }) {
     goal: 10,
     name: store.getSavedName(),
   };
+  const maxGoalFor = (place) => (place === 'cafe' ? 12 : 5);
 
   root.innerHTML = `
   ${header('create')}
@@ -38,7 +39,7 @@ export function mountCreate(root, { rerender }) {
           <h3><span class="n">1</span>${esc(t('create.s1'))}</h3>
           <div class="opt-grid" id="opt-place">
             ${PLACES.map((p) => `
-              <button class="opt ${p.status !== 'live' ? 'disabled' : ''} ${p.id === cfg.place ? 'on' : ''}" data-place="${p.id}" ${p.status !== 'live' ? 'data-locked="1"' : ''}>
+              <button class="opt ${p.status !== 'live' ? 'disabled' : ''} ${p.id === 'cafe' && cfg.place === 'cafe' ? 'on' : ''}" data-place="${p.id}" data-theme="${esc(p.theme || p.id)}" ${p.status !== 'live' ? 'data-locked="1"' : ''}>
                 <div class="opt-img" style="background-image:url('./${esc(p.img)}')"></div>
                 ${esc(p.emoji)} ${esc(t(p.nameKey).replace(p.emoji + ' ', ''))}
                 <small>${esc(p.status === 'live' ? t('create.placeLive') : t('create.placeLocked'))}</small>
@@ -119,7 +120,14 @@ export function mountCreate(root, { rerender }) {
   paintGuide();
 
   function paintSummary() {
-    root.querySelector('#sum-place').textContent = t('create.placeLive');
+    const pp = PLACES.find((p) => (p.theme || p.id) === cfg.place);
+    root.querySelector('#sum-place').textContent = pp ? t(pp.nameKey) : t('place.cafe');
+    const maxG = maxGoalFor(cfg.place);
+    root.querySelectorAll('#opt-goal .opt').forEach((b) => {
+      const g = Number(b.dataset.goal);
+      b.classList.toggle('disabled', g > maxG);
+      b.classList.toggle('on', g === cfg.goal);
+    });
     const peopleMap = { solo: 'create.peopleSolo', duo: 'create.peopleDuo', team: 'create.peopleTeam', n: 'create.peopleN' };
     root.querySelector('#sum-people').textContent = cfg.people === 'n' ? `${t('create.peopleN')} · ${cfg.teamCount}${t('common.people')}` : t(peopleMap[cfg.people]);
     root.querySelector('#sum-level').textContent = cfg.level === 'inter' ? t('level.inter') : t('level.beginner');
@@ -133,7 +141,8 @@ export function mountCreate(root, { rerender }) {
       return;
     }
     root.querySelectorAll('#opt-place .opt').forEach((x) => x.classList.toggle('on', x === b));
-    cfg.place = b.dataset.place;
+    cfg.place = b.dataset.theme || b.dataset.place;
+    if (cfg.goal > maxGoalFor(cfg.place)) cfg.goal = maxGoalFor(cfg.place);
     advanceTo(2);
     paintSummary();
   }));
@@ -159,8 +168,9 @@ export function mountCreate(root, { rerender }) {
   }));
 
   root.querySelectorAll('#opt-goal .opt').forEach((b) => b.addEventListener('click', () => {
-    root.querySelectorAll('#opt-goal .opt').forEach((x) => x.classList.toggle('on', x === b));
-    cfg.goal = Number(b.dataset.goal);
+    const g = Number(b.dataset.goal);
+    if (g > maxGoalFor(cfg.place)) { toast(t('create.goalHint'), 2200); return; }
+    cfg.goal = g;
     advanceTo(5);
     paintSummary();
   }));

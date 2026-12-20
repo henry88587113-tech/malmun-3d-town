@@ -201,7 +201,30 @@ export function createAvatar(opts = {}) {
   tray.visible = false;
   propL.add(tray);
 
-  const props = { cup, iceCup, cake, receipt, card, phone, bag, sugar, straw, buzzer, tray, led };
+  const props = { cup, iceCup, cake, receipt, card, phone, bag, sugar, straw, buzzer, tray, led,
+    snack: (() => {
+      // 🍙 삼각김밥 (편의점 pickUp)
+      const sn = new THREE.Group();
+      const tri = mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.055, 3), mat('#f6f2e6', { rough: 0.8 }), 0, 0.06, 0);
+      tri.rotation.x = Math.PI / 2; sn.add(tri);
+      sn.add(mesh(new THREE.BoxGeometry(0.075, 0.065, 0.06), mat('#233a2c', { rough: 0.8 }), 0, 0.025, 0));
+      sn.position.set(0, -0.02, 0.06); sn.visible = false; propR.add(sn); return sn;
+    })(),
+    syringe: (() => {
+      // 💉 주사기 (병원 inject)
+      const sy = new THREE.Group();
+      const barrel = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.13, 8), mat('#e8f4ff', { rough: 0.3 }), 0, 0, 0);
+      barrel.rotation.z = Math.PI / 2; sy.add(barrel);
+      const needle = mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.09, 5), mat('#cfd8e3', { rough: 0.2, metal: 0.7 }), 0.11, 0, 0);
+      needle.rotation.z = Math.PI / 2; sy.add(needle);
+      sy.position.set(0, -0.02, 0.07); sy.visible = false; propR.add(sy); return sy;
+    })(),
+    pill: (() => {
+      // 💊 알약 (병원 takeMedicine)
+      const pl = mesh(new THREE.CapsuleGeometry(0.022, 0.03, 4, 8), mat('#ffffff', { rough: 0.4 }), 0, -0.02, 0.06);
+      pl.rotation.z = Math.PI / 2; pl.visible = false; propR.add(pl); return pl;
+    })(),
+  };
 
   // ---------- 포즈 정의 ----------
   const IDLE = {
@@ -422,6 +445,40 @@ export function createAvatar(opts = {}) {
       p.headX = 0.08;
       p.torsoY = 0.06;
     },
+    // 🏪 편의점 · 🏥 병원 · 🚇 지하철 테마용 동작
+    pickUp: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      const lift = Math.max(0, Math.sin(ph * Math.PI));
+      p.shRX = -1.15 * k - lift * 0.55; p.shRZ = 0.28; p.elRX = -0.9 * k - lift * 0.7;
+      p.headX = 0.14 - lift * 0.2; p.torsoX = 0.05 + 0.22 * (1 - Math.min(1, ph * 2));
+      p.shLX = 0.15; p.elLX = -0.4;
+    },
+    heat: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      const press = Math.abs(Math.sin(ph * Math.PI * 6));
+      p.shRX = -1.5 * k - press * 0.15; p.shRZ = 0.18; p.elRX = -0.5 - press * 0.55;
+      p.shLX = -0.25 * k; p.elLX = -0.5;
+      p.headX = 0.1; p.torsoX = 0.04;
+    },
+    chargeCard: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      const tap = Math.max(0, Math.sin(ph * Math.PI * 4));
+      p.shRX = -1.25 * k; p.shRZ = 0.2; p.elRX = -0.5 - tap * 0.45;
+      p.headX = 0.18; p.torsoX = 0.06;
+    },
+    inject: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      const poke = Math.max(0, Math.sin(ph * Math.PI * 3));
+      p.shLX = -0.85 * k; p.shLZ = -0.5; p.elLX = -1.1 * k;
+      p.shRX = -0.9 * k - poke * 0.25; p.shRZ = 0.32; p.elRX = -1.25 * k;
+      p.headX = 0.22; p.headZ = -0.12 * k; p.torsoX = 0.04;
+    },
+    takeMedicine: (p, ph) => {
+      const k = Math.min(1, ph * 3);
+      const sip = Math.max(0, Math.sin(ph * Math.PI * 3));
+      p.shRX = -1.05 * k - sip * 0.5; p.shRZ = 0.3; p.elRX = -2.0 * k - sip * 0.35;
+      p.headX = -0.22 * sip + 0.05; p.torsoX = 0.04;
+    },
   };
 
   // 애니메이션별 소품·지속시간
@@ -455,6 +512,11 @@ export function createAvatar(opts = {}) {
     waitBuzzer: { props: ['buzzer'], dur: 2.6 },
     tidyTray: { props: ['tray'], dur: 2.6 },
     bye: { props: [], dur: 2.2 },
+    pickUp: { props: ['snack'], dur: 2.2 },
+    heat: { props: [], dur: 2.4 },
+    chargeCard: { props: ['card'], dur: 2.2 },
+    inject: { props: ['syringe'], dur: 2.6 },
+    takeMedicine: { props: ['pill'], dur: 2.6 },
     celebrate: { props: [], dur: 0, loop: true },
   };
 

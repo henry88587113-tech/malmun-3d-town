@@ -1,7 +1,7 @@
 // 말문클릭 3D 한국어 타운 — 홈 (장소별 3D 방탈출 로비)
 import { t, esc, getLang } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer, openHowTo } from './common.js';
-import { PLACES } from '../data/places.js';
+import { PLACES, placeTitleKey } from '../data/places.js';
 import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal, copyText, toast, siteBase } from '../core/ui.js';
 import { pick } from '../core/i18n.js';
@@ -36,7 +36,7 @@ export function mountHome(root, { rerender }) {
         </div>
       </div>
       <div class="hero-scene-tags">
-        <span>${esc(t('place.cafe'))}</span><span>${esc(t('place.restaurant'))}</span><span>${esc(t('place.airport'))}</span>
+        <span>${esc(t('place.cafe'))}</span><span>${esc(t('place.convenience'))}</span><span>${esc(t('place.hospital'))}</span><span>${esc(t('place.subway'))}</span>
       </div>
     </section>
 
@@ -139,7 +139,7 @@ export function mountHome(root, { rerender }) {
   root.querySelectorAll('[data-place]').forEach((btn) => btn.addEventListener('click', () => {
     const id = btn.dataset.place;
     const p = PLACES.find((x) => x.id === id);
-    if (p.status === 'live') { startDemo(level); return; }
+    if (p.status === 'live') { startDemo(level, p.theme || 'cafe'); return; }
     openModal(`
       <button class="x" data-close>✕</button>
       <h3>${esc(p.emoji)} ${esc(t(p.nameKey))}</h3>
@@ -156,9 +156,11 @@ export function mountHome(root, { rerender }) {
     });
   }));
 
-  function startDemo(lv) {
+  function startDemo(lv, placeCode = 'cafe') {
+    const place = placeCode || 'cafe';
+    const isCafe = place === 'cafe';
     const code = store.makeCode();
-    const room = { code, place: 'cafe', people: 'solo', peopleLabel: t('create.peopleSolo'), level: lv, goal: 10, name: '', createdAt: new Date().toISOString() };
+    const room = { code, place, people: 'solo', peopleLabel: t('create.peopleSolo'), level: lv, goal: isCafe ? 10 : 5, name: '', createdAt: new Date().toISOString() };
     store.saveRoom(room);
     location.hash = `#/play/${code}`;
   }
@@ -171,7 +173,7 @@ export function mountHome(root, { rerender }) {
       <div class="card">${rooms.slice(0, 4).map((r) => `
         <div class="room-card">
           <span class="code">${esc(r.code)}</span>
-          <span class="rmeta">${esc(r.place === 'cafe' ? t('place.cafe') : r.place)} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${r.goal}${esc(t('create.stampsUnit'))}</span>
+          <span class="rmeta">${esc(t(placeTitleKey(r.place)))} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${r.goal}${esc(t('create.stampsUnit'))}</span>
           <a class="btn btn-sm btn-amber" href="#/play/${esc(r.code)}">${esc(t('home.enter'))}</a>
         </div>`).join('')}</div></section></div>`;
   }

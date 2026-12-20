@@ -1,7 +1,8 @@
 // 말문클릭 3D 한국어 타운 — 장소(탈출 테마) 목록
+// theme: 방(room).place 에 저장되는 테마 코드 (cafe | conv | hospital | subway) — 3D 빌더·문제은행과 1:1
 export const PLACES = [
   {
-    id: 'cafe', emoji: '☕', nameKey: 'place.cafe', descKey: 'place.cafeD',
+    id: 'cafe', theme: 'cafe', emoji: '☕', nameKey: 'place.cafe', descKey: 'place.cafeD',
     img: 'assets/cafe-hero.jpg', status: 'live', color: '#8a5428',
     scenes: ['실사 한국 카페', '우드 바닥 · 벽돌벽 · 에스프레소 머신', '한국어 메뉴판 · 출구 EXIT 문'],
   },
@@ -14,19 +15,34 @@ export const PLACES = [
     img: 'assets/airport-hero.jpg', status: 'preview', color: '#2563eb',
   },
   {
-    id: 'convenience', emoji: '🏪', nameKey: 'place.convenience', descKey: 'place.convenienceD',
-    img: 'assets/convenience-hero.jpg', status: 'soon', color: '#0c8a55',
+    id: 'convenience', theme: 'conv', emoji: '🏪', nameKey: 'place.convenience', descKey: 'place.convenienceD',
+    img: 'assets/convenience-hero.jpg', status: 'live', color: '#0c8a55',
   },
   {
-    id: 'hospital', emoji: '🏥', nameKey: 'place.hospital', descKey: 'place.hospitalD',
-    img: 'assets/hospital-hero.jpg', status: 'soon', color: '#0e7490',
+    id: 'hospital', theme: 'hospital', emoji: '🏥', nameKey: 'place.hospital', descKey: 'place.hospitalD',
+    img: 'assets/hospital-hero.jpg', status: 'live', color: '#0e7490',
   },
   {
-    id: 'subway', emoji: '🚇', nameKey: 'place.subway', descKey: 'place.subwayD',
-    img: 'assets/subway-hero.jpg', status: 'soon', color: '#4f5bd5',
+    id: 'subway', theme: 'subway', emoji: '🚇', nameKey: 'place.subway', descKey: 'place.subwayD',
+    img: 'assets/subway-hero.jpg', status: 'live', color: '#4f5bd5',
   },
 ];
 
 export function getPlace(id) {
-  return PLACES.find((p) => p.id === id) || PLACES[0];
+  return PLACES.find((p) => p.id === id || p.theme === id) || PLACES[0];
+}
+
+// 방(room).place 코드 → 장소 카드의 theme 코드
+export function normalizePlace(code) {
+  if (code === 'convenience') return 'conv';
+  if (code === 'cafe' || code === 'conv' || code === 'hospital' || code === 'subway') return code;
+  const hit = PLACES.find((p) => p.id === code);
+  return (hit && hit.theme) || 'cafe';
+}
+
+// 테마 코드 → 장소 이름 i18n 키 (cafe → place.cafe, conv → place.convenience ...)
+export function placeTitleKey(code) {
+  const t = normalizePlace(code);
+  const hit = PLACES.find((p) => p.theme === t);
+  return hit ? hit.nameKey : 'place.cafe';
 }

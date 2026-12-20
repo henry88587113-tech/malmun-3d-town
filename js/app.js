@@ -1,14 +1,15 @@
-// 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code)
-import { mountHome } from './screens/home.js?v=20261220-more2';
-import { mountMore } from './screens/more.js?v=20261220-more2';
+// 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
+import { mountHome } from './screens/home.js?v=20261220-3themes';
+import { mountMore } from './screens/more.js?v=20261220-3themes';
 import { mountCreate } from './screens/create.js';
 import { mountAdmin } from './screens/admin.js';
-import { mountPlay } from './screens/play.js';
+import { mountPlay } from './screens/play.js?v=20261220-3themes';
 import { mountQuizOnly } from './screens/quizonly.js';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
+import { normalizePlace } from './data/places.js';
 import * as store from './core/store.js';
 
 const root = document.getElementById('app');
@@ -55,6 +56,8 @@ function render() {
       }
       if (route.query.level) room = { ...room, level: route.query.level === 'inter' ? 'inter' : 'beginner' };
       if (route.query.goal) room = { ...room, goal: Number(route.query.goal) || 10 };
+      if (route.query.theme) room = { ...room, place: normalizePlace(route.query.theme) };
+      if (route.query.place) room = { ...room, place: normalizePlace(route.query.place) };
       room = { ...room, learner: room.name || room.learner || store.getSavedName() || t('play.guest') };
       fallbackRoom = room;
       const inst = mountPlay(root, { room, onExit: () => { location.hash = '#/'; } });
