@@ -410,4 +410,8 @@ export const DICT = {
   'play.pay': ['계산해요', 'Paying', '会計します', '结账', 'Thanh toán', 'Bayar', 'Pagando'],
   'play.thanks': ['고마워요', 'Thank you', 'ありがとう', '谢谢', 'Cảm ơn', 'Terima kasih', 'Gracias'],
   'play.quizCommandPrompt': ['“이 말”의 뜻은?', 'What does this phrase mean?', '「この言葉」の意味は？', '“这句话”是什么意思？', '“Câu này” có nghĩa là gì?', 'Apa arti “kalimat ini”?', '¿Qué significa “esta frase”?'],
+  // ---------- 20261220-uxfix1: 모바일 심플 내비게이션 패널 토글 ----------
+  'ux.showPanel': ['▲ 펼치기', '▲ Expand', '▲ 開く', '▲ 展开', '▲ Mở rộng', '▲ Buka', '▲ Ampliar'],
+  'ux.hidePanel': ['▼ 접기', '▼ Collapse', '▼ 閉じる', '▼ 收起', '▼ Thu gọn', '▼ Tutup', '▼ Cerrar'],
+
 };

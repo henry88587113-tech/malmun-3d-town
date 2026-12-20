@@ -114,13 +114,55 @@ export function mountPlay(root, { room, onExit }) {
           <button type="button" class="mp-btn mp-down" data-dir="down" aria-label="${esc(t('play.moveBack'))}">▼</button>
         </div>
       </div>
+      <div class="quick-chips" id="pg-quick" aria-label="빠른 이동"></div>
     </div>
+    <button type="button" class="panel-slim" id="pg-panelslim" aria-expanded="false"><span class="ps-text" id="pg-panelslim-text"></span><span class="ps-act" id="pg-panelslim-act"></span></button>
     <div class="play-panel" id="pg-panel"></div>
   </div>`;
 
   const stage = root.querySelector('#pg-stage');
   const canvasWrap = root.querySelector('#pg-canvas');
   const panel = root.querySelector('#pg-panel');
+  // 우하단 빠른 이동 칩 (독도 전시관 퀵 칩 감성) — 카페 목적지로 바로 걷기
+  const quickEl = root.querySelector('#pg-quick');
+  function renderQuickChips() {
+    if (!quickEl) return;
+    const items = [['counter', '☕', '카운터'], ['menu', '📋', '메뉴판'], ['pickup', '🥤', '픽업대'], ['window', '🪟', '창가'], ['exit', '🚪', '출구']];
+    quickEl.innerHTML = items.map(([d, ic, lb]) => `<button type="button" class="quick-chip" data-qdest="${d}"><span class="qc-ic">${ic}</span>${esc(lb)}</button>`).join('');
+    quickEl.querySelectorAll('.quick-chip').forEach((b) => b.addEventListener('click', () => {
+      try { b.blur(); } catch (_) {}
+      const d = b.dataset.qdest; if (!d || cancelled) return;
+      stopListen(); stopSpeak();
+      cancelCommands(); stopMoving(); move.keys.clear();
+      runner.state.hold = false;
+      runner.run([{ type: 'walk', spot: d, face: d, bubble: `👣 ${t('play.cmdGoing')} ${(DEST[d] && DEST[d].label) || d}` }], {});
+    }));
+  }
+  renderQuickChips();
+  const panelSlim = root.querySelector('#pg-panelslim');
+  const panelSlimText = root.querySelector('#pg-panelslim-text');
+  const panelSlimAct = root.querySelector('#pg-panelslim-act');
+  let panelExpanded = false;
+  function syncPanelSlim() {
+    const el = panel.querySelector('.mission-phrase') || panel.querySelector('.mission-title') || panel.querySelector('.pp-title') || panel.querySelector('.pp-step');
+    const txt = el && el.textContent ? el.textContent.trim() : '';
+    panelSlimText.textContent = txt ? `📍 ${txt}` : '📍';
+  }
+  function applyPanelUi() {
+    const small = window.innerWidth <= 980;
+    panel.classList.toggle('desktop', window.innerWidth >= 981);
+    panel.classList.toggle('m-collapsed', small && !panelExpanded);
+    panelSlim.classList.toggle('is-open', small && panelExpanded);
+    panelSlim.setAttribute('aria-expanded', panelExpanded ? 'true' : 'false');
+    panelSlimAct.textContent = panelExpanded ? t('ux.hidePanel') : t('ux.showPanel');
+    syncPanelSlim();
+  }
+  panelSlim.addEventListener('click', () => { panelExpanded = !panelExpanded; applyPanelUi(); if (panelExpanded) panel.scrollTop = 0; try { panelSlim.blur(); } catch (_) {} });
+  const panelObserver = new MutationObserver(() => syncPanelSlim());
+  panelObserver.observe(panel, { childList: true, subtree: true, characterData: true });
+  function onPanelResize() { applyPanelUi(); }
+  window.addEventListener('resize', onPanelResize);
+  applyPanelUi();
   const bubble = root.querySelector('#pg-bubble');
   const stampBar = root.querySelector('#pg-stamps');
   const exitHint = root.querySelector('#pg-exit');
@@ -458,6 +500,7 @@ export function mountPlay(root, { room, onExit }) {
     const txt = (cmdInput.value || '').trim();
     if (!txt) return;
     cmdInput.value = '';
+    try { cmdInput.blur(); } catch (_) {} // 입력 후 바로 자판 이동이 되도록 포커스 해제
     if (voiceHeardEl) voiceHeardEl.textContent = `🗣️ ${txt}`;
     handleCommandHeard([txt]);
   });
@@ -1210,6 +1253,8 @@ export function mountPlay(root, { room, onExit }) {
     window.removeEventListener('keydown', onKeyDown, true);
     window.removeEventListener('keyup', onKeyUp, true);
     window.removeEventListener('blur', onWindowBlur);
+    try { panelObserver.disconnect(); } catch (_) {}
+    window.removeEventListener('resize', onPanelResize);
     canvasEl.removeEventListener('pointerdown', onCanvasDown);
     canvasEl.removeEventListener('pointerup', onCanvasUp);
     window.removeEventListener('resize', layoutDesktopPanel);

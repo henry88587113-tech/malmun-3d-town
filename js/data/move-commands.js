@@ -15,10 +15,10 @@ export const DEST = {
 };
 
 export const DIR_DEFS = [
-  { id: 'forward', keys: ['앞으로', '앞쪽', '전진'], vec: [0, 1], label: '앞으로 걸어가', chip: '⬆️ 앞으로 걸어가' },
-  { id: 'back', keys: ['뒤로', '뒤쪽', '후진'], vec: [0, -1], label: '뒤로 가', chip: '⬇️ 뒤로 가' },
-  { id: 'left', keys: ['왼쪽', '좌측'], vec: [-1, 0], label: '왼쪽으로 가', chip: '⬅️ 왼쪽으로 가' },
-  { id: 'right', keys: ['오른쪽', '우측'], vec: [1, 0], label: '오른쪽으로 가', chip: '➡️ 오른쪽으로 가' },
+  { id: 'forward', keys: ['앞으로', '앞쪽', '전진', '직진', '앞', 'go forward', 'go straight', 'forward', 'straight'], vec: [0, 1], label: '앞으로 걸어가', chip: '⬆️ 앞으로 걸어가' },
+  { id: 'back', keys: ['뒤로', '뒤쪽', '뒷쪽', '후진', '뒤', '돌아가', 'go back', 'go backward', 'backward', 'back'], vec: [0, -1], label: '뒤로 가', chip: '⬇️ 뒤로 가' },
+  { id: 'left', keys: ['왼쪽', '좌측', '좌회전', '왼편', '왼쪽봐', 'go left', 'turn left', 'walk left', 'left'], vec: [-1, 0], label: '왼쪽으로 가', chip: '⬅️ 왼쪽으로 가' },
+  { id: 'right', keys: ['오른쪽', '우측', '우회전', '오른편', '오른쪽봐', 'go right', 'turn right', 'walk right', 'right'], vec: [1, 0], label: '오른쪽으로 가', chip: '➡️ 오른쪽으로 가' },
 ];
 
 export const GOTO_DEFS = [
@@ -95,7 +95,7 @@ const DEST_KEYS = [
 ];
 
 const VERB_DEFS = [
-  { t: 'stop', emoji: '⏹️', label: '멈추기', keys: ['멈춰', '정지', '그만', '스톱', 'stop'] },
+  { t: 'stop', emoji: '⏹️', label: '멈추기', keys: ['멈춰', '멈춰줘', '멈춰요', '정지', '그만', '스톱', 'stop', 'freeze', 'halt'] },
   { t: 'stand', emoji: '🧍', label: '일어서기', keys: ['일어나', '일어서', '일어', '기립', 'stand'] },
   { t: 'sit', emoji: '🪑', label: '앉기', keys: ['앉아', '앉으', '앉자', '앉기', 'sit'] },
   { t: 'liftCup', emoji: '☕', label: '컵 들기', keys: ['컵들', '컵을들', '컵집', '컵잡', '컵올려'] },
