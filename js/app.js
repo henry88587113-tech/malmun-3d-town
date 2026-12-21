@@ -1,16 +1,17 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
-import { mountHome } from './screens/home.js?v=20261220-aicmd1';
+import { mountHome } from './screens/home.js?v=20261221-classroom1';
 import { mountMore } from './screens/more.js?v=20261220-aicmd1';
 import { mountCreate } from './screens/create.js';
 import { mountAdmin } from './screens/admin.js';
-import { mountPlay } from './screens/play.js?v=20261220-aicmd1';
-import { mountQuizOnly } from './screens/quizonly.js';
+import { mountPlay } from './screens/play.js?v=20261221-classroom1';
+import { mountQuizOnly } from './screens/quizonly.js?v=20261221-classroom1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import { normalizePlace } from './data/places.js';
 import * as store from './core/store.js';
+import { buildClassroomContext, saveClassroomContext } from './core/classroom-bridge.js';
 
 const root = document.getElementById('app');
 let cleanup = null;
@@ -100,6 +101,30 @@ function render() {
 
 window.addEventListener('hashchange', render);
 window.addEventListener('DOMContentLoaded', () => {});
+
+// 🎓 말문클릭 교실 불빛길에서 온 주소(?from=malmun&sid=…&cls=…&week=…&theme=…&return=…)는
+//    해시 라우트(#/quiz?…)로 옮겨 받아 시험 화면을 바로 연다.
+//    (주소창 검색값을 비워 두어야 학생이 홈으로 돌아갈 때 교실 모드에 갇히지 않는다.)
+(function adoptClassroomQuery() {
+  try {
+    if (!location.search) return;
+    const sq = new URLSearchParams(location.search);
+    if (sq.get('from') !== 'malmun') return;
+    const hashRaw = (location.hash || '').replace(/^#/, '');
+    const hashPath = (hashRaw.split('?')[0] || '/');
+    const ctx = buildClassroomContext(Object.fromEntries(sq.entries()));
+    if (ctx) saveClassroomContext(ctx);
+    let target = '';
+    if (!hashRaw || hashPath === '/' || hashPath === '') target = `#/quiz?${sq.toString()}`;
+    else if (hashPath === '/quiz') target = `#/quiz?${sq.toString()}`;
+    if (target) {
+      history.replaceState(null, '', `${location.pathname}${target}`);
+    }
+  } catch (e) {
+    console.warn('[classroom] query adopt skipped', e);
+  }
+})();
+
 render();
 
 // 부트 로딩 숨김

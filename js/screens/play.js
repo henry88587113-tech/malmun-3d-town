@@ -21,6 +21,7 @@ import * as sfx from '../core/sfx.js';
 import { speak, stopSpeak } from '../core/tts.js?v=20261220-aicmd1';
 import * as store from '../core/store.js';
 import { pwaButton, HUB_URL } from './common.js';
+import { getActiveClassroomContext, saveClassroomStamp } from '../core/classroom-bridge.js';
 
 const THEME_BUILDERS = { conv: buildConv, hospital: buildHospital, subway: buildSubway };
 
@@ -1396,10 +1397,16 @@ export function mountPlay(root, { room, onExit }) {
       mode: 'escape',
     };
     store.savePlay(play);
+    // 🎓 말문클릭 교실 불빛길에서 온 학생이면 3D 탈출 완료도 스탬프로 저장한다.
+    try {
+      const cctx = getActiveClassroomContext();
+      if (cctx) saveClassroomStamp(cctx, play, { mode: 'escape' });
+    } catch (_) {}
     showComplete(play);
   }
 
   function showComplete(play) {
+    const cctx = (() => { try { return getActiveClassroomContext(); } catch (_) { return null; } })();
     const cats = new Map();
     state.answers.forEach((a) => {
       if (!cats.has(a.cat)) cats.set(a.cat, { correct: 0, total: 0 });
@@ -1430,6 +1437,7 @@ export function mountPlay(root, { room, onExit }) {
           ${strong.length ? `<div style="font-weight:900;color:var(--brown);margin-top:10px">${esc(t('admin.strongTitle'))}</div>${strong.slice(0, 3).map((r) => barRow(r, true)).join('')}` : ''}
         </div>
         <div class="row" style="justify-content:center">
+          ${cctx ? `<a class="btn btn-green classroom-return-btn" data-testid="classroom-return-btn" href="${esc(cctx.returnUrl)}">${esc(t('classroom.returnBtn'))}</a>` : ''}
           <button class="btn btn-amber" id="pg-again">${esc(t('play.again'))}</button>
           <a class="btn btn-white" href="#/admin">${esc(t('play.goAdmin'))}</a>
           <button class="btn btn-ghost" id="pg-home">${esc(t('play.goHome'))}</button>

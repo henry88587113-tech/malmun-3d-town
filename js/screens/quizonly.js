@@ -1,29 +1,63 @@
 // 말문클릭 3D 한국어 타운 — 📝 문제 풀이만 모드 (걷기·3D 이동 없이 10문제를 빠르게)
+// 🎓 20261221-classroom1: 말문클릭 교실 불빛길 ②번으로 들어오면(from=malmun)
+//    반·주차·테마 배너를 띄우고, 다 풀면 스탬프를 저장한 뒤 [말문클릭으로 돌아가 다음 불빛 켜기 →] 버튼을 보여 준다.
 import { t, esc, getLang } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer } from './common.js';
-import { generateRound, CATEGORY_KEYS } from '../data/quiz.js';
+import { generateRound, generateThemeRound, CATEGORY_KEYS } from '../data/quiz.js';
+import { THEMES } from '../data/themes.js';
 import * as store from '../core/store.js';
 import * as sfx from '../core/sfx.js';
 import { fmtTime } from '../core/ui.js';
+import {
+  buildClassroomContext,
+  saveClassroomStamp,
+  classroomClsLabelKey,
+  classroomThemeLabelKey,
+} from '../core/classroom-bridge.js';
 
 function catName(cat) { return CATEGORY_KEYS[cat] ? t(CATEGORY_KEYS[cat]) : cat; }
 
 export function mountQuizOnly(root, { rerender, query = {} } = {}) {
-  let level = query.level === 'inter' ? 'inter' : query.level === 'beginner' ? 'beginner' : (localStorage.getItem('mm3d_level') === 'inter' ? 'inter' : 'beginner');
-  const count = Math.max(3, Math.min(12, Number(query.goal) || 10));
-  const learner = query.name || store.getSavedName() || t('play.guest');
+  const classroom = buildClassroomContext(query);
+  let level = classroom
+    ? classroom.level
+    : (query.level === 'inter' ? 'inter' : query.level === 'beginner' ? 'beginner' : (localStorage.getItem('mm3d_level') === 'inter' ? 'inter' : 'beginner'));
+  const count = classroom ? 10 : Math.max(3, Math.min(12, Number(query.goal) || 10));
+  const learner = classroom
+    ? t(classroomClsLabelKey(classroom))
+    : (query.name || store.getSavedName() || t('play.guest'));
 
   const state = { idx: 0, score: 0, correct: 0, total: 0, answers: [], locked: false, done: false };
   let round = [];
   let startedAt = Date.now();
   let timerId = 0;
 
+  const classBanner = classroom
+    ? `
+  <div class="classroom-banner notranslate" translate="no" data-testid="classroom-banner">
+    <div class="cb-main">
+      <span class="cb-chip">📚 ${esc(t(classroomClsLabelKey(classroom)))} · ${esc(t('classroom.weekN', { n: classroom.week }))}</span>
+      <h2 class="cb-title">${esc(t('classroom.bannerTitle', {
+        cls: t(classroomClsLabelKey(classroom)),
+        week: classroom.week,
+        theme: t(classroomThemeLabelKey(classroom)),
+      }))}</h2>
+      <p class="cb-sub">${esc(t('classroom.bannerSub', { count }))}</p>
+    </div>
+    <a class="cb-back" href="${esc(classroom.returnUrl)}">${esc(t('classroom.backToMalmun'))}</a>
+  </div>` : '';
+
   root.innerHTML = `
   ${header('quiz')}
   <div class="quiz-wrap">
+    ${classBanner}
     <section class="quiz-hero">
-      <h1>${esc(t('quiz.title'))}</h1>
-      <p>${esc(t('quiz.sub'))}</p>
+      <h1>${esc(classroom ? t('classroom.bannerTitle', {
+        cls: t(classroomClsLabelKey(classroom)),
+        week: classroom.week,
+        theme: t(classroomThemeLabelKey(classroom)),
+      }) : t('quiz.title'))}</h1>
+      <p>${esc(classroom ? t('classroom.bannerSub', { count }) : t('quiz.sub'))}</p>
       <div class="qz-meta">
         <span id="qz-level-chip"></span>
         <span>🎯 ${count}${esc(t('quiz.countUnit'))}</span>
@@ -32,7 +66,7 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
       </div>
     </section>
     <div class="quiz-toolbar">
-      <div class="level-pills" id="qz-level">
+      <div class="level-pills" id="qz-level" ${classroom ? 'style="display:none"' : ''}>
         <button data-lv="beginner" class="${level === 'beginner' ? 'on' : ''}">${esc(t('level.beginner'))}</button>
         <button data-lv="inter" class="${level === 'inter' ? 'on' : ''}">${esc(t('level.inter'))}</button>
       </div>
@@ -62,11 +96,36 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
   }));
 
   function paintLevelChip() {
+    if (classroom) {
+      levelChip.textContent = `${t(classroomClsLabelKey(classroom))} · ${t(classroomThemeLabelKey(classroom))}`;
+      return;
+    }
     levelChip.textContent = level === 'inter' ? t('level.inter') : t('level.beginner');
   }
 
+  function buildRound() {
+    // 🎓 교실 시험: 테마(카페·편의점·병원·지하철)에 맞는 문제를 낸다.
+    if (classroom) {
+      const themeCode = classroom.theme;
+      if (themeCode && themeCode !== 'cafe' && THEMES[themeCode]) {
+        const themed = generateThemeRound(THEMES[themeCode], { level, count, lang: getLang() });
+        if (Array.isArray(themed) && themed.length >= count) return themed.slice(0, count);
+        const seen = new Set((themed || []).map((q) => q.id));
+        const extra = generateRound({ level, count, lang: getLang(), custom: store.listCustom() });
+        const merged = [...(themed || [])];
+        for (const q of extra) {
+          if (merged.length >= count) break;
+          if (!seen.has(q.id)) { merged.push(q); seen.add(q.id); }
+        }
+        return merged.slice(0, count);
+      }
+      return generateRound({ level, count, lang: getLang(), custom: store.listCustom() });
+    }
+    return generateRound({ level, count, lang: getLang(), custom: store.listCustom() });
+  }
+
   function newRound() {
-    round = generateRound({ level, count, lang: getLang(), custom: store.listCustom() });
+    round = buildRound();
     state.idx = 0; state.score = 0; state.correct = 0; state.total = 0; state.answers = []; state.locked = false; state.done = false;
     startedAt = Date.now();
     scoreEl.textContent = '0';
@@ -151,7 +210,7 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
     const durationMs = endAt - startedAt;
     const acc = state.total ? Math.round((state.correct / state.total) * 100) : 0;
     const play = {
-      id: 'q' + endAt.toString(36), roomCode: 'QUIZ', learner, level, place: 'cafe', goal: count, mode: 'quiz',
+      id: 'q' + endAt.toString(36), roomCode: 'QUIZ', learner, level, place: classroom ? classroom.theme : 'cafe', goal: count, mode: 'quiz',
       stamps: state.correct, score: state.score, correct: state.correct, total: state.total,
       durationMs, completed: true, startedAt: new Date(startedAt).toISOString(), endedAt: new Date(endAt).toISOString(),
       answers: state.answers, attempts: 0, speechAcc: null,
@@ -164,6 +223,44 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
       const c = cats.get(a.cat); c.total++; if (a.correct) c.correct++;
     });
     const rows = [...cats.values()].map((c) => ({ ...c, pct: Math.round((c.correct / c.total) * 100) })).sort((a, b) => a.pct - b.pct);
+
+    // 🎓 교실 불빛길 ②번: 스탬프 저장 + 말문클릭으로 돌아가기 버튼
+    if (classroom) {
+      const stamp = saveClassroomStamp(classroom, play, { mode: 'quiz' });
+      const wrong = Math.max(0, state.total - state.correct);
+      const clsLabel = t(classroomClsLabelKey(classroom));
+      const themeLabel = t(classroomThemeLabelKey(classroom));
+      stage.innerHTML = `
+        <div class="quiz-done classroom-done" data-testid="classroom-quiz-done" data-stamp-saved="${stamp ? '1' : '0'}">
+          <div class="big">🎟️</div>
+          <h2>${esc(t('classroom.stampSaved'))}</h2>
+          <p class="cd-sub">${esc(t('classroom.stampLine', { cls: clsLabel, week: classroom.week, theme: themeLabel }))}</p>
+          <div class="classroom-stamp-card" data-testid="classroom-stamp-card">
+            <span class="csc-icon">🎟️</span>
+            <div class="csc-text">
+              <b>${esc(t('classroom.stampLine', { cls: clsLabel, week: classroom.week, theme: themeLabel }))}</b>
+              <span>${esc(t('play.completeScore'))} ${state.score} · ${acc}% · ${esc(t('classroom.wrongCount', { wrong }))} · ${fmtTime(durationMs)}</span>
+            </div>
+          </div>
+          <div class="complete-stats">
+            <div class="cstat"><b>${fmtTime(durationMs)}</b><span>${esc(t('play.completeTime'))}</span></div>
+            <div class="cstat"><b>${state.score}</b><span>${esc(t('play.completeScore'))}</span></div>
+            <div class="cstat"><b>${acc}%</b><span>${esc(t('play.completeAcc'))}</span></div>
+          </div>
+          <div class="cbars" style="max-width:460px;margin:10px auto 0">
+            ${rows.map((r) => `<div class="cbar-row"><span class="lb">${esc(catName(r.cat))}</span><span class="bar"><i style="width:${r.pct}%;background:${r.pct >= 70 ? 'linear-gradient(90deg,#52dfa1,#16a566)' : 'linear-gradient(90deg,#ffb07a,#e8453c)'}"></i></span><span>${r.pct}%</span></div>`).join('')}
+          </div>
+          <a class="btn btn-green btn-big classroom-return-btn" data-testid="classroom-return-btn" href="${esc(classroom.returnUrl)}">${esc(t('classroom.returnBtn'))}</a>
+          <p class="cd-hint">${esc(t('classroom.studyNext'))}</p>
+          <div class="row" style="justify-content:center;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-white" id="qz-again">${esc(t('quiz.again'))}</button>
+          </div>
+        </div>`;
+      stage.querySelector('#qz-again').addEventListener('click', restart);
+      countEl.textContent = `${count} / ${count}`;
+      return;
+    }
+
     stage.innerHTML = `
       <div class="quiz-done">
         <div class="big">🎉</div>
@@ -192,7 +289,10 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-    if (state.done) { if (e.key === 'Enter') { e.preventDefault(); restart(); } return; }
+    if (state.done) {
+      if (e.key === 'Enter' && !classroom) { e.preventDefault(); restart(); }
+      return;
+    }
     if (state.locked) { if (e.key === 'Enter') { e.preventDefault(); next(); } return; }
     const n = Number(e.key);
     if (n >= 1 && n <= 3) {
@@ -211,7 +311,7 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
   newRound();
   renderQuestion();
   window.scrollTo({ top: 0, behavior: 'auto' });
-  window.__mmQuiz = { state, get round() { return round; }, get level() { return level; }, get count() { return count; }, answer, next, restart };
+  window.__mmQuiz = { state, get round() { return round; }, get level() { return level; }, get count() { return count; }, get classroom() { return classroom; }, answer, next, restart };
 
   return () => {
     clearInterval(timerId);

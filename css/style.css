@@ -767,3 +767,27 @@ table.data tr:hover td { background: #fffaf2; }
   .rv-text { font-size: 17px; }
   .rv-btn { font-size: 12px; padding: 7px 8px; min-height: 40px; }
 }
+
+/* ---------- 20261221-classroom1: 🎓 교실 불빛길 시험 배너 · 스탬프 · 돌아가기 버튼 ---------- */
+.classroom-banner { max-width: 780px; margin: 14px auto 0; padding: 14px 16px; border-radius: 20px; background: linear-gradient(135deg, #eef9ff, #e8f7ee 55%, #fff8e6); border: 2px solid #f5c96b; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow); }
+.classroom-banner .cb-main { min-width: 0; flex: 1 1 260px; }
+.classroom-banner .cb-chip { display: inline-flex; align-items: center; gap: 4px; background: #1f7a4d; color: #fff; font-weight: 900; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+.classroom-banner .cb-title { font-size: 19px; font-weight: 900; color: #3d2410; margin: 6px 0 2px; letter-spacing: -.3px; }
+.classroom-banner .cb-sub { font-size: 12.5px; font-weight: 700; color: #6b5236; margin: 0; }
+.classroom-banner .cb-back { flex-shrink: 0; font-size: 12.5px; font-weight: 900; color: #8a4a00; background: #fff; border: 1.5px solid #f3d9b6; border-radius: 12px; padding: 8px 12px; text-decoration: none; white-space: nowrap; }
+.classroom-banner .cb-back:hover { background: #fff4e2; }
+.classroom-done .cd-sub { color: var(--ink2); font-weight: 800; margin: 4px 0 10px; }
+.classroom-stamp-card { display: flex; align-items: center; gap: 10px; max-width: 460px; margin: 8px auto 4px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, #fff7df, #ffe9b8); border: 2px solid #efbf4d; text-align: left; }
+.classroom-stamp-card .csc-icon { font-size: 30px; line-height: 1; }
+.classroom-stamp-card .csc-text { display: flex; flex-direction: column; gap: 2px; }
+.classroom-stamp-card .csc-text b { font-size: 14.5px; font-weight: 900; color: #6b3a00; }
+.classroom-stamp-card .csc-text span { font-size: 12px; font-weight: 800; color: #8a5a10; }
+.classroom-return-btn { display: inline-block; margin-top: 14px; padding: 15px 22px; font-size: 16.5px; font-weight: 900; border-radius: 16px; background: linear-gradient(135deg, #21b06b, #128a52); color: #fff !important; text-decoration: none; box-shadow: 0 10px 22px -8px rgba(18, 138, 82, .7); line-height: 1.35; }
+.classroom-return-btn:hover { filter: brightness(1.06); }
+.classroom-done .cd-hint { font-size: 12.5px; font-weight: 700; color: #6b5236; margin: 8px 0 0; }
+@media (max-width: 480px) {
+  .classroom-banner { padding: 12px; border-radius: 16px; }
+  .classroom-banner .cb-title { font-size: 16.5px; }
+  .classroom-banner .cb-back { width: 100%; text-align: center; }
+  .classroom-return-btn { display: block; width: 100%; font-size: 15px; padding: 14px 14px; }
+}
