@@ -178,7 +178,7 @@ a { color: inherit; }
 .level-pills.sm button { padding: 5px 10px; font-size: 12px; }
 
 /* ---------- feature cards ---------- */
-.feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.feat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 .feat { background: var(--panel); border: 1.5px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow2); }
 .feat .fi { font-size: 30px; }
 .feat h3 { font-size: 17px; margin: 8px 0 6px; color: var(--brown); }
@@ -542,7 +542,7 @@ table.data tr:hover td { background: #fffaf2; }
   .topbar { padding: 8px 10px; gap: 6px; flex-wrap: wrap; row-gap: 6px; }
   .brand { font-size: 15px; }
   .brand small { display: none; }
-  .topnav { order: 3; width: 100%; overflow-x: auto; margin-left: 0; padding-bottom: 2px; }
+  .topnav { order: 3; width: 100%; flex-wrap: wrap; overflow-x: visible; margin-left: 0; padding-bottom: 2px; row-gap: 4px; }
   .topnav a, .topnav button { padding: 7px 10px; font-size: 12.5px; }
   .lang-dd { order: 4; width: 100%; }
   .lang-dd-btn { width: 100%; justify-content: flex-start; min-height: 44px; padding: 0 16px; font-size: 15px; }
@@ -890,7 +890,7 @@ table.data tr:hover td { background: #fffaf2; }
   .cam-ctl .cam-btn { width: 32px; height: 32px; font-size: 12.5px; }
 }
 
-/* ---------- 🧭 20261221-nav1: 상단 1줄 다음 목표 네비 배너 + 거리/방향 + [바로 안내] ---------- */
+/* ---------- 🧭 20261221-nav2: 상단 1줄 다음 목표 네비 배너 + 거리/방향 + [바로 안내] ---------- */
 .nav-strip { display: flex; align-items: center; gap: 8px; padding: 5px 10px; min-height: 34px; flex: 0 0 auto; box-sizing: border-box; background: linear-gradient(90deg, rgba(34,19,9,.96), rgba(64,34,13,.96)); color: #fff; border-bottom: 1px solid rgba(255,255,255,.1); z-index: 29; position: relative; }
 .nav-strip .nav-badge { flex: 0 0 auto; font-weight: 900; font-size: 11.5px; color: #3f2206; background: linear-gradient(135deg, #ffe066, #ffb347); border-radius: 999px; padding: 3px 8px; white-space: nowrap; line-height: 1.25; }
 .nav-strip .nav-info { flex: 1 1 auto; min-width: 0; text-align: center; font-weight: 900; font-size: 12.5px; color: #ffe9b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
@@ -914,3 +914,7 @@ table.data tr:hover td { background: #fffaf2; }
   .nav-strip .nav-info { font-size: 10.5px; }
   .nav-strip .nav-go { font-size: 10px; padding: 4px 6px; }
 }
+
+/* 20261221-nav2: 일반 화면에서 관리자 링크는 상단 메뉴에서 숨기고 푸터의 작은 자물쇠로만 */
+.site-foot .foot-admin { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; margin-left: 4px; border-radius: 8px; text-decoration: none; font-size: 13px; opacity: .45; }
+.site-foot .foot-admin:hover, .site-foot .foot-admin:focus { opacity: 1; background: #fff1dd; }

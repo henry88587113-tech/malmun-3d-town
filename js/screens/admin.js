@@ -1,5 +1,5 @@
 // 말문클릭 3D 한국어 타운 — 전용 관리자 (학습 효과 분석 · 샘플 데이터 · 랭킹 그래프 · 문제은행 · 방 관리 · 엑셀)
-import { t, esc, getLang } from '../core/i18n.js';
+import { t, esc, getLang, numUnit } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer } from './common.js';
 import * as store from '../core/store.js';
 import { openModal, closeModal, toast, fmtDate, fmtDur, fmtTime } from '../core/ui.js';
@@ -120,7 +120,7 @@ export function mountAdmin(root, { rerender }) {
     return sorted.map((st, i) => {
       const v = rankValue(st);
       const disp = rankMode === 'score' ? `${v}${t('admin.pt')}`
-        : rankMode === 'time' ? `${Math.max(1, Math.round(v / 60000))}${t('admin.minUnit')}`
+        : rankMode === 'time' ? numUnit(Math.max(1, Math.round(v / 60000)), 'admin.minUnit')
           : `${v}%`;
       const pct = Math.max(4, Math.round((Math.max(0, v) / max) * 100));
       return `<div class="rank-row ${i < 3 ? 'top' + (i + 1) : ''}">
@@ -306,7 +306,7 @@ export function mountAdmin(root, { rerender }) {
       <h3>${esc(t('admin.roomsTitle'))} <span class="sub">${rooms.length}</span></h3>
       ${rooms.length ? rooms.map((r) => `<div class="room-card">
         <span class="code">${esc(r.code)}</span>
-        <span class="rmeta">${esc(t(placeTitleKey(r.place)))} · ${esc(r.peopleLabel || r.people || '')} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${r.goal}${esc(t('create.stampsUnit'))} · ${esc(fmtDate(r.createdAt))}</span>
+        <span class="rmeta">${esc(t(placeTitleKey(r.place)))} · ${esc(r.peopleLabel || r.people || '')} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${esc(numUnit(r.goal, 'create.stampsUnit'))} · ${esc(fmtDate(r.createdAt))}</span>
         <a class="btn btn-sm btn-amber" href="#/play/${esc(r.code)}">${esc(t('home.enter'))}</a>
         <button class="btn btn-sm btn-ghost" data-del-room="${esc(r.code)}">${esc(t('admin.deleteRoom'))}</button>
       </div>`).join('') : `<p>${esc(t('admin.noRooms'))}</p>`}

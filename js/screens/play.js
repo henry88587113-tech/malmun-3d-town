@@ -6,19 +6,19 @@ import { buildHospital } from '../three/hospital.js';
 import { buildSubway } from '../three/subway.js';
 import { createAvatar } from '../three/avatar.js';
 import { createActionRunner } from '../three/action-queue.js';
-import { t, pick, getLang, esc } from '../core/i18n.js';
+import { t, pick, getLang, esc, numUnit } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, generateThemeRound } from '../data/quiz.js';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261221-nav1';
+import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261221-nav2';
 import { CATEGORY_KEYS } from '../data/quiz.js';
 import { THEMES, getTheme, themeActions, themeDestMap, themeSpotOf } from '../data/themes.js';
 import { normalizePlace, placeTitleKey } from '../data/places.js';
 import { DICT } from '../data/i18n-dict.js';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261221-nav1';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261221-nav1';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261221-nav2';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261221-nav2';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261221-nav1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261221-nav2';
 import * as store from '../core/store.js';
 import { pwaButton, HUB_URL } from './common.js';
 import { getActiveClassroomContext, saveClassroomStamp, bumpShadowPractice } from '../core/classroom-bridge.js';
@@ -167,7 +167,7 @@ export function mountPlay(root, { room, onExit }) {
     </div>
     <div class="play-stage" id="pg-stage">
       <div class="play-canvas-wrap" id="pg-canvas"></div>
-      <div class="level-badge ${level}" id="pg-level">${esc(level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${goal}${esc(t('create.stampsUnit'))}</div>
+      <div class="level-badge ${level}" id="pg-level">${esc(level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${esc(numUnit(goal, 'create.stampsUnit'))}</div>
       <div class="exit-hint" id="pg-exit">${esc(t('play.exitLocked'))}</div>
       <div class="stamp-bar" id="pg-stamps"></div>
       <div class="move-hint" id="pg-movehint">${esc(t('play.moveHint'))}</div>
@@ -182,7 +182,7 @@ export function mountPlay(root, { room, onExit }) {
           <button type="button" class="mp-btn mp-down" data-dir="down" aria-label="${esc(t('play.moveBack'))}">▼</button>
         </div>
       </div>
-      <div class="quick-chips" id="pg-quick" aria-label="빠른 이동"></div>
+      <div class="quick-chips" id="pg-quick" aria-label="${esc(t('play.quickMove'))}"></div>
       <button type="button" class="near-cta" id="pg-clickhere" hidden>
         <span class="nc-main" id="pg-clickhere-main">${esc(t('play.clickHere'))}</span>
         <span class="nc-sub" id="pg-clickhere-sub"></span>
@@ -206,7 +206,7 @@ export function mountPlay(root, { room, onExit }) {
     if (!quickEl) return;
     const items = theme
       ? theme.quickChips.map((id) => { const d = destOf(id); return [id, d ? d.emoji : '📍', destLabel(id)]; })
-      : [['counter', '☕', '카운터'], ['menu', '📋', '메뉴판'], ['pickup', '🥤', '픽업대'], ['window', '🪟', '창가'], ['exit', '🚪', '출구']];
+      : ['counter', 'menu', 'pickup', 'window', 'exit'].map((id) => { const d = destOf(id); return [id, d ? d.emoji : '📍', destLabel(id)]; });
     quickEl.innerHTML = items.map(([d, ic, lb]) => `<button type="button" class="quick-chip" data-qdest="${d}"><span class="qc-ic">${ic}</span>${esc(lb)}</button>`).join('');
     quickEl.querySelectorAll('.quick-chip').forEach((b) => b.addEventListener('click', () => {
       try { b.blur(); } catch (_) {}
@@ -762,6 +762,19 @@ export function mountPlay(root, { room, onExit }) {
     return { missionToken, before, extra };
   }
 
+  let missionHintTimer = 0;
+  function showMissionHint(a) {
+    if (!a) return;
+    const say = pick(a.tr) || a.ko || '';
+    const actKey = a.id ? 'nav.act.' + a.id : '';
+    const goalName = actKey && DICT[actKey] ? t(actKey) : (a.ko || '');
+    const msg = t('play.missionHint', { goal: goalName, say });
+    setBubble(`💡 ${msg}`);
+    setAiPill(`💡 ${msg}`, { ms: 5000 });
+    clearTimeout(missionHintTimer);
+    missionHintTimer = setTimeout(() => { if (!cancelled && state.phase === 'mission') setAiPill(''); }, 5200);
+  }
+
   function handleCommandHeard(alts) {
     const list = (Array.isArray(alts) ? alts : [alts]).filter(Boolean).map(String);
     const text = list[0] || '';
@@ -776,7 +789,12 @@ export function mountPlay(root, { room, onExit }) {
           successAction(alt, { beforeTokens: before, extraTokens: extra, missionToken });
           return;
         }
-        if (tokens.length) { runTokens(tokens); return; }
+        if (tokens.length) {
+          runTokens(tokens);
+          // 지금 미션과 다른 동작이어도 침묵하지 않게 친절한 1줄 안내 (20261221-nav2)
+          showMissionHint(a);
+          return;
+        }
       }
     } else {
       for (const alt of list) {
@@ -996,7 +1014,7 @@ export function mountPlay(root, { room, onExit }) {
     });
   });
 
-  // ---------- 🧭 실시간 바닥 화살표 · 거리 네비게이션 (20261221-nav1) ----------
+  // ---------- 🧭 실시간 바닥 화살표 · 거리 네비게이션 (20261221-nav2) ----------
   // · 상단 1줄: 현재 목표 이름 + 남은 거리(m) + 시선 기준 8방향 · [바로 안내]
   // · 3D: 플레이어 → 목표 방향 바닥 화살표 + 목표 위 황금 링 · 빛기둥 · 바운스 핀
   // · 목표 반경 안에 들어가면 '도착! ✅' + 다음 미션 목표로 자동 전환
@@ -1120,7 +1138,15 @@ export function mountPlay(root, { room, onExit }) {
         arrowGlow.scale.set(gs, gs, 1);
       }
     }
-    return { update, setArmed, get armed() { return armed; }, get arrowVisible() { return arrowPivot.visible; }, get beaconVisible() { return beacon.visible; } };
+    return { update, setArmed, get armed() { return armed; }, get arrowVisible() { return arrowPivot.visible; }, get beaconVisible() { return beacon.visible; },
+      // QA용: 바닥 화살표의 월드 꼭대기·꼬리 좌표 (목표 방향 검증)
+      get arrowWorld() {
+        if (!arrowPivot.visible) return null;
+        arrow.updateWorldMatrix(true, false);
+        const tip = new THREE.Vector3(0, 0.62, 0).applyMatrix4(arrow.matrixWorld);
+        const base = new THREE.Vector3(0, -0.44, 0).applyMatrix4(arrow.matrixWorld);
+        return { tip: [tip.x, tip.y, tip.z], base: [base.x, base.y, base.z] };
+      } };
   })();
   let navLastText = '';
   let navArrived = false;

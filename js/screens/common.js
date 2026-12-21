@@ -13,7 +13,6 @@ export function header(active = 'home') {
     ['hub', HUB_URL, `← PLAY ON 3D`, 'hub'],
     ['create', '#/create', t('nav.create')],
     ['quiz', '#/quiz', `📝 ${t('nav.quizOnly')}`],
-    ['admin', '#/admin', t('nav.admin')],
   ];
   const cur = langInfo();
   return `
@@ -154,6 +153,7 @@ export function footer() {
     <span class="site-foot-right">
       ${sourceButton()}
       <span>© 2026 MALMUN CLICK · 3D KOREAN TOWN</span>
+      <a class="foot-admin" href="#/admin" title="${esc(t('nav.admin'))}" aria-label="${esc(t('nav.admin'))}">🔒</a>
     </span>
   </footer>`;
 }

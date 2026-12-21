@@ -530,7 +530,7 @@ export const DICT = {
   'cam.right': ['오른쪽으로 시선 돌리기', 'Turn view right', '視点を右へ回す', '向右转动视角', 'Xoay góc nhìn sang phải', 'Putar pandangan ke kanan', 'Girar vista a la derecha'],
   'cam.reset': ['시선 초기화', 'Reset view', '視点をリセット', '重置视角', 'Đặt lại góc nhìn', 'Atur ulang pandangan', 'Restablecer vista'],
 
-  // ---------- 🧭 20261221-nav1: 실시간 바닥 화살표 · 거리 네비게이션 ----------
+  // ---------- 🧭 20261221-nav2: 실시간 바닥 화살표 · 거리 네비게이션 ----------
   'nav.badge': ['👉 다음 목표', '👉 Next goal', '👉 次の目標', '👉 下一个目标', '👉 Mục tiêu tiếp theo', '👉 Tujuan berikutnya', '👉 Siguiente meta'],
   'nav.toPlace': ['🧭 {name}까지 {dist}m · {dir}', '🧭 To {name} · {dist}m · {dir}', '🧭 {name}まで {dist}m · {dir}', '🧭 距{name} {dist}m · {dir}', '🧭 Đến {name} · {dist}m · {dir}', '🧭 Ke {name} · {dist}m · {dir}', '🧭 A {name} · {dist}m · {dir}'],
   'nav.toGoal': ['🧭 {name} · {dist}m · {dir}', '🧭 {name} · {dist}m · {dir}', '🧭 {name} · {dist}m · {dir}', '🧭 {name} · {dist}m · {dir}', '🧭 {name} · {dist}m · {dir}', '🧭 {name} · {dist}m · {dir}', '🧭 {name} · {dist}m · {dir}'],
@@ -567,6 +567,26 @@ export const DICT = {
   'nav.act.waitBuzzer': ['진동벨 기다리기', 'Wait pager', '呼び出し待ち', '等震动铃', 'Chờ chuông', 'Tunggu pager', 'Esperar pager'],
   'nav.act.tidyTray': ['트레이 정리', 'Tidy tray', 'トレー片付け', '整理托盘', 'Dọn khay', 'Rapikan nampan', 'Recoger bandeja'],
   'nav.act.bye': ['작별 인사', 'Say bye', 'さようなら', '说再见', 'Tạm biệt', 'Selamat tinggal', 'Adiós'],
+  // ---------- 20261221-nav2: 문서 제목 · 빠른 이동 라벨 · 미션 안내 ----------
+  'doc.title': [
+    '말문클릭 3D 한국어 타운 — ☕ 카페 · 🏪 편의점 · 🏥 병원 · 🚇 지하철 3D 탈출',
+    'Malmun Click 3D Korean Town — ☕ Café · 🏪 Convenience Store · 🏥 Hospital · 🚇 Subway 3D Escape',
+    'マルムンクリック 3D 韓国語タウン — ☕ カフェ・🏪 コンビニ・🏥 病院・🚇 地下鉄 3D 脱出',
+    'Malmun Click 3D 韩语小镇 — ☕ 咖啡厅 · 🏪 便利店 · 🏥 医院 · 🚇 地铁 3D 逃脱',
+    'Malmun Click 3D Thị trấn tiếng Hàn — ☕ Quán cà phê · 🏪 Cửa hàng tiện lợi · 🏥 Bệnh viện · 🚇 Tàu điện ngầm 3D',
+    'Malmun Click 3D Kota Korea — ☕ Kafe · 🏪 Minimarket · 🏥 Rumah Sakit · 🚇 Kereta Bawah Tanah 3D',
+    'Malmun Click 3D Ciudad Coreana — ☕ Cafetería · 🏪 Tienda · 🏥 Hospital · 🚇 Metro 3D',
+  ],
+  'play.quickMove': ['빠른 이동', 'Quick move', 'クイック移動', '快速移动', 'Di chuyển nhanh', 'Gerak cepat', 'Movimiento rápido'],
+  'play.missionHint': [
+    '지금은 「{goal}」 차례예요! 이렇게 말해 보세요: “{say}”',
+    'Now it is time for “{goal}”. Try saying: “{say}”',
+    '今は「{goal}」の番です。こう言ってみましょう：「{say}」',
+    '现在是“{goal}”环节。试着说：“{say}”',
+    'Bây giờ đến lượt “{goal}”. Hãy thử nói: “{say}”',
+    'Sekarang giliran “{goal}”. Coba ucapkan: “{say}”',
+    'Ahora toca “{goal}”. Intenta decir: “{say}”',
+  ],
   'nav.cafe.counter': ['카운터', 'Counter', 'カウンター', '柜台', 'Quầy', 'Kasir', 'Mostrador'],
   'nav.cafe.menu': ['메뉴판', 'Menu board', 'メニュー板', '菜单板', 'Bảng menu', 'Papan menu', 'Tablero del menú'],
   'nav.cafe.pickup': ['픽업대', 'Pickup counter', '受け取りカウンター', '取餐台', 'Quầy lấy đồ', 'Meja ambil', 'Mostrador de recogida'],

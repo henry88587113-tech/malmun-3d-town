@@ -1,7 +1,7 @@
 // 말문클릭 3D 한국어 타운 — 📝 문제 풀이만 모드 (걷기·3D 이동 없이 10문제를 빠르게)
 // 🎓 20261221-classroom1: 말문클릭 교실 불빛길 ②번으로 들어오면(from=malmun)
 //    반·주차·테마 배너를 띄우고, 다 풀면 스탬프를 저장한 뒤 [말문클릭으로 돌아가 다음 불빛 켜기 →] 버튼을 보여 준다.
-import { t, esc, getLang } from '../core/i18n.js';
+import { t, esc, getLang, numUnit } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer } from './common.js';
 import { generateRound, generateThemeRound, CATEGORY_KEYS } from '../data/quiz.js';
 import { THEMES } from '../data/themes.js';
@@ -70,7 +70,7 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
       <p>${esc(classroom ? t('classroom.bannerSub', { count }) : t('quiz.sub'))}</p>
       <div class="qz-meta">
         <span id="qz-level-chip"></span>
-        <span>🎯 ${count}${esc(t('quiz.countUnit'))}</span>
+        <span>🎯 ${esc(numUnit(count, 'quiz.countUnit'))}</span>
         <span>👤 ${esc(learner)}</span>
         <span>⏱ <b id="qz-time">00:00</b></span>
       </div>

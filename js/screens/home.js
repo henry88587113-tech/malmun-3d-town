@@ -1,5 +1,5 @@
 // 말문클릭 3D 한국어 타운 — 홈 (장소별 3D 방탈출 로비)
-import { t, esc, getLang } from '../core/i18n.js';
+import { t, esc, getLang, numUnit } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer, openHowTo } from './common.js';
 import { PLACES, placeTitleKey } from '../data/places.js';
 import { themeChipHtml } from '../data/webzine-links.js';
@@ -78,12 +78,6 @@ export function mountHome(root, { rerender }) {
             <li><b>${esc(t('home.smart2t'))}</b> ${esc(t('home.smart2d'))}</li>
             <li><b>${esc(t('home.smart3t'))}</b> ${esc(t('home.smart3d'))}</li>
           </ul>
-        </div>
-        <div class="feat admin-feat">
-          <div class="fi">📊</div>
-          <h3>${esc(t('home.adminTitle'))}</h3>
-          <p>${esc(t('home.adminSub'))}</p>
-          <div style="margin-top:12px"><a class="btn btn-primary" href="#/admin">${esc(t('home.adminCta'))}</a></div>
         </div>
         <div class="feat">
           <div class="fi">🎤</div>
@@ -185,7 +179,7 @@ export function mountHome(root, { rerender }) {
       <div class="card">${rooms.slice(0, 4).map((r) => `
         <div class="room-card">
           <span class="code">${esc(r.code)}</span>
-          <span class="rmeta">${esc(t(placeTitleKey(r.place)))} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${r.goal}${esc(t('create.stampsUnit'))}</span>
+          <span class="rmeta">${esc(t(placeTitleKey(r.place)))} · ${esc(r.level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${esc(numUnit(r.goal, 'create.stampsUnit'))}</span>
           <a class="btn btn-sm btn-amber" href="#/play/${esc(r.code)}">${esc(t('home.enter'))}</a>
         </div>`).join('')}</div></section></div>`;
   }
