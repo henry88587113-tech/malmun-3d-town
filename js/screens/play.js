@@ -22,6 +22,7 @@ import { speak, stopSpeak } from '../core/tts.js?v=20261220-aicmd1';
 import * as store from '../core/store.js';
 import { pwaButton, HUB_URL } from './common.js';
 import { getActiveClassroomContext, saveClassroomStamp } from '../core/classroom-bridge.js';
+import { themeWebzineKey, webzineUrl, studyBackBoxHtml, missedWebzinesHtml, resolveWebzineKey, WEBZINES } from '../data/webzine-links.js';
 
 const THEME_BUILDERS = { conv: buildConv, hospital: buildHospital, subway: buildSubway };
 
@@ -125,6 +126,7 @@ export function mountPlay(root, { room, onExit }) {
       <span class="pt-pill">⭐ <b id="pg-score">0</b></span>
       <span class="pt-pill">⏱ <b id="pg-time">00:00</b></span>
       <span class="spacer"></span>
+      <a class="pt-btn wz-top-chip" id="pg-wz" data-testid="wz-play-chip" data-wz="${esc(themeWebzineKey(place))}" href="${esc(webzineUrl(themeWebzineKey(place)))}" target="_blank" rel="noopener" title="${esc(`${t('wz.chip')} · ${pick(WEBZINES[themeWebzineKey(place)].title)}`)}">${esc(t('wz.chipShort'))}</a>
       <button class="pt-btn" id="pg-sound">${sfx.isMuted() ? '🔇' : '🔊'}</button>
       <button class="pt-btn" id="pg-install">📲</button>
     </div>
@@ -1319,7 +1321,7 @@ export function mountPlay(root, { room, onExit }) {
     state.total++;
     if (ok) state.correct++;
     state.score += ok ? 10 : 0;
-    state.answers.push({ qid: q.id, cat: q.cat, correct: ok, label: q.tts || q.answerText || q.id, text: String(q.tts || (q.show && q.show.value) || ''), correctText: String((q.options && q.options[q.answer]) || '') });
+    state.answers.push({ qid: q.id, cat: q.cat, correct: ok, label: q.tts || q.answerText || q.id, text: String(q.tts || (q.show && q.show.value) || ''), correctText: String((q.options && q.options[q.answer]) || ''), wz: resolveWebzineKey(q, place) });
     const sc = root.querySelector('#pg-score');
     if (sc) sc.textContent = String(state.score);
     const fb = panel.querySelector('#pg-fb');
@@ -1329,7 +1331,11 @@ export function mountPlay(root, { room, onExit }) {
       else if (i === choice) b.classList.add('wrong');
     });
     if (ok) { fb.textContent = t('play.quizCorrect'); fb.className = 'quiz-feedback ok'; sfx.sfxCorrect(); }
-    else { fb.textContent = `${t('play.quizWrong')} ${t('play.quizWrong2')}`; fb.className = 'quiz-feedback no'; sfx.sfxWrong(); }
+    else {
+      fb.textContent = `${t('play.quizWrong')} ${t('play.quizWrong2')}`; fb.className = 'quiz-feedback no'; sfx.sfxWrong();
+      // 📖 오답 직행: 틀린 문제 바로 아래에 '다시 말문클릭에서 공부하세요!' + 해당 웹진 링크 박스
+      fb.insertAdjacentHTML('afterend', studyBackBoxHtml(q, place));
+    }
     const nextBtn = document.createElement('button');
     nextBtn.className = 'btn btn-amber quiz-next';
     nextBtn.textContent = t('play.quizNext');
@@ -1436,6 +1442,7 @@ export function mountPlay(root, { room, onExit }) {
           ${weak.length ? weak.map((r) => barRow(r)).join('') : `<div style="font-size:13px;color:#0c8a55;font-weight:800;margin-top:6px">${esc(t('play.completeNone'))}</div>`}
           ${strong.length ? `<div style="font-weight:900;color:var(--brown);margin-top:10px">${esc(t('admin.strongTitle'))}</div>${strong.slice(0, 3).map((r) => barRow(r, true)).join('')}` : ''}
         </div>
+        ${missedWebzinesHtml(state.answers)}
         <div class="row" style="justify-content:center">
           ${cctx ? `<a class="btn btn-green classroom-return-btn" data-testid="classroom-return-btn" href="${esc(cctx.returnUrl)}">${esc(t('classroom.returnBtn'))}</a>` : ''}
           <button class="btn btn-amber" id="pg-again">${esc(t('play.again'))}</button>

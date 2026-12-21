@@ -2,6 +2,7 @@
 import { t, esc, getLang } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer, openHowTo } from './common.js';
 import { PLACES, placeTitleKey } from '../data/places.js';
+import { themeChipHtml } from '../data/webzine-links.js';
 import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal, copyText, toast, siteBase } from '../core/ui.js';
 import { pick } from '../core/i18n.js';
@@ -136,11 +137,13 @@ export function mountHome(root, { rerender }) {
   root.querySelector('#home-how').addEventListener('click', openHowTo);
 
   // 장소 카드
-  root.querySelectorAll('[data-place]').forEach((btn) => btn.addEventListener('click', () => {
-    const id = btn.dataset.place;
-    const p = PLACES.find((x) => x.id === id);
-    if (p.status === 'live') { startDemo(level, p.theme || 'cafe'); return; }
-    openModal(`
+  root.querySelectorAll('[data-place]').forEach((btn) => {
+    const open = () => {
+      const id = btn.dataset.place;
+      const p = PLACES.find((x) => x.id === id);
+      if (!p) return;
+      if (p.status === 'live') { startDemo(level, p.theme || 'cafe'); return; }
+      openModal(`
       <button class="x" data-close>✕</button>
       <h3>${esc(p.emoji)} ${esc(t(p.nameKey))}</h3>
       <p style="margin-top:6px">${esc(p.status === 'preview' ? t('place.previewMsg') : t('place.soonMsg'))}</p>
@@ -151,10 +154,19 @@ export function mountHome(root, { rerender }) {
         <button class="btn btn-amber" id="pv-go">${esc(t('place.previewGo'))}</button>
         <button class="btn btn-white" data-close>${esc(t('common.close'))}</button>
       </div>`, {
-      wide: true,
-      onMount: () => document.querySelector('#pv-go')?.addEventListener('click', () => { closeModal(); startDemo(level); }),
+        wide: true,
+        onMount: () => document.querySelector('#pv-go')?.addEventListener('click', () => { closeModal(); startDemo(level); }),
+      });
+    };
+    btn.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return; // 📖 웹진 칩 링크는 새 창으로만 열고 카드 진입은 막는다
+      open();
     });
-  }));
+    btn.addEventListener('keydown', (e) => {
+      if (e.target.closest('a')) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+    });
+  });
 
   function startDemo(lv, placeCode = 'cafe') {
     const place = placeCode || 'cafe';
@@ -185,14 +197,17 @@ function placeCard(p, i) {
     : p.status === 'preview' ? `<span class="chip preview">${esc(t('home.preview'))}</span>` : `<span class="chip soon">${esc(t('home.soon'))}</span>`;
   const go = p.status === 'live' ? t('home.enter') : p.status === 'preview' ? t('home.previewBtn') : t('home.soonBtn');
   return `
-    <button class="place-card ${p.status === 'live' ? 'live' : p.status}" data-place="${p.id}">
+    <div class="place-card ${p.status === 'live' ? 'live' : p.status}" data-place="${p.id}" role="button" tabindex="0">
       <div class="ph" style="background-image:url('./${esc(p.img)}')"></div>
       <div class="shade"></div>
       <div class="pc-top">${statusChip}</div>
       <div class="pc-body">
         <h3>${esc(t(p.nameKey))}</h3>
         <p>${esc(t(p.descKey))}</p>
-        <span class="pc-go">${esc(go)}</span>
+        <div class="pc-actions">
+          <span class="pc-go">${esc(go)}</span>
+          ${p.status === 'live' && p.theme ? themeChipHtml(p.theme, { testid: `wz-theme-chip-${p.theme}` }) : ''}
+        </div>
       </div>
-    </button>`;
+    </div>`;
 }

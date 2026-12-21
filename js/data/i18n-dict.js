@@ -501,4 +501,16 @@ export const DICT = {
   'classroom.theme.conv': ['🏪 편의점', '🏪 Convenience Store', '🏪 コンビニ', '🏪 便利店', '🏪 Cửa hàng tiện lợi', '🏪 Minimarket', '🏪 Tienda'],
   'classroom.theme.hospital': ['🏥 병원', '🏥 Hospital', '🏥 病院', '🏥 医院', '🏥 Bệnh viện', '🏥 Rumah Sakit', '🏥 Hospital'],
   'classroom.theme.subway': ['🚇 지하철', '🚇 Subway', '🚇 地下鉄', '🚇 地铁', '🚇 Tàu điện ngầm', '🚇 Kereta Bawah Tanah', '🚇 Metro'],
+  // ---------- 20261221-webzine1: 📖 말문클릭 웹진 매칭 · 오답 직행 링크 ----------
+  'wz.chip': ['📖 말문클릭 웹진 보기', '📖 View MalmunClick Webzine', '📖 マルムンクリック ウェブジンを見る', '📖 查看 MalmunClick 电子教材', '📖 Xem tạp chí MalmunClick', '📖 Lihat Webzine MalmunClick', '📖 Ver la revista MalmunClick'],
+  'wz.chipShort': ['📖 웹진', '📖 Webzine', '📖 ウェブジン', '📖 教材', '📖 Tạp chí', '📖 Webzine', '📖 Revista'],
+  'wz.themeLabel': ['이 테마 말문클릭 웹진', 'MalmunClick webzine for this theme', 'このテーマのマルムンクリック ウェブジン', '本主题的 MalmunClick 电子教材', 'Tạp chí MalmunClick cho chủ đề này', 'Webzine MalmunClick untuk tema ini', 'Revista MalmunClick de este tema'],
+  'wz.studyTitle': ['다시 말문클릭에서 공부하세요!', 'Study this topic again on MalmunClick!', 'マルムンクリックでもう一度勉強しましょう！', '再来 MalmunClick 学一遍吧！', 'Hãy học lại chủ đề này trên MalmunClick nhé!', 'Belajar lagi topik ini di MalmunClick, yuk!', '¡Estudia este tema otra vez en MalmunClick!'],
+  'wz.goBtn': ['📖 {title} 공부하러 가기 →', '📖 Go study {title} →', '📖 {title} を勉強しに行く →', '📖 去学 {title} →', '📖 Đi học {title} →', '📖 Belajar {title} →', '📖 Ir a estudiar {title} →'],
+  'wz.goShort': ['📖 다시 공부하기 →', '📖 Study again →', '📖 もう一度勉強する →', '📖 再学一遍 →', '📖 Học lại →', '📖 Belajar lagi →', '📖 Estudiar otra vez →'],
+  'wz.resultTitle': ['틀린 문제는 말문클릭 웹진으로 다시 공부해요!', 'Missed one? Study it again on MalmunClick!', '間違えた問題はマルムンクリック ウェブジンでもう一度！', '做错的题，去 MalmunClick 电子教材再学一遍！', 'Câu sai — học lại trên tạp chí MalmunClick nhé!', 'Soal yang salah — belajar lagi di Webzine MalmunClick!', '¿Fallaste? ¡Repasa en la revista MalmunClick!'],
+  'wz.resultSub': ['{n}문제를 틀렸어요 · 아래 웹진에서 틀린 주제만 콕 집어 다시 공부하세요', '{n} wrong · Tap a webzine below to study just the topics you missed', '{n}問まちがい · 下のウェブジンで間違えたテーマだけ復習しましょう', '错了 {n} 题 · 点下面的教材，只复习做错的主题', 'Sai {n} câu · Bấm vào tạp chí bên dưới để ôn lại đúng chủ đề sai', '{n} salah · Ketuk webzine di bawah untuk mengulang topik yang salah', '{n} errores · Toca la revista de abajo para repasar solo lo que fallaste'],
+  'wz.newTab': ['새 창에서 열려요 · 지금 풀이는 그대로 유지돼요', 'Opens in a new tab · your quiz progress stays safe', '新しいタブで開きます · 今の回答はそのまま残ります', '在新标签页打开 · 当前答题进度不会丢', 'Mở ở tab mới · bài đang làm vẫn được giữ nguyên', 'Terbuka di tab baru · progres kuis tetap aman', 'Se abre en una pestaña nueva · tu avance no se pierde'],
+  'wz.wrongN': ['{n}문제 틀림', '{n} wrong', '{n}問まちがい', '错 {n} 题', 'Sai {n} câu', '{n} salah', '{n} errores'],
+  'quiz.themePill': ['테마', 'Theme', 'テーマ', '主题', 'Chủ đề', 'Tema', 'Tema'],
 };

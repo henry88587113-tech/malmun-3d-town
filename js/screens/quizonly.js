@@ -5,6 +5,8 @@ import { t, esc, getLang } from '../core/i18n.js';
 import { header, bindHeader, sourceButton, bindSource, footer } from './common.js';
 import { generateRound, generateThemeRound, CATEGORY_KEYS } from '../data/quiz.js';
 import { THEMES } from '../data/themes.js';
+import { normalizePlace, placeTitleKey } from '../data/places.js';
+import { themeStudyCardHtml, studyBackBoxHtml, missedWebzinesHtml, resolveWebzineKey } from '../data/webzine-links.js';
 import * as store from '../core/store.js';
 import * as sfx from '../core/sfx.js';
 import { fmtTime } from '../core/ui.js';
@@ -28,6 +30,8 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
   let level = classroom
     ? classroom.level
     : (query.level === 'inter' ? 'inter' : query.level === 'beginner' ? 'beginner' : (localStorage.getItem('mm3d_level') === 'inter' ? 'inter' : 'beginner'));
+  // 🎓 교실 시험이면 교실 테마, 아니면 주소의 theme(?theme=conv|hospital|subway) 또는 카페
+  let themeCode = classroom ? classroom.theme : normalizePlace(query.theme || 'cafe');
   const count = classroom ? 10 : Math.max(3, Math.min(12, Number(query.goal) || 10));
   const learner = classroom
     ? t(classroomClsLabelKey(classroom))
@@ -71,10 +75,16 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
         <span>⏱ <b id="qz-time">00:00</b></span>
       </div>
     </section>
+    <div id="qz-wz-head">${themeStudyCardHtml(themeCode)}</div>
     <div class="quiz-toolbar">
-      <div class="level-pills" id="qz-level" ${classroom ? 'style="display:none"' : ''}>
-        <button data-lv="beginner" class="${level === 'beginner' ? 'on' : ''}">${esc(t('level.beginner'))}</button>
-        <button data-lv="inter" class="${level === 'inter' ? 'on' : ''}">${esc(t('level.inter'))}</button>
+      <div class="qz-tools">
+        <div class="level-pills" id="qz-level" ${classroom ? 'style="display:none"' : ''}>
+          <button data-lv="beginner" class="${level === 'beginner' ? 'on' : ''}">${esc(t('level.beginner'))}</button>
+          <button data-lv="inter" class="${level === 'inter' ? 'on' : ''}">${esc(t('level.inter'))}</button>
+        </div>
+        <div class="level-pills qz-theme-pills" id="qz-theme" ${classroom ? 'style="display:none"' : ''}>
+          ${[['cafe', '☕'], ['conv', '🏪'], ['hospital', '🏥'], ['subway', '🚇']].map(([code, emoji]) => `<button data-theme="${code}" class="${themeCode === code ? 'on' : ''}">${emoji} ${esc(t(placeTitleKey(code)))}</button>`).join('')}
+        </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <span class="chip">⭐ <b id="qz-score">0</b></span>
@@ -101,31 +111,43 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
     restart();
   }));
 
+  // 테마 선택(카페·편의점·병원·지하철) — 고르면 그 테마 문제은행으로 새로 시작하고 웹진 카드도 바뀐다.
+  root.querySelectorAll('#qz-theme button').forEach((b) => b.addEventListener('click', () => {
+    const code = b.dataset.theme;
+    if (code === themeCode) return;
+    themeCode = normalizePlace(code);
+    root.querySelectorAll('#qz-theme button').forEach((x) => x.classList.toggle('on', x.dataset.theme === themeCode));
+    const wzHead = root.querySelector('#qz-wz-head');
+    if (wzHead) wzHead.innerHTML = themeStudyCardHtml(themeCode);
+    try {
+      const qs = new URLSearchParams(); qs.set('level', level); qs.set('theme', themeCode); qs.set('goal', String(count));
+      history.replaceState(null, '', `${location.pathname}${location.search}#/quiz?${qs.toString()}`);
+    } catch (_) {}
+    restart();
+  }));
+
   function paintLevelChip() {
     if (classroom) {
       levelChip.textContent = `${t(classroomClsLabelKey(classroom))} · ${t(classroomThemeLabelKey(classroom))}`;
       return;
     }
-    levelChip.textContent = level === 'inter' ? t('level.inter') : t('level.beginner');
+    levelChip.textContent = `${themeCode !== 'cafe' ? `${t(placeTitleKey(themeCode))} · ` : ''}${level === 'inter' ? t('level.inter') : t('level.beginner')}`;
   }
 
   function buildRound() {
-    // 🎓 교실 시험: 테마(카페·편의점·병원·지하철)에 맞는 문제를 낸다.
-    if (classroom) {
-      const themeCode = classroom.theme;
-      if (themeCode && themeCode !== 'cafe' && THEMES[themeCode]) {
-        const themed = generateThemeRound(THEMES[themeCode], { level, count, lang: getLang() });
-        if (Array.isArray(themed) && themed.length >= count) return themed.slice(0, count);
-        const seen = new Set((themed || []).map((q) => q.id));
-        const extra = generateRound({ level, count, lang: getLang(), custom: store.listCustom() });
-        const merged = [...(themed || [])];
-        for (const q of extra) {
-          if (merged.length >= count) break;
-          if (!seen.has(q.id)) { merged.push(q); seen.add(q.id); }
-        }
-        return merged.slice(0, count);
+    // 테마(카페·편의점·병원·지하철) 문제은행 — 교실 시험이든 자유 풀이든 테마가 카페가 아니면 그 테마 문제를 낸다.
+    const useTheme = themeCode && themeCode !== 'cafe' && THEMES[themeCode];
+    if (useTheme) {
+      const themed = generateThemeRound(THEMES[themeCode], { level, count, lang: getLang() });
+      if (Array.isArray(themed) && themed.length >= count) return themed.slice(0, count);
+      const seen = new Set((themed || []).map((q) => q.id));
+      const extra = generateRound({ level, count, lang: getLang(), custom: store.listCustom() });
+      const merged = [...(themed || [])];
+      for (const q of extra) {
+        if (merged.length >= count) break;
+        if (!seen.has(q.id)) { merged.push(q); seen.add(q.id); }
       }
-      return generateRound({ level, count, lang: getLang(), custom: store.listCustom() });
+      return merged.slice(0, count);
     }
     return generateRound({ level, count, lang: getLang(), custom: store.listCustom() });
   }
@@ -184,7 +206,7 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
     state.total++;
     if (ok) state.correct++;
     state.score += ok ? 10 : 0;
-    state.answers.push({ qid: q.id, cat: q.cat, correct: ok, label: q.tts || q.answerText || q.id });
+    state.answers.push({ qid: q.id, cat: q.cat, correct: ok, label: q.tts || q.answerText || q.id, wz: resolveWebzineKey(q, themeCode) });
     scoreEl.textContent = String(state.score);
     const opts = [...stage.querySelectorAll('#qz-opts .quiz-opt')];
     opts.forEach((b, i) => {
@@ -194,7 +216,11 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
     });
     const fb = stage.querySelector('#qz-fb');
     if (ok) { fb.textContent = t('play.quizCorrect'); fb.className = 'quiz-feedback ok'; sfx.sfxCorrect(); }
-    else { fb.textContent = `${t('play.quizWrong')} ${t('play.quizWrong2')}`; fb.className = 'quiz-feedback no'; sfx.sfxWrong(); }
+    else {
+      fb.textContent = `${t('play.quizWrong')} ${t('play.quizWrong2')}`; fb.className = 'quiz-feedback no'; sfx.sfxWrong();
+      // 📖 오답 직행: 틀린 문제 바로 아래에 '다시 말문클릭에서 공부하세요!' + 해당 웹진 링크 박스
+      fb.insertAdjacentHTML('afterend', studyBackBoxHtml(q, themeCode));
+    }
     const prog = stage.querySelector('.qz-progress i');
     if (prog) prog.style.width = `${((state.idx + 1) / count) * 100}%`;
     const nb = stage.querySelector('#qz-next');
@@ -256,6 +282,7 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
           <div class="cbars" style="max-width:460px;margin:10px auto 0">
             ${rows.map((r) => `<div class="cbar-row"><span class="lb">${esc(catName(r.cat))}</span><span class="bar"><i style="width:${r.pct}%;background:${r.pct >= 70 ? 'linear-gradient(90deg,#52dfa1,#16a566)' : 'linear-gradient(90deg,#ffb07a,#e8453c)'}"></i></span><span>${r.pct}%</span></div>`).join('')}
           </div>
+          ${missedWebzinesHtml(state.answers)}
           <a class="btn btn-green btn-big classroom-return-btn" data-testid="classroom-return-btn" href="${esc(classroom.returnUrl)}">${esc(t('classroom.returnBtn'))}</a>
           <p class="cd-hint">${esc(t('classroom.studyNext'))}</p>
           <div class="row" style="justify-content:center;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
@@ -280,9 +307,10 @@ export function mountQuizOnly(root, { rerender, query = {} } = {}) {
         <div class="cbars" style="max-width:460px;margin:10px auto 0">
           ${rows.map((r) => `<div class="cbar-row"><span class="lb">${esc(catName(r.cat))}</span><span class="bar"><i style="width:${r.pct}%;background:${r.pct >= 70 ? 'linear-gradient(90deg,#52dfa1,#16a566)' : 'linear-gradient(90deg,#ffb07a,#e8453c)'}"></i></span><span>${r.pct}%</span></div>`).join('')}
         </div>
+        ${missedWebzinesHtml(state.answers)}
         <div class="row" style="justify-content:center;margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-amber" id="qz-again">${esc(t('quiz.again'))}</button>
-          <a class="btn btn-green" href="#/play?level=${esc(level)}&goal=${count}&name=${encodeURIComponent(learner)}">${esc(t('quiz.goEscape'))}</a>
+          <a class="btn btn-green" href="#/play?level=${esc(level)}&goal=${count}&theme=${esc(themeCode)}&name=${encodeURIComponent(learner)}">${esc(t('quiz.goEscape'))}</a>
           <a class="btn btn-white" href="#/admin">${esc(t('play.goAdmin'))}</a>
         </div>
       </div>`;
