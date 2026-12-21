@@ -15,7 +15,13 @@ import {
   classroomThemeLabelKey,
 } from '../core/classroom-bridge.js';
 
-function catName(cat) { return CATEGORY_KEYS[cat] ? t(CATEGORY_KEYS[cat]) : cat; }
+function catName(cat) {
+  const k = String(cat || '');
+  // 테마 문제은행(편의점·병원·지하철)은 cat 이 i18n 키('play.cat.conv' 등) 그대로 들어온다.
+  if (CATEGORY_KEYS[k]) return t(CATEGORY_KEYS[k]);
+  if (/^(play|theme|place)\./.test(k)) return t(k);
+  return k;
+}
 
 export function mountQuizOnly(root, { rerender, query = {} } = {}) {
   const classroom = buildClassroomContext(query);
