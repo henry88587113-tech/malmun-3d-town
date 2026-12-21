@@ -1,10 +1,10 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
-import { mountHome } from './screens/home.js?v=20261221-ctrl1';
-import { mountMore } from './screens/more.js?v=20261221-ctrl1';
+import { mountHome } from './screens/home.js?v=20261221-ctrl4';
+import { mountMore } from './screens/more.js?v=20261221-ctrl4';
 import { mountCreate } from './screens/create.js';
 import { mountAdmin } from './screens/admin.js';
-import { mountPlay } from './screens/play.js?v=20261221-ctrl1';
-import { mountQuizOnly } from './screens/quizonly.js?v=20261221-ctrl1';
+import { mountPlay } from './screens/play.js?v=20261221-ctrl4';
+import { mountQuizOnly } from './screens/quizonly.js?v=20261221-ctrl4';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
