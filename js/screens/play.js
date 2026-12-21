@@ -10,15 +10,15 @@ import { t, pick, getLang, esc } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, generateThemeRound } from '../data/quiz.js';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261221-ctrl4';
+import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261221-nav1';
 import { CATEGORY_KEYS } from '../data/quiz.js';
 import { THEMES, getTheme, themeActions, themeDestMap, themeSpotOf } from '../data/themes.js';
 import { normalizePlace, placeTitleKey } from '../data/places.js';
 import { DICT } from '../data/i18n-dict.js';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261221-ctrl4';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261221-ctrl4';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261221-nav1';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261221-nav1';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261221-ctrl4';
+import { speak, stopSpeak } from '../core/tts.js?v=20261221-nav1';
 import * as store from '../core/store.js';
 import { pwaButton, HUB_URL } from './common.js';
 import { getActiveClassroomContext, saveClassroomStamp, bumpShadowPractice } from '../core/classroom-bridge.js';
@@ -159,6 +159,11 @@ export function mountPlay(root, { room, onExit }) {
         </div>
       </div>
       <div class="keys-hint" id="pg-keyshint">${esc(t('ctrl.keysHint'))}</div>
+    </div>
+    <div class="nav-strip" id="pg-nav" role="status" aria-live="polite">
+      <span class="nav-badge" id="pg-nav-badge">${esc(t('nav.badge'))}</span>
+      <span class="nav-info" id="pg-nav-info"></span>
+      <button type="button" class="nav-go" id="pg-nav-go">${esc(t('nav.go'))}</button>
     </div>
     <div class="play-stage" id="pg-stage">
       <div class="play-canvas-wrap" id="pg-canvas"></div>
@@ -339,7 +344,7 @@ export function mountPlay(root, { room, onExit }) {
   }
   function layoutDesktopPanel() {
     if (!panel.classList.contains('desktop')) return;
-    const bar = root.querySelector('#pg-ctrlbar');
+    const bar = root.querySelector('#pg-nav') || root.querySelector('#pg-ctrlbar');
     const top = Math.round((bar ? bar.getBoundingClientRect().bottom : 100) + 8);
     panel.style.top = top + 'px';
     panel.style.maxHeight = `calc(100vh - ${top + 14}px)`;
@@ -662,7 +667,7 @@ export function mountPlay(root, { room, onExit }) {
           const seat = runner.nearestSeat();
           if (!seat) return [];
           const appr = runner.approachPoint(seat);
-          return [{ type: 'walk', x: appr.x, z: appr.z, face: seat.faceYaw, bubble: `${emoji} ${t('play.cmdGoing')} ${seat.label}` }];
+          return [{ type: 'walk', x: appr.x, z: appr.z, face: seat.faceYaw, bubble: `${emoji} ${t('play.cmdGoing')} ${seat.kind === 'seat' ? t('nav.cafe.chair') : (seat.label || '')}` }];
         }
         const d = destOf(tk.dest);
         if (!d) return [];
@@ -990,6 +995,187 @@ export function mountPlay(root, { room, onExit }) {
       m.sprite.position.y = 1.72 + Math.sin(pulse * 1.8 + k) * 0.05;
     });
   });
+
+  // ---------- 🧭 실시간 바닥 화살표 · 거리 네비게이션 (20261221-nav1) ----------
+  // · 상단 1줄: 현재 목표 이름 + 남은 거리(m) + 시선 기준 8방향 · [바로 안내]
+  // · 3D: 플레이어 → 목표 방향 바닥 화살표 + 목표 위 황금 링 · 빛기둥 · 바운스 핀
+  // · 목표 반경 안에 들어가면 '도착! ✅' + 다음 미션 목표로 자동 전환
+  const navEl = root.querySelector('#pg-nav');
+  const navInfoEl = root.querySelector('#pg-nav-info');
+  const navGoEl = root.querySelector('#pg-nav-go');
+  const _navFwd = new THREE.Vector3();
+  function navDirText(dx, dz) {
+    engine.camera.getWorldDirection(_navFwd);
+    let fx = _navFwd.x, fz = _navFwd.z;
+    const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
+    const rx = -fz, rz = fx; // 카메라 기준 오른쪽
+    const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz);
+    let idx = Math.round(ang / (Math.PI / 4));
+    if (idx < 0) idx += 8;
+    idx %= 8;
+    const key = 'nav.d' + idx;
+    return t(key);
+  }
+  function navTarget() {
+    if (cancelled || state.finished || state.phase === 'done') return null;
+    if (state.phase === 'exit') {
+      const d = destOf('exit');
+      const ex = cafe.exitPosition || { x: 5.4, z: -3.3 };
+      const ax = ex.x - 0.4, az = ex.z + 0.3;
+      return {
+        x: ax, z: az, ax, az,
+        faceYaw: d && d.faceYaw != null ? d.faceYaw : 3.044,
+        name: destLabel('exit') || 'EXIT', near: 1.1, kind: 'exit', place: true,
+      };
+    }
+    const m = markers[state.idx];
+    if (!m) return null;
+    const a = m.action || {};
+    const spot = m.spot || { x: m.group.position.x, z: m.group.position.z };
+    const isTheme = !!theme;
+    const actKey = a.id ? 'nav.act.' + a.id : '';
+    const name = isTheme
+      ? (a.spot ? destLabel(a.spot) : (pick(a.tr) || a.ko || ''))
+      : (actKey && DICT[actKey] ? t(actKey) : (pick(a.tr) || a.ko || ''));
+    return {
+      x: spot.x, z: spot.z,
+      ax: spot.x, az: Math.max(-5.3, Math.min(5.3, spot.z + 0.55)),
+      faceYaw: spot.faceYaw != null ? spot.faceYaw : Math.PI,
+      name, near: 1.35, kind: 'mission', place: isTheme, idx: state.idx,
+    };
+  }
+  const navGuide = (() => {
+    // 바닥 화살표 — 부드러운 글로우 + 또렷한 속 화살표 (플레이어 → 목표)
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0.62); shape.lineTo(-0.44, 0.08); shape.lineTo(-0.16, 0.08); shape.lineTo(-0.16, -0.44); shape.lineTo(0.16, -0.44); shape.lineTo(0.16, 0.08); shape.lineTo(0.44, 0.08); shape.closePath();
+    const arrowGeo = new THREE.ShapeGeometry(shape);
+    const glowMat = new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
+    const arrowGlow = new THREE.Mesh(arrowGeo, glowMat);
+    arrowGlow.rotation.x = Math.PI / 2; arrowGlow.scale.set(1.45, 1.45, 1); arrowGlow.renderOrder = 17;
+    const arrowMat = new THREE.MeshBasicMaterial({ color: '#ffb703', transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false });
+    const arrow = new THREE.Mesh(arrowGeo, arrowMat);
+    arrow.rotation.x = Math.PI / 2; arrow.position.y = 0.012; arrow.renderOrder = 18;
+    const arrowPivot = new THREE.Group();
+    arrowPivot.add(arrowGlow, arrow);
+    arrowPivot.visible = false;
+    engine.scene.add(arrowPivot);
+
+    // 목표 비콘 — 황금 링 + 빛기둥 + 바운스 핀
+    const beacon = new THREE.Group();
+    const ringMat = new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.52, 0.68, 44), ringMat);
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ring.renderOrder = 20; beacon.add(ring);
+    const discMat = new THREE.MeshBasicMaterial({ color: '#ffcf3a', transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false });
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.5, 40), discMat);
+    disc.rotation.x = -Math.PI / 2; disc.position.y = 0.032; disc.renderOrder = 19; beacon.add(disc);
+    const beamMat = new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.34, 2.7, 22, 1, true), beamMat);
+    beam.position.y = 1.4; beam.renderOrder = 16; beacon.add(beam);
+    const pinTex = canvasTex(128, 128, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2;
+      ctx.fillStyle = '#ffcf3a'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(cx, 48, 33, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 25, 71); ctx.lineTo(cx, 114); ctx.lineTo(cx + 25, 71); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#4a2a08'; ctx.font = '900 44px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('↓', cx, 50);
+    });
+    const pinMat = new THREE.SpriteMaterial({ map: pinTex, transparent: true, depthWrite: false });
+    const pin = new THREE.Sprite(pinMat);
+    pin.scale.set(0.62, 0.62, 1); pin.position.y = 2.15; pin.renderOrder = 22; beacon.add(pin);
+    beacon.visible = false;
+    engine.scene.add(beacon);
+
+    let armed = false;
+    function setArmed(on) {
+      armed = on;
+      ringMat.color.set(on ? '#3ce68f' : '#ffd23f');
+      discMat.color.set(on ? '#2fd28c' : '#ffcf3a');
+      beamMat.color.set(on ? '#8dffc4' : '#ffe27a');
+      pinMat.color.set(on ? '#b6ffd9' : '#ffffff');
+    }
+    function update(target, pos, arrived, time) {
+      if (!target) { arrowPivot.visible = false; beacon.visible = false; return; }
+      const dx = target.x - pos.x, dz = target.z - pos.z;
+      const d = Math.hypot(dx, dz);
+      beacon.visible = true;
+      beacon.position.set(target.x, 0, target.z);
+      const pulse2 = 1 + Math.sin(time * 3.4) * 0.08;
+      ring.scale.setScalar(pulse2);
+      ringMat.opacity = 0.72 + Math.sin(time * 3.4) * 0.18;
+      discMat.opacity = 0.16 + Math.sin(time * 3.4) * 0.06;
+      beamMat.opacity = 0.11 + Math.sin(time * 2.2) * 0.045;
+      pin.position.y = 2.05 + Math.abs(Math.sin(time * 2.6)) * 0.32;
+      pin.material.rotation = Math.sin(time * 1.7) * 0.06;
+      const showArrow = !arrived && d > 0.9;
+      arrowPivot.visible = showArrow;
+      if (showArrow) {
+        const l = d || 1;
+        const off = 0.95 + Math.sin(time * 2.6) * 0.1;
+        arrowPivot.position.set(pos.x + (dx / l) * off, 0.045, pos.z + (dz / l) * off);
+        arrowPivot.rotation.y = Math.atan2(dx, dz);
+        arrowMat.opacity = 0.78 + Math.sin(time * 5.2) * 0.18;
+        glowMat.opacity = 0.24 + Math.sin(time * 5.2) * 0.1;
+        const gs = 1.45 + Math.sin(time * 2.6) * 0.08;
+        arrowGlow.scale.set(gs, gs, 1);
+      }
+    }
+    return { update, setArmed, get armed() { return armed; }, get arrowVisible() { return arrowPivot.visible; }, get beaconVisible() { return beacon.visible; } };
+  })();
+  let navLastText = '';
+  let navArrived = false;
+  let navArmed = false;
+  let navLastKey = '';
+  function updateNavGui(time) {
+    if (cancelled) return;
+    const tgt = navTarget();
+    if (!tgt) {
+      navEl.classList.add('nav-empty');
+      navEl.classList.remove('arrived');
+      const doneTxt = state.finished ? t('nav.allDone') : '';
+      if (navInfoEl.textContent !== doneTxt) navInfoEl.textContent = doneTxt;
+      navGuide.update(null, avatar.root.position, false, time);
+      return;
+    }
+    const pos = avatar.root.position;
+    const dx = tgt.x - pos.x, dz = tgt.z - pos.z;
+    const d = Math.hypot(dx, dz);
+    const arrived = d <= tgt.near;
+    const key = (tgt.kind || '') + '|' + (tgt.idx ?? '') + '|' + tgt.name + '|' + (state.phase === 'exit' ? 'x' : '');
+    if (key !== navLastKey) { navLastKey = key; navArrived = false; }
+    const txt = arrived
+      ? t('nav.arrived', { name: tgt.name })
+      : t(tgt.place ? 'nav.toPlace' : 'nav.toGoal', { name: tgt.name, dist: d.toFixed(1), dir: navDirText(dx, dz) });
+    if (txt !== navLastText) { navLastText = txt; navInfoEl.textContent = txt; }
+    navEl.classList.remove('nav-empty');
+    navEl.classList.toggle('arrived', arrived);
+    if (navArmed !== arrived) { navGuide.setArmed(arrived); navArmed = arrived; }
+    if (arrived && !navArrived && state.phase === 'mission') {
+      try { sfx.sfxCorrect(); } catch (_) {}
+      burstEmoji('✅');
+    }
+    navArrived = arrived;
+    const canGo = state.phase === 'mission' || state.phase === 'exit';
+    if (navGoEl) navGoEl.disabled = !canGo;
+    navGuide.update(tgt, pos, arrived, time);
+    if (navEl.dataset.dist !== d.toFixed(1)) navEl.dataset.dist = d.toFixed(1);
+  }
+  function navGo() {
+    if (cancelled) return;
+    if (!(state.phase === 'mission' || state.phase === 'exit')) return;
+    const tgt = navTarget();
+    if (!tgt) return;
+    try { sfx.sfxTap(); } catch (_) {}
+    stopListen(); stopSpeak();
+    cancelCommands(); stopMoving(); move.keys.clear();
+    runner.state.hold = false;
+    if (avatar.seated) avatar.standInstant();
+    const ax = Math.max(-6.9, Math.min(6.9, tgt.ax));
+    const az = Math.max(-5.4, Math.min(5.4, tgt.az));
+    runner.run([{ type: 'walk', x: ax, z: az, face: tgt.faceYaw, bubble: `🧭 ${t('nav.guideBubble', { name: tgt.name })}` }], {});
+  }
+  navGoEl?.addEventListener('click', () => { try { navGoEl.blur(); } catch (_) {} navGo(); });
+  engine.onUpdate((dt, time) => updateNavGui(time));
 
   // ---------- 음성 인식 ----------
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1353,13 +1539,13 @@ export function mountPlay(root, { room, onExit }) {
       case 'eatCake': return [{ type: 'anim', name: 'eatCake', faceCamera: true, bubble: `🍰 ${say}`, say }];
       case 'wait': return [{ type: 'anim', name: 'wait', faceCamera: true, bubble: `⏳ ${say}`, say }];
       case 'pay': return [
-        { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${DEST.counter.label}` },
+        { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${destLabel('counter')}` },
         { type: 'anim', name: 'pay', faceCamera: false, bubble: `💳 ${say}`, say: '카드로 계산할게요.' },
       ];
       case 'thank': return [{ type: 'anim', name: 'thank', faceCamera: true, bubble: `🙏 ${say}`, say }];
       case 'orderIced': return orderSteps((missionToken && missionToken.item) || '아이스 아메리카노 한 잔 주세요!', 'orderIced');
       case 'askReceipt': return [
-        { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${DEST.counter.label}` },
+        { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${destLabel('counter')}` },
         { type: 'anim', name: 'askReceipt', faceCamera: false, bubble: `🧾 ${say}`, say },
       ];
       case 'moveSeat': {
@@ -1369,28 +1555,28 @@ export function mountPlay(root, { room, onExit }) {
         return [{ type: 'sit', spot: next ? next.id : null, bubble: `🪑 ${say}` }];
       }
       case 'askWifi': return [
-        { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${DEST.counter.label}` },
+        { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${destLabel('counter')}` },
         { type: 'anim', name: 'askWifi', faceCamera: false, bubble: `📶 ${say}`, say },
       ];
       case 'takeout': return [
-        { type: 'walk', spot: 'pickup', face: 'pickup', bubble: `🥤 ${t('play.cmdGoing')} ${DEST.pickup.label}` },
+        { type: 'walk', spot: 'pickup', face: 'pickup', bubble: `🥤 ${t('play.cmdGoing')} ${destLabel('pickup')}` },
         { type: 'anim', name: 'takeout', faceCamera: false, bubble: `🛍️ ${say}`, say },
       ];
       case 'addSugar': return [{ type: 'anim', name: 'addSugar', faceCamera: true, bubble: `🍬 ${say}`, say }];
       case 'bringStraw': return [
-        { type: 'walk', spot: 'pickup', face: 'pickup', bubble: `🥤 ${t('play.cmdGoing')} ${DEST.pickup.label}` },
+        { type: 'walk', spot: 'pickup', face: 'pickup', bubble: `🥤 ${t('play.cmdGoing')} ${destLabel('pickup')}` },
         { type: 'anim', name: 'bringStraw', faceCamera: false, bubble: `🥤 ${say}`, say },
       ];
       case 'waitBuzzer': return [
-        { type: 'walk', spot: 'pickup', face: 'pickup', bubble: `🥤 ${t('play.cmdGoing')} ${DEST.pickup.label}` },
+        { type: 'walk', spot: 'pickup', face: 'pickup', bubble: `🥤 ${t('play.cmdGoing')} ${destLabel('pickup')}` },
         { type: 'anim', name: 'waitBuzzer', faceCamera: false, bubble: `📳 ${say}`, say },
       ];
       case 'tidyTray': return [
-        { type: 'walk', spot: 'table', face: 'table', bubble: `🪑 ${t('play.cmdGoing')} ${DEST.table.label}` },
+        { type: 'walk', spot: 'table', face: 'table', bubble: `🪑 ${t('play.cmdGoing')} ${destLabel('table')}` },
         { type: 'anim', name: 'tidyTray', faceCamera: false, bubble: `🍽️ ${say}`, say },
       ];
       case 'bye': return [
-        { type: 'walk', spot: 'exit', face: 'exit', bubble: `🚪 ${t('play.cmdGoing')} ${DEST.exit.label}` },
+        { type: 'walk', spot: 'exit', face: 'exit', bubble: `🚪 ${t('play.cmdGoing')} ${destLabel('exit')}` },
         { type: 'anim', name: 'bye', faceCamera: false, bubble: `🚪 ${say}`, say },
       ];
       default: return [{ type: 'anim', name: a.anim, faceCamera: true, bubble: `${em} ${say}`, say }];
@@ -1825,6 +2011,7 @@ export function mountPlay(root, { room, onExit }) {
     exitHint.textContent = t('play.exitLocked');
     exitHint.classList.remove('open');
     root.querySelector('#pg-score').textContent = '0';
+    navLastKey = ''; navLastText = ''; navArrived = false;
     buildMarkers(); renderStamps(); renderMission();
     stopMoving(); cancelCommands(); move.keys.clear();
     avatar.standInstant();
@@ -1914,6 +2101,10 @@ export function mountPlay(root, { room, onExit }) {
       get cmdListening() { return cmdListening; },
       get ctrlMode() { return ctrlMode; },
       get clickHereVisible() { return !!clickHereBtn && !clickHereBtn.hidden; },
+      navTarget,
+      navGo,
+      navGuide,
+      get navInfo() { return { text: navInfoEl ? navInfoEl.textContent : '', arrived: navEl ? navEl.classList.contains('arrived') : false, dist: navEl ? (navEl.dataset.dist || '') : '', disabled: navGoEl ? navGoEl.disabled : null, arrow: navGuide.arrowVisible, beacon: navGuide.beaconVisible }; },
       setCtrlMode,
       parseChain: parseThemeChain,
       runCommand(text) { const tokens = parseThemeChain(text); if (tokens.length) runTokens(tokens); return tokens; },

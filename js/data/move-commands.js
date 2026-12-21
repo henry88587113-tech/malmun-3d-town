@@ -6,12 +6,12 @@ import { BEGINNER_ACTIONS, INTER_ACTIONS } from './actions.js';
 
 // 카페 안 목적지 (spot id 와 1:1) — lib/three/cafe.js 배치 기준
 export const DEST = {
-  counter: { id: 'counter', x: -2.2, z: -2.95, faceYaw: Math.PI, label: '카운터', emoji: '☕' },
-  menu: { id: 'menu', x: 2.6, z: -4.55, faceYaw: Math.PI, label: '메뉴판', emoji: '📋' },
-  pickup: { id: 'pickup', x: 0.55, z: -2.95, faceYaw: Math.PI, label: '픽업대', emoji: '🥤' },
-  window: { id: 'window', x: -5.65, z: 0.75, faceYaw: -Math.PI / 2, label: '창가', emoji: '🪟' },
-  exit: { id: 'exit', x: 5.25, z: -4.55, faceYaw: 3.044, label: '출구', emoji: '🚪' },
-  table: { id: 'table', x: -1.9, z: 2.05, faceYaw: Math.PI, label: '테이블', emoji: '🪑' },
+  counter: { id: 'counter', x: -2.2, z: -2.95, faceYaw: Math.PI, label: '카운터', labelKey: 'nav.cafe.counter', emoji: '☕' },
+  menu: { id: 'menu', x: 2.6, z: -4.55, faceYaw: Math.PI, label: '메뉴판', labelKey: 'nav.cafe.menu', emoji: '📋' },
+  pickup: { id: 'pickup', x: 0.55, z: -2.95, faceYaw: Math.PI, label: '픽업대', labelKey: 'nav.cafe.pickup', emoji: '🥤' },
+  window: { id: 'window', x: -5.65, z: 0.75, faceYaw: -Math.PI / 2, label: '창가', labelKey: 'nav.cafe.window', emoji: '🪟' },
+  exit: { id: 'exit', x: 5.25, z: -4.55, faceYaw: 3.044, label: '출구', labelKey: 'nav.cafe.exit', emoji: '🚪' },
+  table: { id: 'table', x: -1.9, z: 2.05, faceYaw: Math.PI, label: '테이블', labelKey: 'nav.cafe.table', emoji: '🪑' },
 };
 
 export const DIR_DEFS = [

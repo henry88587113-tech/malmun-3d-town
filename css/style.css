@@ -889,3 +889,28 @@ table.data tr:hover td { background: #fffaf2; }
   .cam-ctl { bottom: 112px; }
   .cam-ctl .cam-btn { width: 32px; height: 32px; font-size: 12.5px; }
 }
+
+/* ---------- 🧭 20261221-nav1: 상단 1줄 다음 목표 네비 배너 + 거리/방향 + [바로 안내] ---------- */
+.nav-strip { display: flex; align-items: center; gap: 8px; padding: 5px 10px; min-height: 34px; flex: 0 0 auto; box-sizing: border-box; background: linear-gradient(90deg, rgba(34,19,9,.96), rgba(64,34,13,.96)); color: #fff; border-bottom: 1px solid rgba(255,255,255,.1); z-index: 29; position: relative; }
+.nav-strip .nav-badge { flex: 0 0 auto; font-weight: 900; font-size: 11.5px; color: #3f2206; background: linear-gradient(135deg, #ffe066, #ffb347); border-radius: 999px; padding: 3px 8px; white-space: nowrap; line-height: 1.25; }
+.nav-strip .nav-info { flex: 1 1 auto; min-width: 0; text-align: center; font-weight: 900; font-size: 12.5px; color: #ffe9b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.nav-strip.arrived { background: linear-gradient(90deg, rgba(9,52,32,.97), rgba(14,84,52,.97)); }
+.nav-strip.arrived .nav-info { color: #b6ffd9; }
+.nav-strip.arrived .nav-badge { background: linear-gradient(135deg, #8dffc4, #2ed58f); color: #06301b; }
+.nav-strip .nav-go { flex: 0 0 auto; border: 0; border-radius: 999px; padding: 5px 11px; font-weight: 900; font-size: 11.5px; line-height: 1.25; background: linear-gradient(135deg, #3ddc97, #16a566); color: #06301b; box-shadow: 0 2px 8px rgba(22,165,102,.35); white-space: nowrap; cursor: pointer; }
+.nav-strip .nav-go:active { transform: scale(.96); }
+.nav-strip .nav-go:disabled { opacity: .45; cursor: default; }
+.nav-strip.nav-empty .nav-go { display: none; }
+@media (max-width: 720px) {
+  .nav-strip { gap: 5px; padding: 4px 8px; min-height: 30px; }
+  .nav-strip .nav-badge { font-size: 10px; padding: 2px 6px; }
+  .nav-strip .nav-info { font-size: 11.5px; }
+  .nav-strip .nav-go { font-size: 10.5px; padding: 4px 8px; }
+}
+@media (max-width: 430px) {
+  .nav-strip { gap: 4px; padding: 4px 6px; }
+  .nav-strip .nav-badge { font-size: 0; padding: 3px 5px; }
+  .nav-strip .nav-badge::after { content: '👉'; font-size: 12px; }
+  .nav-strip .nav-info { font-size: 10.5px; }
+  .nav-strip .nav-go { font-size: 10px; padding: 4px 6px; }
+}
