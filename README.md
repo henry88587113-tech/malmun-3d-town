@@ -135,3 +135,20 @@ js/
 python3 -m http.server 8890
 # 브라우저에서 http://127.0.0.1:8890/ 열기
 ```
+
+---
+
+## 🎬 제자리 동사 액션 챌린지 (`#/verbs`) — 3팩 18동사 · verbs.json 확장형
+
+걷기 0! 3D 아바타가 제자리에서 **재사용 모션 템플릿 + 소품 교체**로 동사를 보여 주고, 7살도 바로 따라 하는 4단계 루프입니다.
+
+1. **👀 보고 👂 들어요** — 0.75x 성우가 동사를 말하며 아바타가 동작 + 소품을 보여 줍니다.
+2. **👀 보고 👆 골라요** — 아바타가 소리 없이 동작을 다시 보여 주면, 한국어 동사 칩 3개 중 하나를 탭합니다.
+3. **🧩 눌러서 순서대로 만들어요** — 섞인 음절 블록(예: 먹·어·요 + 방해 2개)을 탭해 빛나는 칸에 순서대로 놓습니다. 틀리면 맞는 블록이 자동으로 빛납니다.
+4. **🎤 듣고 따라 말해요** — 0.75x 듣고 마이크로 따라 말합니다. 2번 시도 후에는 `[0.75배속 듣고 넘어가기 ✓]`가 열려 막히지 않습니다.
+
+- **순차 잠금 해제**: 1팩 아침 루틴 → 2팩 움직임·외출 → 3팩 전화·대화. 진행률은 `localStorage` `mm3d_verbs_progress_v1`에 저장되고, 따라 말하기 횟수는 `kcf.shadow_practice.v1`에 익명 누적되어 말문클릭 학습 카드가 읽습니다.
+- **동사·팩 추가는 JSON 한 줄** — `js/data/verbs.json`에 객체 하나를 추가하면 코드 수정 없이 팩 선택·순차 해제·축하 화면이 자동으로 늘어납니다. 스키마와 16개 모션 템플릿 목록은 `verbs.json`의 `_docs` 참고.
+  - 16개 템플릿: `HOLD_TO_MOUTH` · `SLEEP_REST` · `RUN_IN_PLACE` · `WALK_IN_PLACE` · `SIT_DOWN` · `STAND_WAVE` · `CALL_PHONE` · `ANSWER_PHONE` · `STUDY_READ` · `HAPPY_LAUGH` · `SPLASH_WASH` · `DRESS_UP` · `PAY_BUY` · `WAVE_HELLO` · `TALK_SPEAK` · `TALK_ASK`
+  - **4팩 추가 예시**: `js/data/verbs.json` → `packs` 배열 끝에 `{ "id": 4, "emoji": "🎵", "color": "#a78bfa", "title": [7개국어], "subtitle": [7개국어], "verbs": [6개 동사 객체] }`를 넣으면 3팩 완료 시 4팩이 자동으로 열립니다.
+  - 구현 파일: `js/screens/verbs.js`(화면·진행률·음성), `js/three/avatar.js`의 `playTemplate(template, prop)` / `TPL_ANIMS`, `css/style.css`의 `vb-*`(동사 UI) · `verb-entry`(홈 카드).

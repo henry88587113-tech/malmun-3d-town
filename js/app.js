@@ -1,10 +1,11 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
-import { mountHome } from './screens/home.js?v=20261221-nav2';
-import { mountMore } from './screens/more.js?v=20261221-nav2';
+import { mountHome } from './screens/home.js?v=20261222-verbs1';
+import { mountMore } from './screens/more.js?v=20261222-verbs1';
 import { mountCreate } from './screens/create.js';
 import { mountAdmin } from './screens/admin.js';
-import { mountPlay } from './screens/play.js?v=20261221-nav2';
-import { mountQuizOnly } from './screens/quizonly.js?v=20261221-nav2';
+import { mountPlay } from './screens/play.js?v=20261222-verbs1';
+import { mountQuizOnly } from './screens/quizonly.js?v=20261222-verbs1';
+import { mountVerbs } from './screens/verbs.js?v=20261222-verbs1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
@@ -29,6 +30,7 @@ function parseHash() {
   if (path.match(/^\/create\/?$/)) return { name: 'create', query };
   if (path.match(/^\/admin\/?$/)) return { name: 'admin', query };
   if (path.match(/^\/quiz\/?$/)) return { name: 'quiz', query };
+  if (path.match(/^\/verbs\/?$/)) return { name: 'verbs', query };
   if ((m = path.match(/^\/play\/([A-Za-z0-9_-]+)\/?$/))) return { name: 'play', query, params: { code: m[1] } };
   if (path.match(/^\/play\/?$/)) return { name: 'play', query, params: {} };
   return { name: 'home', query };
@@ -71,6 +73,7 @@ function render() {
     else if (route.name === 'create') { mountCreate(root, { rerender }); cleanup = null; }
     else if (route.name === 'admin') { mountAdmin(root, { rerender }); cleanup = null; }
     else if (route.name === 'quiz') { document.body.classList.remove('play-mode'); cleanup = mountQuizOnly(root, { rerender, query: route.query }); return; }
+    else if (route.name === 'verbs') { document.body.classList.remove('play-mode'); cleanup = mountVerbs(root, { rerender, query: route.query }); return; }
     else { mountHome(root, { rerender }); cleanup = null; }
 
     window.scrollTo({ top: 0, behavior: 'auto' });
