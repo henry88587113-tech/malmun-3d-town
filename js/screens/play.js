@@ -21,7 +21,7 @@ import * as sfx from '../core/sfx.js';
 import { speak, stopSpeak } from '../core/tts.js?v=20261220-aicmd1';
 import * as store from '../core/store.js';
 import { pwaButton, HUB_URL } from './common.js';
-import { getActiveClassroomContext, saveClassroomStamp } from '../core/classroom-bridge.js';
+import { getActiveClassroomContext, saveClassroomStamp, bumpShadowPractice } from '../core/classroom-bridge.js';
 import { themeWebzineKey, webzineUrl, studyBackBoxHtml, missedWebzinesHtml, resolveWebzineKey, WEBZINES } from '../data/webzine-links.js';
 
 const THEME_BUILDERS = { conv: buildConv, hospital: buildHospital, subway: buildSubway };
@@ -94,12 +94,14 @@ export function mountPlay(root, { room, onExit }) {
     running: true, listening: false, attempts: 0, finished: false,
   };
   // 🎯 30초 오늘의 표현 3개 복습 상태 (라운드 클리어 모달에서 사용)
-  const review = { items: [], idx: 0, done: new Set(), completed: false, recog: null, listening: false, active: false, timer: 0 }; 
+  const review = { items: [], idx: 0, done: new Set(), completed: false, recog: null, listening: false, active: false, timer: 0, tries: {} }; 
   function stopReviewRecog() {
     clearTimeout(review.timer);
     if (review.recog) { try { review.recog.abort ? review.recog.abort() : review.recog.stop(); } catch (_) {} }
     review.recog = null; review.listening = false;
   }
+  // 🔁 0.75x 천천히 듣기 → 따라 말하기 (쉐도우 스피킹) 상태
+  const shadow = { active: false, tries: 0, passed: false, recog: null, listening: false, timer: 0, target: '', doneTimer: 0 };
   let timerId = 0;
   let cancelled = false;
   let currentQ = null;
@@ -219,6 +221,7 @@ export function mountPlay(root, { room, onExit }) {
     const small = window.innerWidth <= 980;
     panel.classList.toggle('desktop', window.innerWidth >= 981);
     panel.classList.toggle('m-collapsed', small && !panelExpanded);
+    const _pp = root.querySelector('.play-page'); if (_pp) _pp.classList.toggle('panel-open', small && panelExpanded);
     panelSlim.classList.toggle('is-open', small && panelExpanded);
     panelSlim.setAttribute('aria-expanded', panelExpanded ? 'true' : 'false');
     panelSlimAct.textContent = panelExpanded ? t('ux.hidePanel') : t('ux.showPanel');
@@ -739,8 +742,12 @@ export function mountPlay(root, { room, onExit }) {
         if (tokens.length) { runTokens(tokens); return; }
       }
     }
-    // 규칙 파서가 못 알아든 자유 문장 → AI 명령 해석 (0원 /api/tutor · 4초 타임아웃 · 실패 시 안내 문구)
-    return handleAiCommand(text);
+    // 규칙 파서가 못 알아든 자유 문장 → AI 명령 해석 (0원 /api/tutor · 4초 타임아웃 · 실패 시 안내 문구 + 0.75x 격려 카드)
+    return handleAiCommand(text).then((r) => {
+      if (!r || r.ok || cancelled || state.phase !== 'mission') return r;
+      showShadow();
+      return r;
+    });
   }
 
   // ---------- 🤖 자유 문장 AI 명령 해석 (플레이어가 만든 토큰만 허용 목록으로 실행) ----------
@@ -988,6 +995,7 @@ export function mountPlay(root, { room, onExit }) {
           showFallback();
         } else if (e.error === 'no-speech') {
           setBubble(t('play.tryAgain'));
+          showShadow();
         }
         avatar.stop();
       };
@@ -1039,6 +1047,7 @@ export function mountPlay(root, { room, onExit }) {
         state.attempts++;
         sfx.sfxWrong();
         avatar.stop();
+        showShadow();
       });
       return;
     }
@@ -1046,6 +1055,7 @@ export function mountPlay(root, { room, onExit }) {
     setBubble(`${t('play.tryAgain')} (${text || '—'})`);
     sfx.sfxWrong();
     avatar.stop();
+    showShadow();
   }
 
   // ---------- 패널: 미션 ----------
@@ -1055,11 +1065,153 @@ export function mountPlay(root, { room, onExit }) {
   }
   function hideBubble() { bubble.classList.add('hide'); }
 
+  // ---------- 🔁 0.75x 천천히 듣기 → 따라 말하기 (쉐도우 스피킹 · 절대 혼내지 않는 격려 코스) ----------
+  function shadowTarget(a) { return a ? String(a.ko || a.phrase || '') : ''; }
+  function shadowCounter(pass = false) {
+    try { bumpShadowPractice({ attempt: true, pass: !!pass }); } catch (_) {}
+  }
+  function resetShadow() {
+    clearTimeout(shadow.timer); clearTimeout(shadow.doneTimer);
+    if (shadow.recog) { try { shadow.recog.abort ? shadow.recog.abort() : shadow.recog.stop(); } catch (_) {} }
+    shadow.active = false; shadow.tries = 0; shadow.passed = false; shadow.recog = null; shadow.listening = false; shadow.target = '';
+  }
+  function stopShadowListen() {
+    clearTimeout(shadow.timer);
+    if (shadow.recog) { try { shadow.recog.abort ? shadow.recog.abort() : shadow.recog.stop(); } catch (_) {} }
+    shadow.recog = null; shadow.listening = false;
+    const sb = panel.querySelector('#pg-shadow-speak');
+    if (sb) { sb.classList.remove('listening'); sb.textContent = t('shadow.speak'); }
+  }
+  function showShadow() {
+    if (state.phase !== 'mission' || cancelled) return;
+    const a = actions[state.idx];
+    const card = panel.querySelector('#pg-shadow');
+    if (!a || !card) return;
+    shadow.target = shadowTarget(a);
+    if (!shadow.active) { shadow.active = true; shadow.tries = 0; shadow.passed = false; }
+    card.hidden = false;
+    const skip = panel.querySelector('#pg-shadow-skip');
+    if (skip) { skip.hidden = shadow.tries < 2; if (!skip.hidden) { try { skip.scrollIntoView({ block: 'nearest' }); } catch (_) {} } }
+    const st = panel.querySelector('#pg-shadow-status');
+    if (st && !shadow.passed && !shadow.listening) st.textContent = '';
+    try { panel.scrollTop = Math.max(0, card.offsetTop - 10); } catch (_) {}
+  }
+  function bindShadow() {
+    const card = panel.querySelector('#pg-shadow');
+    if (!card) return;
+    card.querySelector('#pg-shadow-listen')?.addEventListener('click', () => {
+      const target = shadowTarget(actions[state.idx]);
+      if (!target) return;
+      try { sfx.sfxTap(); } catch (_) {}
+      try { stopSpeak(); speak(target, { rate: 0.75 }); } catch (_) {}
+      const st = panel.querySelector('#pg-shadow-status');
+      if (st && !shadow.passed) st.textContent = `🔊 ${t('shadow.listen')}`;
+    });
+    card.querySelector('#pg-shadow-normal')?.addEventListener('click', () => {
+      const target = shadowTarget(actions[state.idx]);
+      if (!target) return;
+      try { stopSpeak(); speak(target, { rate: 1 }); } catch (_) {}
+    });
+    card.querySelector('#pg-shadow-speak')?.addEventListener('click', startShadowListen);
+    card.querySelector('#pg-shadow-skip')?.addEventListener('click', skipShadow);
+  }
+  function startShadowListen() {
+    const a = actions[state.idx];
+    const card = panel.querySelector('#pg-shadow');
+    if (!a || !card || state.phase !== 'mission' || cancelled) return;
+    if (shadow.listening) { stopShadowListen(); return; }
+    const st = panel.querySelector('#pg-shadow-status');
+    const sb = panel.querySelector('#pg-shadow-speak');
+    if (shadow.passed) return;
+    if (!recogSupported) { toast(t('play.noSpeech')); if (st) st.textContent = t('play.noSpeech'); return; }
+    try {
+      stopListen(); stopSpeak();
+      const r = new SR();
+      r.lang = 'ko-KR';
+      r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
+      r.onstart = () => {
+        shadow.listening = true;
+        if (sb) { sb.classList.add('listening'); sb.textContent = t('shadow.listening'); }
+        if (st) { st.classList.remove('ok'); st.textContent = t('shadow.listening'); }
+      };
+      r.onresult = (ev) => {
+        const alts = [];
+        let finalText = ''; let interim = '';
+        for (let i = 0; i < ev.results.length; i++) {
+          const res = ev.results[i];
+          for (let j = 0; j < res.length; j++) alts.push(res[j].transcript);
+          if (res.isFinal) finalText += (res[0] && res[0].transcript) || '';
+          else if (res[0] && res[0].transcript) interim += res[0].transcript;
+        }
+        if (interim && st && !finalText) st.textContent = `🎤 ${interim}`;
+        if (finalText) finishShadowAttempt(finalText.trim(), alts);
+      };
+      r.onerror = (e) => {
+        stopShadowListen();
+        if (!st) return;
+        if (e && e.error === 'no-speech') {
+          shadow.tries += 1; shadowCounter(false);
+          st.textContent = t('shadow.tryAgain');
+          const skip = panel.querySelector('#pg-shadow-skip'); if (skip) { skip.hidden = shadow.tries < 2; if (!skip.hidden) { try { skip.scrollIntoView({ block: 'nearest' }); } catch (_) {} } }
+        } else if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) {
+          st.textContent = t('play.noSpeech');
+        }
+      };
+      r.onend = () => { if (shadow.listening) stopShadowListen(); };
+      shadow.recog = r; shadow.listening = true;
+      if (sb) { sb.classList.add('listening'); sb.textContent = t('shadow.listening'); }
+      if (st) { st.classList.remove('ok'); st.textContent = t('shadow.listening'); }
+      shadow.timer = setTimeout(() => {
+        if (!shadow.listening) return;
+        stopShadowListen();
+        shadow.tries += 1; shadowCounter(false);
+        const s2 = panel.querySelector('#pg-shadow-status'); if (s2) s2.textContent = t('shadow.tryAgain');
+        const skip = panel.querySelector('#pg-shadow-skip'); if (skip) { skip.hidden = shadow.tries < 2; if (!skip.hidden) { try { skip.scrollIntoView({ block: 'nearest' }); } catch (_) {} } }
+      }, 9000);
+      r.start();
+    } catch (_) { if (st) st.textContent = t('play.noSpeech'); }
+  }
+  function finishShadowAttempt(said, alts = []) {
+    if (state.phase !== 'mission' || cancelled) return;
+    const a = actions[state.idx]; if (!a) return;
+    const target = shadowTarget(a);
+    const st = panel.querySelector('#pg-shadow-status');
+    const sb = panel.querySelector('#pg-shadow-speak');
+    const card = panel.querySelector('#pg-shadow');
+    const list = [said, ...(Array.isArray(alts) ? alts : [])].filter(Boolean);
+    const ok = list.some((s) => shadowMatch(s, target));
+    stopShadowListen();
+    if (sb) { sb.classList.remove('listening'); sb.textContent = t('shadow.speak'); }
+    shadowCounter(ok);
+    if (ok) {
+      shadow.passed = true;
+      if (card) card.classList.add('passed');
+      const title = panel.querySelector('#pg-shadow-title'); if (title) title.textContent = t('shadow.pass');
+      if (st) { st.classList.add('ok'); st.textContent = `${t('shadow.heard')}${said || target} · ${t('shadow.pass')}`; }
+      const norm = panel.querySelector('#pg-shadow-normal'); if (norm) norm.hidden = false;
+      try { sfx.sfxCorrect(); toast(t('shadow.pass')); } catch (_) {}
+      shadow.doneTimer = setTimeout(() => { if (!cancelled && state.phase === 'mission' && shadow.passed) successAction(said || target); }, 950);
+      return;
+    }
+    shadow.tries += 1;
+    if (st) { st.classList.remove('ok'); st.textContent = `${t('shadow.heard')}${said || '—'} · ${t('shadow.tryAgain')}`; }
+    try { sfx.sfxWrong(); } catch (_) {}
+    const skip = panel.querySelector('#pg-shadow-skip'); if (skip) { skip.hidden = shadow.tries < 2; if (!skip.hidden) { try { skip.scrollIntoView({ block: 'nearest' }); } catch (_) {} } }
+  }
+  function skipShadow() {
+    if (state.phase !== 'mission' || cancelled) return;
+    const a = actions[state.idx]; if (!a) return;
+    stopShadowListen();
+    try { sfx.sfxTap(); } catch (_) {}
+    successAction(shadowTarget(a));
+  }
+
   function renderMission() {
     const a = actions[state.idx];
     panel.scrollTop = 0;
     const lang = getLang();
     state.phase = 'mission';
+    resetShadow();
     const trText = pick(a.tr);
     panel.innerHTML = `
       <div class="pp-head">
@@ -1074,6 +1226,18 @@ export function mountPlay(root, { room, onExit }) {
         <button class="mic-btn" id="pg-mic">${esc(t('play.mic'))}</button>
         <button class="speak-btn" id="pg-listen" title="${esc(t('play.listen'))}">${esc(t('play.listen'))}</button>
       </div>
+      <div class="shadow-card" id="pg-shadow" hidden>
+        <div class="sh-title" id="pg-shadow-title">${esc(t('shadow.title'))}</div>
+        <div class="sh-btns">
+          <button type="button" class="sh-btn sh-listen" id="pg-shadow-listen">${esc(t('shadow.listen'))}</button>
+          <button type="button" class="sh-btn sh-speak" id="pg-shadow-speak">${esc(t('shadow.speak'))}</button>
+        </div>
+        <div class="sh-extra">
+          <button type="button" class="sh-btn sh-normal" id="pg-shadow-normal" hidden>${esc(t('shadow.normal'))}</button>
+          <button type="button" class="sh-btn sh-skip" id="pg-shadow-skip" hidden>${esc(t('shadow.skip'))}</button>
+        </div>
+        <div class="sh-status" id="pg-shadow-status" aria-live="polite"></div>
+      </div>
       <div class="mic-row">
         <button class="fallback-btn" id="pg-fallback">${esc(t('play.fallback'))}</button>
       </div>
@@ -1082,6 +1246,7 @@ export function mountPlay(root, { room, onExit }) {
     panel.querySelector('#pg-mic').addEventListener('click', startListen);
     panel.querySelector('#pg-listen').addEventListener('click', () => speak(a.ko));
     panel.querySelector('#pg-fallback').addEventListener('click', showFallback);
+    bindShadow();
     const first = state.idx === 0;
     if (first) setBubble(t('play.sayThis'));
     highlightMarker(state.idx);
@@ -1463,7 +1628,9 @@ export function mountPlay(root, { room, onExit }) {
             <div class="rv-actions">
               <button type="button" class="rv-btn rv-listen" id="rv-listen">${esc(t('review.listen'))}</button>
               <button type="button" class="rv-btn rv-speak" id="rv-speak">${esc(t('review.speak'))}</button>
+              <button type="button" class="rv-btn rv-normal" id="rv-normal">${esc(t('shadow.normal'))}</button>
               <button type="button" class="rv-btn rv-tap" id="rv-tap">${esc(t('review.tap'))}</button>
+              <button type="button" class="rv-btn rv-skip" id="rv-skip" hidden>${esc(t('shadow.skip'))}</button>
             </div>
             <div class="rv-status" id="rv-status" aria-live="polite"></div>
           </div>
@@ -1482,7 +1649,7 @@ export function mountPlay(root, { room, onExit }) {
   function mountReview(items) {
     stopReviewRecog();
     review.items = Array.isArray(items) ? items : [];
-    review.idx = 0; review.done = new Set(); review.completed = false; review.active = true;
+    review.idx = 0; review.done = new Set(); review.completed = false; review.active = true; review.tries = {};
     const box = document.querySelector('#pg-review');
     if (!box || !review.items.length) return;
     const el = {
@@ -1490,6 +1657,7 @@ export function mountPlay(root, { room, onExit }) {
       meaning: box.querySelector('#rv-meaning'), tip: box.querySelector('#rv-tip'), status: box.querySelector('#rv-status'),
       card: box.querySelector('#rv-card'), done: box.querySelector('#rv-done'),
       listen: box.querySelector('#rv-listen'), speak: box.querySelector('#rv-speak'), tap: box.querySelector('#rv-tap'),
+      normal: box.querySelector('#rv-normal'), skip: box.querySelector('#rv-skip'),
     };
     function draw() {
       const it = review.items[review.idx];
@@ -1501,8 +1669,10 @@ export function mountPlay(root, { room, onExit }) {
       el.meaning.textContent = pick(it.meaning);
       el.tip.textContent = `💡 ${pick(it.tip)}`;
       el.status.textContent = '';
+      el.status.classList.remove('ok');
       el.speak.textContent = t('review.speak');
       el.speak.classList.remove('listening');
+      if (el.skip) el.skip.hidden = (review.tries[review.idx] || 0) < 2;
     }
     function advance() {
       if (!review.active || review.completed) return;
@@ -1525,8 +1695,16 @@ export function mountPlay(root, { room, onExit }) {
       if (!it || review.completed) return;
       try { sfx.sfxTap(); } catch (_) {}
       try { stopSpeak(); speak(it.text, { rate: 0.75 }); } catch (_) {}
+      el.status.classList.remove('ok');
+      el.status.textContent = `🔊 ${t('shadow.listen')} · ${t('shadow.title')}`;
+    });
+    el.normal?.addEventListener('click', () => {
+      const it = review.items[review.idx];
+      if (!it || review.completed) return;
+      try { stopSpeak(); speak(it.text, { rate: 1 }); } catch (_) {}
     });
     el.tap.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} advance(); });
+    el.skip?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} advance(); });
     el.speak.addEventListener('click', () => {
       const it = review.items[review.idx];
       if (!it || review.completed) return;
@@ -1536,19 +1714,47 @@ export function mountPlay(root, { room, onExit }) {
       try {
         stopReviewRecog(); stopSpeak();
         const r = new SRr();
-        r.lang = 'ko-KR'; r.interimResults = false; r.maxAlternatives = 1; r.continuous = false;
+        r.lang = 'ko-KR'; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
         r.onstart = () => { review.listening = true; el.speak.classList.add('listening'); el.speak.textContent = t('review.listening'); el.status.textContent = t('review.listening'); };
         r.onresult = (ev) => {
-          const said = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
+          let said = ''; let interim = ''; const alts = [];
+          for (let i = 0; i < ev.results.length; i++) {
+            const res = ev.results[i];
+            for (let j = 0; j < res.length; j++) alts.push(res[j].transcript);
+            if (res.isFinal) said += (res[0] && res[0].transcript) || '';
+            else if (res[0] && res[0].transcript) interim += res[0].transcript;
+          }
+          if (interim && !said) el.status.textContent = `🎤 ${interim}`;
+          if (!said) return;
+          said = said.trim();
           stopReviewRecog();
-          if (said) el.status.textContent = `🗣️ ${said}`;
-          advance();
+          const ok = [said, ...alts].some((s) => shadowMatch(s, it.text));
+          try { bumpShadowPractice({ attempt: true, pass: ok }); } catch (_) {}
+          if (ok) {
+            el.status.classList.add('ok');
+            el.status.textContent = `${t('shadow.heard')}${said} · ${t('shadow.pass')}`;
+            try { toast(t('shadow.pass')); } catch (_) {}
+            review.timer = setTimeout(() => { if (review.active && !review.done.has(review.idx)) advance(); }, 900);
+          } else {
+            review.tries[review.idx] = (review.tries[review.idx] || 0) + 1;
+            el.status.classList.remove('ok');
+            el.status.textContent = `${t('shadow.heard')}${said} · ${t('shadow.tryAgain')}`;
+            if (el.skip) el.skip.hidden = review.tries[review.idx] < 2;
+            try { sfx.sfxWrong(); } catch (_) {}
+          }
         };
         r.onerror = (e) => {
           stopReviewRecog();
           el.speak.classList.remove('listening');
           el.speak.textContent = t('review.speak');
-          el.status.textContent = (e && e.error === 'no-speech') ? t('review.speakNo') : t('review.noSpeech');
+          if (e && e.error === 'no-speech') {
+            review.tries[review.idx] = (review.tries[review.idx] || 0) + 1;
+            try { bumpShadowPractice({ attempt: true, pass: false }); } catch (_) {}
+            el.status.textContent = t('shadow.tryAgain');
+            if (el.skip) el.skip.hidden = review.tries[review.idx] < 2;
+          } else {
+            el.status.textContent = t('review.noSpeech');
+          }
         };
         r.onend = () => { review.listening = false; el.speak.classList.remove('listening'); el.speak.textContent = t('review.speak'); };
         review.recog = r;
@@ -1620,6 +1826,7 @@ export function mountPlay(root, { room, onExit }) {
     clearTimeout(aiPillTimer);
     cancelAI();
     stopReviewRecog();
+    resetShadow();
     stopListen();
     stopCmdListen();
     stopSpeak();
@@ -1685,9 +1892,44 @@ export function mountPlay(root, { room, onExit }) {
       get lastAi() { return aiLast; },
       get aiPillText() { return aiPill && !aiPill.hidden ? aiPill.textContent : ''; },
       get review() { return { items: review.items, idx: review.idx, done: [...review.done], completed: review.completed, listening: review.listening }; },
+      // 🔁 쉐도우 스피킹 QA 훅 (0.75x 듣기 → 따라 말하기)
+      get shadow() { return { active: shadow.active, tries: shadow.tries, passed: shadow.passed, listening: shadow.listening, target: shadow.target, cardHidden: (() => { const c = panel.querySelector('#pg-shadow'); return !c || c.hidden; })() }; },
+      debugShowShadow() { showShadow(); return this.shadow; },
+      debugShadowSpoken(said) { finishShadowAttempt(String(said || ''), [String(said || '')]); return this.shadow; },
+      debugShadowSkip() { skipShadow(); return this.shadow; },
       skipToExit() { if (cancelled || state.finished) return; state.stamps = goal; state.idx = actions.length; renderStamps(); openExit(); },
     },
   };
+}
+
+// 🔁 쉐도우 스피킹 — 발음 점수 없이 "알아들었는지"만 부드럽게 비교 (정규화 글자·2글자 묶음 유사도)
+function normShadow(s) {
+  let v = String(s || '');
+  try { v = v.normalize('NFKC'); } catch (_) {}
+  return v.toLowerCase().replace(/[\p{P}\p{S}]/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+function shadowSim(a, b) {
+  const x = normShadow(a), y = normShadow(b);
+  if (!x || !y) return 0;
+  if (x === y) return 1;
+  const x2 = x.replace(/\s+/g, ''), y2 = y.replace(/\s+/g, '');
+  if (x2 === y2) return 1;
+  const bigrams = (s) => { const m = new Map(); for (let i = 0; i < s.length - 1; i++) { const g = s.slice(i, i + 2); m.set(g, (m.get(g) || 0) + 1); } return m; };
+  const A = bigrams(x2), B = bigrams(y2);
+  let hit = 0, tot = 0;
+  for (const [g, n] of A) { tot += n; if (B.has(g)) hit += Math.min(n, B.get(g)); }
+  for (const [, n] of B) tot += n;
+  return tot ? (2 * hit) / tot : 0;
+}
+function shadowMatch(said, target) {
+  if (!normShadow(said) || !normShadow(target)) return false;
+  if (shadowSim(said, target) >= 0.55) return true;
+  const a = normShadow(said).replace(/\s+/g, ''), b = normShadow(target).replace(/\s+/g, '');
+  if (a.length >= 2 && b.length >= 2 && (b.includes(a) || a.includes(b))) {
+    const shortL = Math.min(a.length, b.length), longL = Math.max(a.length, b.length);
+    if (longL && shortL / longL >= 0.45) return true;
+  }
+  return false;
 }
 
 function shuffle(arr) {

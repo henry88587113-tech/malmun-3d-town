@@ -13,6 +13,37 @@ const KEYS = {
   last: 'mm_classroom_last_stamp_v1',
 };
 
+// 🔁 쉐도우 스피킹(0.75x 천천히 듣기 → 따라 말하기) 익명 누적 카운터 — 개인정보 0 · 같은 도메인(korean-click-flow)에서 읽어 학습 기록에 표시
+export const SHADOW_KEY = 'kcf.shadow_practice.v1';
+
+export function readShadowPractice() {
+  try {
+    const o = JSON.parse(localStorage.getItem(SHADOW_KEY) || '{}') || {};
+    return {
+      shadowAttempts: Math.max(0, Number(o.shadowAttempts) || 0),
+      shadowPassed: Math.max(0, Number(o.shadowPassed) || 0),
+      lastShadowAt: o.lastShadowAt ? String(o.lastShadowAt) : null,
+    };
+  } catch (_) {
+    return { shadowAttempts: 0, shadowPassed: 0, lastShadowAt: null };
+  }
+}
+
+export function bumpShadowPractice({ attempt = false, pass = false } = {}) {
+  try {
+    const cur = readShadowPractice();
+    const next = {
+      shadowAttempts: cur.shadowAttempts + (attempt ? 1 : 0),
+      shadowPassed: cur.shadowPassed + (pass ? 1 : 0),
+      lastShadowAt: new Date().toISOString(),
+    };
+    localStorage.setItem(SHADOW_KEY, JSON.stringify(next));
+    return next;
+  } catch (_) {
+    return null;
+  }
+}
+
 const RETURN_ALLOW = /^https:\/\/henry88587113-tech\.github\.io\/korean-click-flow\//;
 export const DEFAULT_RETURN_URL = 'https://henry88587113-tech.github.io/korean-click-flow/#/my-learning';
 
@@ -121,6 +152,7 @@ export function saveClassroomStamp(ctx, play = {}, extra = {}) {
     const total = Number(play.total) || 0;
     const correct = Number(play.correct) || 0;
     const wrong = Math.max(0, total - correct);
+    const sp = readShadowPractice();
     const stamp = {
       id: makeStampId(ctx.sid, ctx.cls, ctx.week),
       sid: ctx.sid,
@@ -137,6 +169,10 @@ export function saveClassroomStamp(ctx, play = {}, extra = {}) {
       duration_ms: Number(play.durationMs) || 0,
       completed_at: new Date().toISOString(),
       source: 'malmun-3d-town',
+      // 🔁 스피킹(쉐도우) 연습 누적 — korean-click-flow 학습 기록(0·3·6·12개월)에서 말하기 연습 횟수로 표시
+      shadowAttempts: sp.shadowAttempts,
+      shadowPassed: sp.shadowPassed,
+      lastShadowAt: sp.lastShadowAt,
     };
     const q = readQueue();
     q.unshift(stamp);

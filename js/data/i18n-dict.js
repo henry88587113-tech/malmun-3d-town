@@ -477,7 +477,6 @@ export const DICT = {
   'ai.ack': ['네, 해볼게요!', 'Sure, will do!', 'はい、やってみます！', '好的，我试试！', 'Vâng, để tôi thử!', 'Oke, saya coba!', '¡Claro, lo hago!'],
   'review.title': ['📝 30초 오늘의 표현 3개 복습', '📝 30-second review: 3 expressions today', '📝 30秒で今日の表現3つを復習', '📝 30秒复习今天的3个表达', '📝 Ôn nhanh 3 câu hôm nay trong 30 giây', '📝 Ulasan 30 detik: 3 ungkapan hari ini', '📝 Repaso de 30 s: 3 expresiones de hoy'],
   'review.sub': ['한 번씩 소리 내어 따라 해 보세요!', 'Listen and say each one out loud!', '1回ずつ声に出して言ってみましょう！', '每个都出声跟着说一遍吧！', 'Nghe và đọc to từng câu nhé!', 'Dengarkan dan ucapkan tiap kalimat!', '¡Escucha y repite cada una en voz alta!'],
-  'review.listen': ['🔊 천천히 듣기', '🔊 Listen slowly', '🔊 ゆっくり聞く', '🔊 慢速听', '🔊 Nghe chậm', '🔊 Dengar pelan', '🔊 Escuchar despacio'],
   'review.speak': ['🎤 따라 말하기', '🎤 Say it', '🎤 まねして言う', '🎤 跟着说', '🎤 Nói theo', '🎤 Ucapkan', '🎤 Repítelo'],
   'review.tap': ['✅ 읽었어요', '✅ I said it', '✅ 言えました', '✅ 我读了', '✅ Tôi đã đọc', '✅ Sudah saya baca', '✅ Ya lo dije'],
   'review.listening': ['🎤 듣고 있어요...', '🎤 Listening…', '🎤 聞いています…', '🎤 正在听…', '🎤 Đang nghe…', '🎤 Mendengarkan…', '🎤 Escuchando…'],
@@ -513,4 +512,16 @@ export const DICT = {
   'wz.newTab': ['새 창에서 열려요 · 지금 풀이는 그대로 유지돼요', 'Opens in a new tab · your quiz progress stays safe', '新しいタブで開きます · 今の回答はそのまま残ります', '在新标签页打开 · 当前答题进度不会丢', 'Mở ở tab mới · bài đang làm vẫn được giữ nguyên', 'Terbuka di tab baru · progres kuis tetap aman', 'Se abre en una pestaña nueva · tu avance no se pierde'],
   'wz.wrongN': ['{n}문제 틀림', '{n} wrong', '{n}問まちがい', '错 {n} 题', 'Sai {n} câu', '{n} salah', '{n} errores'],
   'quiz.themePill': ['테마', 'Theme', 'テーマ', '主题', 'Chủ đề', 'Tema', 'Tema'],
+
+  // ---------- 🔁 20261221-shadow1: 0.75x 천천히 듣기 → 따라 말하기 (쉐도우 스피킹) ----------
+  "shadow.title": ["💡 천천히 듣고 한 번 따라 말해 보세요!", "💡 Listen slowly, then try saying it once!", "💡 ゆっくり聞いて、一度まねして言ってみましょう！", "💡 慢慢听一遍，跟着说一次吧！", "💡 Nghe chậm rồi thử nói theo một lần nhé!", "💡 Dengarkan pelan, lalu coba ucapkan sekali!", "💡 ¡Escucha despacio y repítelo una vez!"],
+  "shadow.listen": ["🔊 0.75x 천천히 듣기", "🔊 Listen slowly at 0.75x", "🔊 0.75倍でゆっくり聞く", "🔊 0.75倍慢速听", "🔊 Nghe chậm 0.75x", "🔊 Dengar pelan 0.75x", "🔊 Escuchar despacio a 0.75x"],
+  "shadow.speak": ["🎤 따라 말하기", "🎤 Repeat after me", "🎤 まねして言う", "🎤 跟着说", "🎤 Nói theo", "🎤 Ucapkan lagi", "🎤 Repítelo"],
+  "shadow.listening": ["🎤 듣고 있어요... 천천히 말해 보세요", "🎤 Listening… say it slowly", "🎤 聞いています…ゆっくり言ってみてね", "🎤 正在听…慢慢说", "🎤 Đang nghe… nói chậm thôi", "🎤 Mendengarkan… bicara pelan-pelan", "🎤 Escuchando… dilo despacio"],
+  "shadow.tryAgain": ["조금만 더! 천천히 듣고 다시 따라 말해 보세요", "Almost! Listen again and repeat once more", "あと少し！もう一度聞いてまねしてみてね", "就差一点！再听一遍跟着说吧", "Gần đúng rồi! Nghe lại rồi nói theo lần nữa nhé", "Hampir! Dengarkan lagi lalu ucapkan sekali lagi", "¡Casi! Escucha otra vez y repítelo"],
+  "shadow.heard": ["🗣️ 들린 말: ", "🗣️ I heard: ", "🗣️ 聞こえた言葉：", "🗣️ 我听到的：", "🗣️ Tôi nghe được: ", "🗣️ Saya dengar: ", "🗣️ Escuché: "],
+  "shadow.pass": ["✅ 좋아요! 자연스럽게 말했어요 🎉", "✅ Great! You said it naturally 🎉", "✅ いいね！自然に言えました 🎉", "✅ 太好了！说得很自然 🎉", "✅ Tuyệt! Bạn nói rất tự nhiên 🎉", "✅ Bagus! Kamu mengucapkannya dengan alami 🎉", "✅ ¡Genial! Lo dijiste con naturalidad 🎉"],
+  "shadow.normal": ["🔊 1.0x 보통 속도로 듣기", "🔊 Listen at normal 1.0x", "🔊 1.0倍の普通の速さで聞く", "🔊 1.0倍正常速度听", "🔊 Nghe tốc độ bình thường 1.0x", "🔊 Dengar kecepatan normal 1.0x", "🔊 Escuchar a velocidad normal 1.0x"],
+  "shadow.skip": ["오늘은 듣고 넘어가기 (✓)", "Listen and move on today (✓)", "今日は聞いて先に進む (✓)", "今天听完就过 (✓)", "Hôm nay nghe rồi chuyển tiếp (✓)", "Hari ini dengar lalu lanjut (✓)", "Hoy escucha y sigue (✓)"],
+  "review.listen": ["🔊 0.75x 천천히 듣기", "🔊 Listen slowly at 0.75x", "🔊 0.75倍でゆっくり聞く", "🔊 0.75倍慢速听", "🔊 Nghe chậm 0.75x", "🔊 Dengar pelan 0.75x", "🔊 Escuchar despacio a 0.75x"],
 };
