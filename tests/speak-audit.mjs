@@ -170,7 +170,7 @@ const dictMod = await import(b64(read('js/data/i18n-dict.js')));
 const DICT = dictMod.DICT;
 check('DICT place.speak 7개국어', Array.isArray(DICT['place.speak']) && DICT['place.speak'].length === 7 && DICT['place.speak'].every(Boolean));
 check('DICT place.speakD 7개국어', Array.isArray(DICT['place.speakD']) && DICT['place.speakD'].length === 7 && DICT['place.speakD'].every(Boolean));
-check('DICT place.speak 한국어 제목 = 🎙️ 한영 입트임 · 말하기 훈련', DICT['place.speak'][0] === '🎙️ 한영 입트임 · 말하기 훈련');
+check('DICT place.speak 한국어 제목 = 한영 입트임 · 말하기 훈련 (홈 카드가 🎙️ 를 앞에 붙임)', DICT['place.speak'][0] === '한영 입트임 · 말하기 훈련' && placesSrc.includes("emoji: '🎙️'"));
 for (let i = 1; i < 7; i += 1) {
   check(`DICT place.speak[${i}] 한글 누출 0`, !HANGUL.test(DICT['place.speak'][i]), DICT['place.speak'][i]);
   check(`DICT place.speakD[${i}] 한글 누출 0`, !HANGUL.test(DICT['place.speakD'][i]), DICT['place.speakD'][i]);

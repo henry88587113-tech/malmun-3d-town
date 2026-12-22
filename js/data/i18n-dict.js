@@ -104,7 +104,7 @@ export const DICT = {
 
   // ---------- 장소 ----------
   // ---------- 20261222-speak1: 🎙️ 한영 입트임 · 말하기 훈련 (홈 카드) ----------
-  'place.speak': ['🎙️ 한영 입트임 · 말하기 훈련', '🎙️ KO·EN Speak · Speaking Practice', '🎙️ 韓英スピーク・話すトレーニング', '🎙️ 韩英开口说 · 口语训练', '🎙️ Luyện nói Hàn–Anh', '🎙️ Latihan Bicara Korea–Inggris', '🎙️ Habla Coreano–Inglés · Práctica oral'],
+  'place.speak': ['한영 입트임 · 말하기 훈련', 'KO·EN Speak · Speaking Practice', '韓英スピーク・話すトレーニング', '韩英开口说 · 口语训练', 'Luyện nói Hàn–Anh', 'Latihan Bicara Korea–Inggris', 'Habla Coreano–Inglés · Práctica oral'],
   'place.speakD': [
     '무료 AI와 말로 대화하고 바로 교정받아요! 비난 없이 한 번만 고쳐 주고 짧은 질문으로 이어요 · 초보 기본 0.8x · 말하기 성장 이력(스트릭·복습 노트) · 한국어/English · 0원',
     'Talk out loud with a free AI and get gentle corrections right away! One fix, no blame, plus a short question · 0.8x for beginners · growth history (streak · review notes) · Korean/English · Free',
