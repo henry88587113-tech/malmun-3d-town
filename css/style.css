@@ -1424,8 +1424,8 @@ table.data tr:hover td { background: #fffaf2; }
 .sal-chip.timer.low { animation: micPulse 0.9s infinite; }
 .sal-chip.hinton { background: #fff3cd; color: #8a5a00; }
 .sal-prompt { font-size: 13.5px; font-weight: 800; color: #6b5236; margin: 6px 0 5px; }
-.sal-sentence { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: linear-gradient(160deg, #fff8ec, #ffefd6); border: 1.5px solid #f3d9b6; border-radius: 16px; padding: 9px 12px; margin-bottom: 8px; }
-.sal-sentence-ko { font-size: 27px; font-weight: 900; color: #5a3418; letter-spacing: -.5px; line-height: 1.22; word-break: keep-all; flex: 1 1 auto; min-width: 0; }
+.sal-sentence { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; background: linear-gradient(160deg, #fff8ec, #ffefd6); border: 1.5px solid #f3d9b6; border-radius: 16px; padding: 9px 12px; margin-bottom: 8px; }
+.sal-sentence-ko { font-size: 27px; font-weight: 900; color: #5a3418; letter-spacing: -.5px; line-height: 1.22; word-break: keep-all; overflow-wrap: anywhere; flex: 1 1 auto; min-width: 0; }
 .sal-sentence-btns { display: inline-flex; gap: 4px; flex: 0 0 auto; }
 .sal-sentence.big .sal-sentence-ko { font-size: 26px; }
 .sal-blank { display: inline-block; min-width: 2.1em; text-align: center; border-bottom: 4px solid #ff9a3c; color: #c2410c; background: #fff3df; border-radius: 8px; padding: 0 6px; margin: 0 4px; }
@@ -1566,6 +1566,7 @@ table.data tr:hover td { background: #fffaf2; }
   .sal-stage { grid-column: 2; grid-row: 3; }
   .sal-pad { left: auto; right: 14px; bottom: 14px; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); }
   .sal-minimap { width: 190px; height: 142px; }
+  .sal-sentence-ko { font-size: 24px; }
   .sal-c-actions { flex-direction: row; justify-content: center; flex-wrap: wrap; }
 }
 
