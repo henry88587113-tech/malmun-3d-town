@@ -23,7 +23,7 @@ import {
   SPEAK_RATES, SPEAK_DEFAULT_RATE,
 } from '../core/speak-core.js?v=20261222-loop1';
 import { loopOpeningLocal } from '../data/loop-starters.js?v=20261222-loop1';
-import { loadVerbsData } from './verbs.js?v=20261222-loop1';
+import { loadVerbsData } from './verbs.js?v=20261223-wadiz1';
 import {
   writeSpeakStats, getActiveClassroomContext, DEFAULT_RETURN_URL,
 } from '../core/classroom-bridge.js';

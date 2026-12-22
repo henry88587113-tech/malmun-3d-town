@@ -16,6 +16,7 @@ import {
 } from '../data/restaurant.js?v=20261222-rest15';
 import { t, esc, getLang } from '../core/i18n.js?v=20261222-overlapfix';
 import { openModal, closeModal, toast } from '../core/ui.js';
+import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as sfx from '../core/sfx.js';
 import { speak, stopSpeak } from '../core/tts.js?v=20261222-overlapfix';
 import * as store from '../core/store.js';
@@ -807,6 +808,7 @@ export function mountRestaurant(root, { rerender, query = {} } = {}) {
           <button type="button" class="sal-btn sal-btn-green sal-btn-big" id="res-again">${esc(st('done.again'))}</button>
           <button type="button" class="sal-btn sal-btn-white" id="res-tohome">${esc(st('done.home'))}</button>
         </div>
+        ${wadizBannerHtml({ testid: 'wadiz-banner-restaurant' })}
       </div>`, {
       onMount: (m) => {
         m.querySelector('#res-again')?.addEventListener('click', () => { closeModal(); location.reload(); });
@@ -1068,6 +1070,7 @@ export function mountRestaurant(root, { rerender, query = {} } = {}) {
           <a class="sal-btn sal-btn-amber sal-btn-big" href="#/restaurant-broadcast" target="_blank" rel="noopener">${esc(st('done.broadcast'))}</a>
           <button type="button" class="sal-btn sal-btn-green sal-btn-big" id="res-p-again">${esc(st('done.again'))}</button>
         </div>
+        ${wadizBannerHtml({ testid: 'wadiz-banner-restaurant' })}
       </div>`;
     panel.querySelector('#res-p-again')?.addEventListener('click', () => location.reload());
   }

@@ -22,7 +22,8 @@ import { speak, stopSpeak } from '../core/tts.js';
 import * as sfx from '../core/sfx.js';
 import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261222-loop1';
 import { toast, copyText, siteBase } from '../core/ui.js';
-import { loadVerbsData } from './verbs.js?v=20261222-loop1';
+import { wadizBannerHtml } from '../core/wadiz-banner.js';
+import { loadVerbsData } from './verbs.js?v=20261223-wadiz1';
 import {
   SCRAMBLE_STUDY_URL,
   scrambleMeaning,
@@ -1171,6 +1172,7 @@ export function mountScramble(root, { rerender, query = {} } = {}) {
           <a class="vb-study-link vb-history-link" id="sc-history" data-testid="sc-history" href="${esc(SCRAMBLE_STUDY_URL)}" target="_blank" rel="noopener">${esc(t('sc.studyHistory'))}</a>
           <a class="vb-study-link vb-guide-link" id="sc-guide" data-testid="sc-guide" href="${esc(sentenceGuideUrl([]))}" target="_blank" rel="noopener">${esc(t('sc.sentenceGuide'))}</a>
         </div>
+        ${wadizBannerHtml({ testid: 'wadiz-banner-scramble' })}
       </div>`;
     play.querySelector('#sc-next-level')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} if (nextLv) beginLevel(nextLv); });
     play.querySelector('#sc-retry-level')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} beginLevel(lv); });

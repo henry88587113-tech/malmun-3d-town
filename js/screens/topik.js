@@ -20,6 +20,7 @@ import {
 import { webzineUrl } from '../data/webzine-links.js?v=20261222-topik15';
 import { t, esc, getLang } from '../core/i18n.js?v=20261222-overlapfix';
 import { openModal, closeModal, toast, copyText, siteBase } from '../core/ui.js';
+import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as sfx from '../core/sfx.js';
 import { speak, stopSpeak } from '../core/tts.js?v=20261222-overlapfix';
 import * as store from '../core/store.js';
@@ -888,6 +889,7 @@ export function mountTopik(root, { rerender, query = {} } = {}) {
           <a class="sal-btn sal-btn-amber sal-btn-big" href="#/topik-broadcast" target="_blank" rel="noopener">${esc(st('done.broadcast'))}</a>
           <button type="button" class="sal-btn sal-btn-white" id="tp-tohome">${esc(st('done.home'))}</button>
         </div>
+        ${wadizBannerHtml({ testid: 'wadiz-banner-topik' })}
       </div>`, {
       wide: true,
       onMount: (m) => {
@@ -1255,6 +1257,7 @@ export function mountTopik(root, { rerender, query = {} } = {}) {
           <button type="button" class="sal-btn sal-btn-green sal-btn-big" id="tp-p-again">${esc(st('done.again'))}</button>
           <button type="button" class="sal-btn sal-btn-blue sal-btn-big" id="tp-p-review">${esc(st('done.reviewBtn'))}</button>
         </div>
+        ${wadizBannerHtml({ testid: 'wadiz-banner-topik' })}
       </div>`;
     panel.querySelector('#tp-p-again')?.addEventListener('click', () => location.reload());
     panel.querySelector('#tp-p-review')?.addEventListener('click', () => openNotebook());

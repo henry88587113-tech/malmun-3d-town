@@ -1,20 +1,20 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
-import { mountHome } from './screens/home.js?v=20261222-loop1';
+import { mountHome } from './screens/home.js?v=20261223-wadiz1';
 import { mountMore } from './screens/more.js?v=20261222-overlapfix';
 import { mountCreate } from './screens/create.js?v=20261222-twentyq1';
 import { mountAdmin } from './screens/admin.js';
 import { mountPlay } from './screens/play.js?v=20261222-overlapfix';
 import { mountQuizOnly } from './screens/quizonly.js?v=20261222-overlapfix';
-import { mountVerbs } from './screens/verbs.js?v=20261222-loop1';
-import { mountSalon } from './screens/salon.js?v=20261222-salon15';
+import { mountVerbs } from './screens/verbs.js?v=20261223-wadiz1';
+import { mountSalon } from './screens/salon.js?v=20261223-wadiz1';
 import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-salon15';
-import { mountRestaurant } from './screens/restaurant.js?v=20261222-rest15';
+import { mountRestaurant } from './screens/restaurant.js?v=20261223-wadiz1';
 import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261222-rest15';
 import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq-hotfix';
 import { mountSpeak } from './screens/speak.js?v=20261222-loop1';
-import { mountTopik } from './screens/topik.js?v=20261222-topik15';
+import { mountTopik } from './screens/topik.js?v=20261223-wadiz1';
 import { mountTopikBroadcast } from './screens/topik-broadcast.js?v=20261222-topik15';
-import { mountScramble } from './screens/scramble.js?v=20261222-scramble1';
+import { mountScramble } from './screens/scramble.js?v=20261223-wadiz1';
 import { closeModal } from './core/ui.js';
 import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261222-rest15';
 import { getLang, t, esc } from './core/i18n.js';

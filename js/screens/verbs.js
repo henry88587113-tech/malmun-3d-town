@@ -24,6 +24,7 @@ import { getAuthUser, subscribeAuth, initAuth, signInGoogle, authErrorMessage, p
 import { fetchVerbCloudDoc, saveVerbCloudDoc } from '../core/verb-account.js';
 import { webzineUrl, KCF_ORIGIN } from '../data/webzine-links.js';
 import { toast, openModal, closeModal, copyText, siteBase } from '../core/ui.js';
+import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import {
   LEVELS, PLACE_KEYS, MISSION_SIZE, dayStr, addDays, readLevel, writeLevel, levelInfo,
   readHabit, writeHabit, readLookPref, writeLookPref,
@@ -1720,6 +1721,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
           <button type="button" class="vb-big-btn vb-white" id="vb-done-packs" data-testid="vb-done-packs">${esc(t('vb.toPacks'))}</button>
           <a class="vb-study-link" href="${esc(webzineUrl('verb5'))}" target="_blank" rel="noopener">${esc(t('vb.studyMore'))}</a>
         </div>
+        ${wadizBannerHtml({ testid: 'wadiz-banner-verbs' })}
       </div>`;
     play.querySelector('#vb-start-next')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} startPack(nextPack.id); });
     bindDoneCommon(play, pack);
@@ -1822,6 +1824,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
           <button type="button" class="vb-big-btn vb-white" id="vb-done-packs" data-testid="vb-done-packs">${esc(t('vb.toPacks'))}</button>
           <a class="vb-study-link" href="${esc(webzineUrl('verb5'))}" target="_blank" rel="noopener">${esc(t('vb.studyMore'))}</a>
         </div>
+        ${wadizBannerHtml({ testid: 'wadiz-banner-verbs' })}
       </div>`;
     play.querySelector('#vb-loop-more')?.addEventListener('click', () => {
       try { sfx.sfxTap(); } catch (_) {}

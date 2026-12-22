@@ -5,6 +5,7 @@ import { PLACES, placeTitleKey } from '../data/places.js';
 import { themeChipHtml } from '../data/webzine-links.js';
 import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal, copyText, toast, siteBase } from '../core/ui.js';
+import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import { pick } from '../core/i18n.js';
 import * as store from '../core/store.js';
 import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261222-loop1';
@@ -46,6 +47,8 @@ export function mountHome(root, { rerender }) {
         <span>${esc(t('place.scramble'))}</span><span>${esc(t('place.topik'))}</span><span>${esc(t('place.restaurant'))}</span><span>${esc(t('place.salon'))}</span><span>${esc(t('place.cafe'))}</span><span>${esc(t('place.convenience'))}</span><span>${esc(t('place.hospital'))}</span><span>${esc(t('place.subway'))}</span>
       </div>
     </section>
+
+    ${wadizBannerHtml({ testid: 'wadiz-banner-home', cls: 'wadiz-home' })}
 
     <section class="verb-entry" data-testid="vb-entry-section">
       <div class="verb-entry-glow" aria-hidden="true"></div>
