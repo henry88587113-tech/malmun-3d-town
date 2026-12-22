@@ -10,6 +10,8 @@ import { mountSalon } from './screens/salon.js?v=20261223-wadiz1';
 import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-salon15';
 import { mountRestaurant } from './screens/restaurant.js?v=20261223-wadiz1';
 import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261222-rest15';
+import { mountAirport } from './screens/airport.js?v=20261223-airport15';
+import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261223-airport15';
 import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq-hotfix';
 import { mountSpeak } from './screens/speak.js?v=20261222-loop1';
 import { mountTopik } from './screens/topik.js?v=20261223-wadiz1';
@@ -47,6 +49,8 @@ function parseHash() {
   if (path.match(/^\/salon-broadcast\/?$/)) return { name: 'salon-broadcast', query };
   if (path.match(/^\/restaurant-broadcast\/?$/)) return { name: 'restaurant-broadcast', query };
   if (path.match(/^\/restaurant\/?$/)) return { name: 'restaurant', query };
+  if (path.match(/^\/airport-broadcast\/?$/)) return { name: 'airport-broadcast', query };
+  if (path.match(/^\/airport\/?$/)) return { name: 'airport', query };
   if (path.match(/^\/twentyq\/?$/)) return { name: 'twentyq', query };
   if (path.match(/^\/speak\/?$/)) return { name: 'speak', query };
   if (path.match(/^\/salon\/?$/)) return { name: 'salon', query };
@@ -140,6 +144,21 @@ function render() {
       // 📺 식당 미로 16:9 실시간 중계화면 (#/restaurant-broadcast)
       document.body.classList.remove('play-mode');
       const inst = mountRestaurantBroadcast(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      return;
+    }
+    else if (route.name === 'airport') {
+      // ✈️ 인천공항 3D 미로형 방탈출 (#/airport · ?mode=battle · ?tournament=1)
+      document.body.classList.add('play-mode');
+      const inst = mountAirport(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      window.__airportPlay = inst;
+      return;
+    }
+    else if (route.name === 'airport-broadcast') {
+      // 📺 인천공항 3D 16:9 실시간 중계화면 (#/airport-broadcast)
+      document.body.classList.remove('play-mode');
+      const inst = mountAirportBroadcast(root, { rerender, query: route.query });
       cleanup = () => inst.cleanup();
       return;
     }

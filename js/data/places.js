@@ -38,7 +38,8 @@ export const PLACES = [
   },
   {
     id: 'airport', emoji: '✈️', nameKey: 'place.airport', descKey: 'place.airportD',
-    img: 'assets/airport-hero.jpg', status: 'preview', color: '#2563eb',
+    img: 'assets/airport-hero.jpg', status: 'live', route: '#/airport', isNew: true, color: '#2563eb',
+    scenes: ['3D 인천공항 미로 5구역', '문 게이트 5개 · 미니게임 5종', '16:9 실시간 중계화면'],
   },
   {
     id: 'convenience', theme: 'conv', emoji: '🏪', nameKey: 'place.convenience', descKey: 'place.convenienceD',

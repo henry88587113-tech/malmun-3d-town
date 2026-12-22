@@ -233,12 +233,12 @@ check('topik-hero.svg 존재', fs.existsSync(path.join(ROOT, 'assets/topik-hero.
 const dict = read('js/data/i18n-dict.js');
 check('i18n-dict: place.topik 7개국어', dict.includes("'place.topik':") && dict.includes("'place.topikD':"));
 const sw = read('sw.js');
-check('sw.js: VERSION v34-wadiz1', sw.includes('malmun3d-v34-2026-12-23-wadiz1'));
+check('sw.js: VERSION v34-wadiz1', sw.includes('malmun3d-v35-2026-12-23-airport15'));
 for (const f of ['js/data/topik.js', 'js/core/topik-live.js', 'js/core/topik-map.js', 'js/three/topik.js', 'js/screens/topik.js', 'js/screens/topik-broadcast.js', 'assets/topik-hero.svg']) {
   check(`sw.js CORE: ${f}`, sw.includes(f));
 }
 const html = read('index.html');
-check('index.html: TOPIK 제목·설명·버전', html.includes('TOPIK 실전 시험장') && html.includes('20261223-wadiz1'));
+check('index.html: TOPIK 제목·설명·버전', html.includes('TOPIK 실전 시험장') && html.includes('20261223-airport15'));
 check('스크린: share URL ?from=share#/topik', read('js/screens/topik.js').includes('?from=share#/topik'));
 check('스크린: #/speak 링크 (AI 1분 대화)', read('js/screens/topik.js').includes('href="#/speak"'));
 check('스크린: 배틀 모드 자동 이동 차단', /if \(isBattle\) return false; \/\/ 배틀·대회 모드: 자동 이동 차단/.test(read('js/screens/topik.js')));

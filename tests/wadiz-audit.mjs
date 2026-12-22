@@ -2,7 +2,7 @@
 //  · i18n wadiz.banner · wadiz.aria: 7개국어 · EN(및 비한국어) 한글 누출 0 · 결제 문구 0 · KO/EN 문구 정확
 //  · wadiz-banner.js: WADIZ_URL 정확 · target="_blank" · rel="noopener"
 //  · 홈 히어로 바로 아래 + 완료 화면(미용실·식당·TOPIK·문장 나열·동사) 맨 아래 배너
-//  · sw.js v34-wadiz1 CORE 에 wadiz-banner.js · index.html style/app wadiz1 · CSS .wadiz-banner
+//  · sw.js v35-airport15 CORE 에 wadiz-banner.js · index.html style/app airport15 · CSS .wadiz-banner
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,6 +52,8 @@ check('home.js: 히어로 </section> 바로 뒤 홈 배너', /<\/section>\s*\n\s
   check('salon.js: 완료 모달 + 완료 패널 배너 2곳', (salon.match(/wadizBannerHtml\(\{ testid: 'wadiz-banner-salon' \}\)/g) || []).length === 2 && salon.includes("from '../core/wadiz-banner.js'"));
   const rest = read('js/screens/restaurant.js');
   check('restaurant.js: 완료 모달 + 완료 패널 배너 2곳', (rest.match(/wadizBannerHtml\(\{ testid: 'wadiz-banner-restaurant' \}\)/g) || []).length === 2 && rest.includes("from '../core/wadiz-banner.js'"));
+  const air = read('js/screens/airport.js');
+  check('airport.js: 완료 모달 + 완료 패널 배너 2곳', (air.match(/wadizBannerHtml\(\{ testid: 'wadiz-banner-airport' \}\)/g) || []).length === 2 && air.includes("from '../core/wadiz-banner.js'"));
   const topik = read('js/screens/topik.js');
   check('topik.js: 완료 모달 + 완료 패널 배너 2곳', (topik.match(/wadizBannerHtml\(\{ testid: 'wadiz-banner-topik' \}\)/g) || []).length === 2 && topik.includes("from '../core/wadiz-banner.js'"));
   const sc = read('js/screens/scramble.js');
@@ -62,10 +64,10 @@ check('home.js: 히어로 </section> 바로 뒤 홈 배너', /<\/section>\s*\n\s
 
 // ---------- 4) 버전 · SW · CSS ----------
 const sw = read('sw.js');
-check("sw.js VERSION = malmun3d-v34-2026-12-23-wadiz1", sw.includes("'malmun3d-v34-2026-12-23-wadiz1'") && sw.includes("const V = '20261223-wadiz1'"));
+check("sw.js VERSION = malmun3d-v35-2026-12-23-airport15", sw.includes("'malmun3d-v35-2026-12-23-airport15'") && sw.includes("const V = '20261223-airport15'"));
 check('sw.js CORE: wadiz-banner.js?v=${V}', sw.includes('`./js/core/wadiz-banner.js?v=${V}`'));
 const html = read('index.html');
-check('index.html: style/app wadiz1', html.includes('style.css?v=20261223-wadiz1') && html.includes('app.js?v=20261223-wadiz1'));
+check('index.html: style/app airport15', html.includes('style.css?v=20261223-airport15') && html.includes('app.js?v=20261223-airport15'));
 const css = read('css/style.css');
 check('css: .wadiz-banner 스타일', css.includes('.wadiz-banner {') && css.includes('.wadiz-banner.wadiz-home') && css.includes('linear-gradient(135deg, #ff5b3d'));
 const app = read('js/app.js');
@@ -76,4 +78,4 @@ if (fails.length) {
   for (const f of fails) console.error('  FAIL', f);
   process.exit(1);
 }
-console.log(`✅ WADIZ AUDIT: PASS ${pass} / FAIL 0 — 와디즈 #436288 배너 · 7개국어(EN 한글 0) · 홈+완료 5종 · 새 창(noopener) · SW v34 wadiz1`);
+console.log(`✅ WADIZ AUDIT: PASS ${pass} / FAIL 0 — 와디즈 #436288 배너 · 7개국어(EN 한글 0) · 홈+완료 6종 · 새 창(noopener) · SW v35 airport15`);

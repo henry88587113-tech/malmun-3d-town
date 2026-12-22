@@ -186,10 +186,10 @@ const BAD_WORDS = /결제|유료|payment|paid|price|구독|subscription/i;
 // ---------- 8) 버전 · SW · 캐시 ----------
 {
   const sw = read('sw.js');
-  check("sw.js VERSION = malmun3d-v34-2026-12-23-wadiz1", sw.includes("'malmun3d-v34-2026-12-23-wadiz1'"));
+  check("sw.js VERSION = malmun3d-v34-2026-12-23-wadiz1", sw.includes("'malmun3d-v35-2026-12-23-airport15'"));
   check('sw.js CORE: loop-starters.js 캐시', sw.includes('data/loop-starters.js?v=${V}') && sw.includes('core/speak-core.js?v=${V}') && sw.includes('screens/speak.js?v=${V}') && sw.includes('screens/verbs.js?v=${V}'));
   const html = read('index.html');
-  check('index.html: style/app scramble1 버전', html.includes('style.css?v=20261223-wadiz1') && html.includes('app.js?v=20261223-wadiz1'));
+  check('index.html: style/app scramble1 버전', html.includes('style.css?v=20261223-airport15') && html.includes('app.js?v=20261223-airport15'));
   const app = read('js/app.js');
   check('app.js: verbs/speak/home loop1 버전', app.includes("screens/verbs.js?v=20261223-wadiz1") && app.includes("screens/speak.js?v=20261222-loop1") && app.includes("screens/home.js?v=20261223-wadiz1"));
   check('speak.js: 같은 verbs.js 모듈 인스턴스 재사용(loadVerbsData)', read('js/screens/speak.js').includes("from './verbs.js?v=20261223-wadiz1'"));

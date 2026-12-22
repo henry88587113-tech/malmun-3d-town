@@ -2300,3 +2300,11 @@ body.sc-in-play .topbar { position: static; }
   .wadiz-banner { font-size: 13px; padding: 9px 12px; border-radius: 13px; }
   .wadiz-banner.wadiz-home { font-size: 12.5px; }
 }
+
+
+/* ✈️ 인천공항 3D — 빛나는 미션 버튼(초1·70대 쉬운 모드) + 수료 인증서 한 줄 */
+@keyframes airGlow { 0%, 100% { box-shadow: 0 6px 16px rgba(255, 138, 42, .34), 0 0 0 0 rgba(255, 205, 70, .72); } 50% { box-shadow: 0 10px 24px rgba(255, 138, 42, .44), 0 0 0 12px rgba(255, 205, 70, 0); } }
+.sal-btn-glow { animation: airGlow 1.5s ease-in-out infinite; }
+.sal-c-cert { margin: 6px 0 2px; font-size: 13.5px; font-weight: 800; letter-spacing: .01em; color: #b07a3c; }
+.sal-c-cert::before { content: ''; display: block; width: 46px; height: 3px; margin: 0 auto 8px; border-radius: 2px; background: linear-gradient(90deg, #2f7fd0, #9fd3f2); }
+@media (prefers-reduced-motion: reduce) { .sal-btn-glow { animation: none; } }

@@ -187,10 +187,10 @@ const verbsSrc = read('js/screens/verbs.js');
 check('verbs.js: 2번 버튼 vb-loop-sentence → #/scramble?verbs=… (앱 안 이동)', verbsSrc.includes('function scrambleLoopUrl(verbs)') && verbsSrc.includes('href="${esc(scrambleLoopUrl(pack.verbs))}"') && verbsSrc.includes('return `#/scramble?verbs=${ids.join(\',\')}&from=daily`;'));
 check('verbs.js: 외부 말문클릭 문장 연결 웹진 링크 유지(vb-loop-guide)', verbsSrc.includes('id="vb-loop-guide"') && verbsSrc.includes('href="${esc(sentenceGuideUrl(pack.verbs))}" target="_blank" rel="noopener"'));
 const sw = read('sw.js');
-check('sw.js: VERSION v34-2026-12-23-wadiz1', sw.includes("'malmun3d-v34-2026-12-23-wadiz1'") && sw.includes("const V = '20261223-wadiz1'"));
+check('sw.js: VERSION v34-2026-12-23-wadiz1', sw.includes("'malmun3d-v35-2026-12-23-airport15'") && sw.includes("const V = '20261223-airport15'"));
 check('sw.js: CORE 에 scramble-core·scramble.js·sentence-scramble.json·scramble-hero.svg', sw.includes('scramble-core.js?v=${V}') && sw.includes('screens/scramble.js?v=${V}') && sw.includes('data/sentence-scramble.json?v=${V}') && sw.includes('assets/scramble-hero.svg'));
 const html = read('index.html');
-check('index.html: 제목·설명에 🧩 한국어 문장 나열 · style/app wadiz1', html.includes('🧩 한국어 문장 나열') && html.includes('style.css?v=20261223-wadiz1') && html.includes('app.js?v=20261223-wadiz1'));
+check('index.html: 제목·설명에 🧩 한국어 문장 나열 · style/app wadiz1', html.includes('🧩 한국어 문장 나열') && html.includes('style.css?v=20261223-airport15') && html.includes('app.js?v=20261223-airport15'));
 
 // ---------- 6) CSS ----------
 const css = read('css/style.css');
