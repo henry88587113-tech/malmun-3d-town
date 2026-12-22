@@ -188,7 +188,7 @@ const BAD_WORDS = /결제|유료|payment|paid|price|구독|subscription/i;
   check("sw.js VERSION = malmun3d-v32-2026-12-22-topik15", sw.includes("'malmun3d-v32-2026-12-22-topik15'"));
   check('sw.js CORE: loop-starters.js 캐시', sw.includes('data/loop-starters.js?v=${V}') && sw.includes('core/speak-core.js?v=${V}') && sw.includes('screens/speak.js?v=${V}') && sw.includes('screens/verbs.js?v=${V}'));
   const html = read('index.html');
-  check('index.html: style/app topik15 버전', html.includes('style.css?v=20261222-topik15') && html.includes('app.js?v=20261222-topik15'));
+  check('index.html: style/app topik15 버전', html.includes('style.css?v=20261222-topik15b') && html.includes('app.js?v=20261222-topik15'));
   const app = read('js/app.js');
   check('app.js: verbs/speak/home loop1 버전', app.includes("screens/verbs.js?v=20261222-loop1") && app.includes("screens/speak.js?v=20261222-loop1") && app.includes("screens/home.js?v=20261222-loop1"));
   check('speak.js: 같은 verbs.js 모듈 인스턴스 재사용(loadVerbsData)', read('js/screens/speak.js').includes("from './verbs.js?v=20261222-loop1'"));

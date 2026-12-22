@@ -2125,3 +2125,6 @@ table.data tr:hover td { background: #fffaf2; }
   .tp-page .sal-title { font-size: 11px; max-width: 76px; overflow: hidden; text-overflow: ellipsis; padding-left: 0; }
   .tp-page .sal-spacer { flex: 1 1 0 !important; min-width: 0; }
 }
+/* 20261222-topik15b: 중계 상단 데모 버튼 hover 시에도 금색/빨강 그라데이션 유지 */
+.tp-bc .sb-bar-btn.sb-demo-btn:hover, .tp-bc .sb-bar-btn.sb-demo-btn:focus-visible { background: linear-gradient(135deg, #ffe07a, #ffa040); color: #3f2206; filter: brightness(1.04); }
+.tp-bc .sb-bar-btn.sb-demo-btn.on:hover, .tp-bc .sb-bar-btn.sb-demo-btn.on:focus-visible { background: linear-gradient(135deg, #f05a50, #d02a22); color: #fff; }
