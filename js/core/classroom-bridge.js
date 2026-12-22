@@ -32,13 +32,108 @@ export function readShadowPractice() {
 export function bumpShadowPractice({ attempt = false, pass = false } = {}) {
   try {
     const cur = readShadowPractice();
+    // ⚠️ 같은 키(kcf.shadow_practice.v1)에 함께 사는 verbStats 를 지우지 않도록 원본을 통째로 보존·병합
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem(SHADOW_KEY) || '{}') || {}; } catch (_) { raw = {}; }
     const next = {
+      ...raw,
       shadowAttempts: cur.shadowAttempts + (attempt ? 1 : 0),
       shadowPassed: cur.shadowPassed + (pass ? 1 : 0),
       lastShadowAt: new Date().toISOString(),
     };
     localStorage.setItem(SHADOW_KEY, JSON.stringify(next));
     return next;
+  } catch (_) {
+    return null;
+  }
+}
+
+// ───────── 🎬 동사 액션 챌린지 학습 통계 브리지 (kcf.shadow_practice.v1.verbStats) ─────────
+// · 기존 shadowAttempts/shadowPassed/lastShadowAt 3필드는 그대로 두고 verbStats 한 덩어리만 추가로 저장·전달합니다.
+// · korean-click-flow 는 이 키에서 3필드만 읽으므로 추가 필드가 생겨도 깨지지 않습니다.
+export const DEFAULT_VERB_STATS = () => ({
+  totalCompleted: 0,
+  totalVerbs: 60,
+  packsCompleted: 0,
+  byTense: {
+    present: { done: 0, total: 60 },
+    past: { done: 0, total: 60 },
+    future: { done: 0, total: 60 },
+  },
+  updatedAt: null,
+});
+
+function normalizeVerbStats(o) {
+  const base = DEFAULT_VERB_STATS();
+  if (!o || typeof o !== 'object') return base;
+  const out = {
+    totalCompleted: Math.max(0, Number(o.totalCompleted) || 0),
+    totalVerbs: Math.max(0, Number(o.totalVerbs) || 0),
+    packsCompleted: Math.max(0, Number(o.packsCompleted) || 0),
+    byTense: {},
+    updatedAt: o.updatedAt ? String(o.updatedAt) : null,
+  };
+  ['present', 'past', 'future'].forEach((tn) => {
+    const row = (o.byTense && o.byTense[tn]) || {};
+    out.byTense[tn] = { done: Math.max(0, Number(row.done) || 0), total: Math.max(0, Number(row.total) || 0) };
+  });
+  return out;
+}
+
+/** kcf.shadow_practice.v1 에 저장된 verbStats (없으면 0 기본값) */
+export function readVerbStats() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SHADOW_KEY) || '{}') || {};
+    return normalizeVerbStats(raw.verbStats);
+  } catch (_) {
+    return DEFAULT_VERB_STATS();
+  }
+}
+
+/** verbStats 만 갱신 (shadowAttempts/shadowPassed/lastShadowAt 보존) */
+export function writeVerbStats(stats) {
+  try {
+    if (!stats || typeof stats !== 'object') return null;
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem(SHADOW_KEY) || '{}') || {}; } catch (_) { raw = {}; }
+    const clean = normalizeVerbStats(stats);
+    clean.updatedAt = stats.updatedAt ? String(stats.updatedAt) : new Date().toISOString();
+    raw.verbStats = clean;
+    localStorage.setItem(SHADOW_KEY, JSON.stringify(raw));
+    return clean;
+  } catch (_) {
+    return null;
+  }
+}
+
+/** 기존 3필드 + verbStats 전체 읽기 (계정 동기화용) */
+export function readShadowFull() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SHADOW_KEY) || '{}') || {};
+    return {
+      shadowAttempts: Math.max(0, Number(raw.shadowAttempts) || 0),
+      shadowPassed: Math.max(0, Number(raw.shadowPassed) || 0),
+      lastShadowAt: raw.lastShadowAt ? String(raw.lastShadowAt) : null,
+      verbStats: raw.verbStats ? normalizeVerbStats(raw.verbStats) : null,
+    };
+  } catch (_) {
+    return { shadowAttempts: 0, shadowPassed: 0, lastShadowAt: null, verbStats: null };
+  }
+}
+
+/** 기존 3필드 + verbStats 전체 쓰기 (계정 병합 결과 반영) */
+export function writeShadowFull(data) {
+  try {
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem(SHADOW_KEY) || '{}') || {}; } catch (_) { raw = {}; }
+    if (data && typeof data === 'object') {
+      if (data.shadowAttempts != null) raw.shadowAttempts = Math.max(0, Number(data.shadowAttempts) || 0);
+      if (data.shadowPassed != null) raw.shadowPassed = Math.max(0, Number(data.shadowPassed) || 0);
+      if (data.lastShadowAt !== undefined) raw.lastShadowAt = data.lastShadowAt || null;
+      if (data.verbStats) raw.verbStats = normalizeVerbStats(data.verbStats);
+    }
+    localStorage.setItem(SHADOW_KEY, JSON.stringify(raw));
+    return raw;
   } catch (_) {
     return null;
   }
@@ -173,6 +268,8 @@ export function saveClassroomStamp(ctx, play = {}, extra = {}) {
       shadowAttempts: sp.shadowAttempts,
       shadowPassed: sp.shadowPassed,
       lastShadowAt: sp.lastShadowAt,
+      // 🎬 동사 액션 챌린지 학습 통계 (기존 필드는 그대로, 추가 필드만 더함)
+      verbStats: readVerbStats(),
     };
     const q = readQueue();
     q.unshift(stamp);

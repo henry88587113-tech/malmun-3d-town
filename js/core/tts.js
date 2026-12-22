@@ -2,7 +2,7 @@
 // · 1순위: younggo-voice-api 성우 음성 (ko-KR-SunHiNeural · 0원)
 // · 3초 타임아웃·오프라인·오류 → 즉시 브라우저 내장 speechSynthesis 폴백 (게임이 막히지 않음)
 // · 기본 0.92배속 → 성우 서버 rate 파라미터(-8%)로 반영
-import { neuralSpeak, stopNeural, cleanForSpeech } from './neural-tts.js?v=20261222-verbs1';
+import { neuralSpeak, stopNeural, cleanForSpeech } from './neural-tts.js?v=20261222-tense2';
 
 let koVoice = null;
 let seq = 0;

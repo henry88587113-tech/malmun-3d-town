@@ -1,81 +1,536 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "updatedAt": "2026-12-22",
-  "langOrder": ["ko", "en", "ja", "zh", "vi", "id", "es"],
+  "langOrder": [
+    "ko",
+    "en",
+    "ja",
+    "zh",
+    "vi",
+    "id",
+    "es"
+  ],
+  "tenseOrder": [
+    "present",
+    "past",
+    "future"
+  ],
   "_docs": {
-    "title": "말문 월드 — 제자리 동사 액션 챌린지 데이터 (Pack 1~3 · 18동사)",
-    "howToAddVerb": "pack.verbs 배열에 객체 1개만 추가하면 끝! (코드 수정 0) 필수 필드: id(고유), pack(팩 번호), ko(존댓말 말하기형 — 예: 먹어요), roman, emoji, motionTemplate(아래 목록 중 하나), prop(none 또는 소품 이름), mean(7개국어 뜻 {ko,en,ja,zh,vi,id,es}), distractors(오답 보기 3개 · 서로 다른 동사), syllables(글자 타일 순서 배열), blockDistractors(방해 글자 타일 1~2개), 선택: breakAfter(띄어쓰기 칸 번호 — '전화 걸어요'는 2).",
-    "howToAddPack": "packs 배열에 { id: 4, emoji, color, title:[7개국어], subtitle:[7개국어], verbs:[6개] } 를 추가하면 팩 선택 화면·순차 잠금 해제·완료 축하·진행률 저장이 자동으로 이어집니다. 3팩을 깨면 unlockedPack=4 가 저장되어 4팩이 바로 열립니다.",
-    "motionTemplates": {
-      "HOLD_TO_MOUTH": "손에 든 소품을 입으로 가져가 먹기/마시기/양치 (prop: bowl | cup | toothbrush)",
-      "SLEEP_REST": "바닥에 앉아 베개에 얼굴을 대고 새근새근 (prop: pillow)",
-      "RUN_IN_PLACE": "제자리 달리기 (prop: none)",
-      "WALK_IN_PLACE": "제자리 걷기 (prop: none)",
-      "SIT_DOWN": "의자에 앉기 (prop: chair)",
-      "STAND_WAVE": "일어서서 기지개 + 손 흔들기 (prop: none)",
-      "CALL_PHONE": "전화기를 귀에 대고 거는 시늉 (prop: phone)",
-      "ANSWER_PHONE": "울리는 전화기를 들어 귀에 대기 (prop: phone)",
-      "STUDY_READ": "책을 펴 들고 고개 끄덕이며 읽기 (prop: book)",
-      "HAPPY_LAUGH": "배를 잡고 통통 튀며 웃기 (prop: none)",
-      "SPLASH_WASH": "두 손으로 얼굴 씻기 (prop: towel)",
-      "DRESS_UP": "옷을 머리 위로 올려입기 (prop: shirt)",
-      "PAY_BUY": "가방 들고 카드 내밀며 사기 (prop: bag)",
-      "WAVE_HELLO": "양손 흔들며 반갑게 인사 (prop: none)",
-      "TALK_SPEAK": "양손을 움직이며 신나게 말하기 (prop: none)",
-      "TALK_ASK": "손을 들고 몸을 숙이며 묻기 (prop: question)"
-    },
-    "props": ["none", "bowl", "cup", "toothbrush", "towel", "shirt", "chair", "pillow", "bag", "phone", "book", "question"],
-    "sequence": "1팩을 모두 깨면 2팩, 2팩을 깨면 3팩, 3팩을 깨면 JSON에 있는 다음 팩(4팩, 5팩…)이 자동으로 열립니다."
+    "title": "말문 월드 — 제자리 동사 액션 챌린지 데이터 (10팩 60동사 × 3시제 = 180표현)",
+    "howToAddVerb": "pack.verbs 배열에 객체 1개만 추가하면 끝! (코드 수정 0) 필수 필드: id(고유), pack(팩 번호), emoji, ko(현재형 대표 — tenses.present.ko와 동일), roman, motionTemplate(TPL_META 목록 중 하나), prop(TPL_META의 props/prop 또는 activeProp 소품 이름 또는 none), mean(7개국어 뜻 {ko,en,ja,zh,vi,id,es}), distractorIds(같은 데이터의 다른 동사 id 3개), tenses: { present, past, future } 각각 { ko(존댓말), roman(정확한 로마자), syllables(한 글자씩 블록 배열), breaks(단어가 시작되는 syllables 인덱스 배열), blockDistractors(그 3형태에 없는 방해 글자 1~2개) }.",
+    "howToAddPack": "packs 배열에 { id, emoji, color, title:[7개국어], subtitle:[7개국어], verbs:[6개] } 를 추가하면 팩 선택·순차 잠금 해제·완료 축하·진행률 저장·기록 통계가 자동으로 이어집니다.",
+    "tenseSwitch": "화면 위 [지금 (현재) | 어제 ⏪ (과거) | 내일 ⏩ (미래)] 버튼을 누르면 같은 동사를 현재·과거·미래 존댓말로 바꿔 듣고·고르고·블록으로 만들고·따라 말합니다. (60동사 × 3시제 = 180표현)",
+    "motionTemplates": "TPL_META(js/three/avatar.js)의 템플릿 이름: 기존 16종 + 신규 41종. 신규 동사는 대부분 새 템플릿(COOK_STIR, CHOP_CUT, PAN_FLIP, BOIL_POT, ORDER_CALL, POINT_PICK, TRY_ON, TRY_SHOE, SELL_GIVE, SWAP_GIVE, PACK_BAG, STUDY_DESK, WRITE_BOARD, RAISE_ANSWER, MEMORIZE_TAP, PRESENT_TALK, LEARN_NOD, SWEEP_BROOM, WIPE_CLOTH, WASH_DISH, HANG_LAUNDRY, THROW_TRASH, TIDY_BOX, CRY_SOB, ANGRY_STOMP, HURT_HOLD, REST_FAN, TAKE_MED, COUGH_COVER, SING_MIC, DANCE_GROOVE, TAKE_PHOTO, DRAW_BRUSH, SWIM_STROKE, PLAY_BALL, BOARD_RIDE, STEP_DOWN, WAIT_PATIENT, HURRY_RUN, ARRIVE_PHEW, DEPART_SIGNAL)을 쓰고, 계산해요는 PAY_BUY + card, 약 먹어요는 TAKE_MED(pill+cupL)를 씁니다.",
+    "props": [
+      "none",
+      "bowl",
+      "cup",
+      "toothbrush",
+      "towel",
+      "shirt",
+      "chair",
+      "pillow",
+      "bag",
+      "phone",
+      "book",
+      "question",
+      "pot",
+      "ladle",
+      "pan",
+      "knife",
+      "carrot",
+      "menu",
+      "steam",
+      "shoe",
+      "box",
+      "money",
+      "paper",
+      "pencil",
+      "brush",
+      "broom",
+      "sponge",
+      "plate",
+      "trash",
+      "mic",
+      "camera",
+      "ball",
+      "cupL",
+      "card",
+      "pill"
+    ],
+    "progressKey": "localStorage mm3d_verbs_progress_v1 — { unlocked, completed:{packId:{at,count}}, verbs:{packId:[ids]}, tenseVerbs:{present:{packId:[ids]},past:{...},future:{...}} }",
+    "bridge": "localStorage kcf.shadow_practice.v1 — { shadowAttempts, shadowPassed, lastShadowAt, verbStats:{ totalCompleted, totalVerbs:60, packsCompleted, byTense:{present:{done,total},past:{done,total},future:{done,total}}, updatedAt } } (기존 3필드 유지, classroom-bridge.js 스탬프에도 verbStats 포함)",
+    "freeAccess": "1팩(6동사)은 비로그인 100% 무료. 1팩 완료 후 화면의 [구글 1초 로그인으로 내 도장·기록 저장하기]로 무료 가입하면 2~10팩 60동사·180표현이 전부 열리고 진행도가 계정(malmun_verbs_progress/{uid})에 저장됩니다. 결제 없음."
   },
   "packs": [
     {
       "id": 1,
       "emoji": "🌅",
       "color": "#ff9a3c",
-      "title": ["아침 루틴", "Morning Routine", "朝のルーティン", "早晨日常", "Buổi sáng hằng ngày", "Rutinitas Pagi", "Rutina de la mañana"],
-      "subtitle": ["일어나고 씻고 먹어요 — 아침 준비 완료!", "Get up, wash up and eat — ready for the morning!", "起きて、洗って、食べる — 朝の準備はこれでバッチリ！", "起床、洗漱、吃饭——早晨准备完成！", "Thức dậy, rửa mặt và ăn — sẵn sàng cho buổi sáng!", "Bangun, cuci muka, lalu makan — siap untuk pagi hari!", "Levantarse, lavarse y comer — ¡lista la mañana!"],
+      "title": [
+        "아침 루틴",
+        "Morning Routine",
+        "朝のルーティン",
+        "早晨日常",
+        "Buổi sáng hằng ngày",
+        "Rutinitas Pagi",
+        "Rutina de la mañana"
+      ],
+      "subtitle": [
+        "일어나고 씻고 먹어요 — 아침 준비 완료!",
+        "Get up, wash up and eat — ready for the morning!",
+        "起きて、洗って、食べる — 朝の準備はこれでバッチリ！",
+        "起床、洗漱、吃饭——早晨准备完成！",
+        "Thức dậy, rửa mặt và ăn — sẵn sàng cho buổi sáng!",
+        "Bangun, cuci muka, lalu makan — siap untuk pagi hari!",
+        "Levantarse, lavarse y comer — ¡lista la mañana!"
+      ],
       "verbs": [
         {
-          "id": "wake_up", "pack": 1, "ko": "일어나요", "roman": "ireonayo", "emoji": "🌅",
-          "motionTemplate": "STAND_WAVE", "prop": "none",
-          "mean": { "ko": "아침에 일어나요", "en": "get up", "ja": "起きる", "zh": "起床", "vi": "thức dậy", "id": "bangun tidur", "es": "levantarse" },
-          "distractors": ["자요", "앉아요", "씻어요"],
-          "syllables": ["일", "어", "나", "요"], "blockDistractors": ["자", "먹"]
+          "id": "wake_up",
+          "pack": 1,
+          "emoji": "🌅",
+          "ko": "일어나요",
+          "roman": "ireonayo",
+          "motionTemplate": "STAND_WAVE",
+          "prop": "none",
+          "mean": {
+            "ko": "아침에 일어나요",
+            "en": "get up",
+            "ja": "起きる",
+            "zh": "起床",
+            "vi": "thức dậy",
+            "id": "bangun tidur",
+            "es": "levantarse"
+          },
+          "distractorIds": [
+            "wash_up",
+            "brush_teeth",
+            "eat"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "일어나요",
+              "roman": "ireonayo",
+              "syllables": [
+                "일",
+                "어",
+                "나",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "배",
+                "해"
+              ]
+            },
+            "past": {
+              "ko": "일어났어요",
+              "roman": "ireonasseoyo",
+              "syllables": [
+                "일",
+                "어",
+                "났",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "배",
+                "해"
+              ]
+            },
+            "future": {
+              "ko": "일어날 거예요",
+              "roman": "ireonal geoyeyo",
+              "syllables": [
+                "일",
+                "어",
+                "날",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "배",
+                "해"
+              ]
+            }
+          }
         },
         {
-          "id": "wash_up", "pack": 1, "ko": "씻어요", "roman": "ssiseoyo", "emoji": "🧼",
-          "motionTemplate": "SPLASH_WASH", "prop": "towel",
-          "mean": { "ko": "얼굴을 씻어요", "en": "wash up", "ja": "洗う", "zh": "洗漱", "vi": "rửa mặt", "id": "cuci muka", "es": "lavarse" },
-          "distractors": ["먹어요", "마셔요", "자요"],
-          "syllables": ["씻", "어", "요"], "blockDistractors": ["자", "봐"]
+          "id": "wash_up",
+          "pack": 1,
+          "emoji": "🧼",
+          "ko": "씻어요",
+          "roman": "ssiseoyo",
+          "motionTemplate": "SPLASH_WASH",
+          "prop": "towel",
+          "mean": {
+            "ko": "얼굴을 씻어요",
+            "en": "wash up",
+            "ja": "洗う",
+            "zh": "洗漱",
+            "vi": "rửa mặt",
+            "id": "cuci muka",
+            "es": "lavarse"
+          },
+          "distractorIds": [
+            "brush_teeth",
+            "eat",
+            "drink"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "씻어요",
+              "roman": "ssiseoyo",
+              "syllables": [
+                "씻",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "오",
+                "조"
+              ]
+            },
+            "past": {
+              "ko": "씻었어요",
+              "roman": "ssiseosseoyo",
+              "syllables": [
+                "씻",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "오",
+                "조"
+              ]
+            },
+            "future": {
+              "ko": "씻을 거예요",
+              "roman": "ssiseul geoyeyo",
+              "syllables": [
+                "씻",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "오",
+                "조"
+              ]
+            }
+          }
         },
         {
-          "id": "brush_teeth", "pack": 1, "ko": "이를 닦아요", "roman": "ireul dakayo", "emoji": "🪥",
-          "motionTemplate": "HOLD_TO_MOUTH", "prop": "toothbrush", "breakAfter": 2,
-          "mean": { "ko": "이를 닦아요", "en": "brush teeth", "ja": "歯を磨く", "zh": "刷牙", "vi": "đánh răng", "id": "sikat gigi", "es": "cepillarse los dientes" },
-          "distractors": ["씻어요", "먹어요", "마셔요"],
-          "syllables": ["이", "를", "닦", "아", "요"], "blockDistractors": ["먹", "자"]
+          "id": "brush_teeth",
+          "pack": 1,
+          "emoji": "🪥",
+          "ko": "이를 닦아요",
+          "roman": "ireul dakayo",
+          "motionTemplate": "HOLD_TO_MOUTH",
+          "prop": "toothbrush",
+          "mean": {
+            "ko": "이를 닦아요",
+            "en": "brush teeth",
+            "ja": "歯を磨く",
+            "zh": "刷牙",
+            "vi": "đánh răng",
+            "id": "sikat gigi",
+            "es": "cepillarse los dientes"
+          },
+          "distractorIds": [
+            "eat",
+            "drink",
+            "put_on"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "이를 닦아요",
+              "roman": "ireul dakayo",
+              "syllables": [
+                "이",
+                "를",
+                "닦",
+                "아",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "기",
+                "니"
+              ]
+            },
+            "past": {
+              "ko": "이를 닦았어요",
+              "roman": "ireul dakkasseoyo",
+              "syllables": [
+                "이",
+                "를",
+                "닦",
+                "았",
+                "어",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "기",
+                "니"
+              ]
+            },
+            "future": {
+              "ko": "이를 닦을 거예요",
+              "roman": "ireul dakkeul geoyeyo",
+              "syllables": [
+                "이",
+                "를",
+                "닦",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2,
+                4
+              ],
+              "blockDistractors": [
+                "기",
+                "니"
+              ]
+            }
+          }
         },
         {
-          "id": "eat", "pack": 1, "ko": "먹어요", "roman": "meogeoyo", "emoji": "🍚",
-          "motionTemplate": "HOLD_TO_MOUTH", "prop": "bowl",
-          "mean": { "ko": "밥을 먹어요", "en": "eat", "ja": "食べる", "zh": "吃", "vi": "ăn", "id": "makan", "es": "comer" },
-          "distractors": ["마셔요", "자요", "읽어요"],
-          "syllables": ["먹", "어", "요"], "blockDistractors": ["자", "봐"]
+          "id": "eat",
+          "pack": 1,
+          "emoji": "🍚",
+          "ko": "먹어요",
+          "roman": "meogeoyo",
+          "motionTemplate": "HOLD_TO_MOUTH",
+          "prop": "bowl",
+          "mean": {
+            "ko": "밥을 먹어요",
+            "en": "eat",
+            "ja": "食べる",
+            "zh": "吃",
+            "vi": "ăn",
+            "id": "makan",
+            "es": "comer"
+          },
+          "distractorIds": [
+            "drink",
+            "put_on",
+            "wake_up"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "먹어요",
+              "roman": "meogeoyo",
+              "syllables": [
+                "먹",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "후",
+                "기"
+              ]
+            },
+            "past": {
+              "ko": "먹었어요",
+              "roman": "meogeosseoyo",
+              "syllables": [
+                "먹",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "후",
+                "기"
+              ]
+            },
+            "future": {
+              "ko": "먹을 거예요",
+              "roman": "meogeul geoyeyo",
+              "syllables": [
+                "먹",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "후",
+                "기"
+              ]
+            }
+          }
         },
         {
-          "id": "drink", "pack": 1, "ko": "마셔요", "roman": "masyeoyo", "emoji": "🥛",
-          "motionTemplate": "HOLD_TO_MOUTH", "prop": "cup",
-          "mean": { "ko": "물을 마셔요", "en": "drink", "ja": "飲む", "zh": "喝", "vi": "uống", "id": "minum", "es": "beber" },
-          "distractors": ["먹어요", "읽어요", "자요"],
-          "syllables": ["마", "셔", "요"], "blockDistractors": ["먹", "자"]
+          "id": "drink",
+          "pack": 1,
+          "emoji": "🥛",
+          "ko": "마셔요",
+          "roman": "masyeoyo",
+          "motionTemplate": "HOLD_TO_MOUTH",
+          "prop": "cup",
+          "mean": {
+            "ko": "물을 마셔요",
+            "en": "drink",
+            "ja": "飲む",
+            "zh": "喝",
+            "vi": "uống",
+            "id": "minum",
+            "es": "beber"
+          },
+          "distractorIds": [
+            "put_on",
+            "wake_up",
+            "wash_up"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "마셔요",
+              "roman": "masyeoyo",
+              "syllables": [
+                "마",
+                "셔",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "해",
+                "재"
+              ]
+            },
+            "past": {
+              "ko": "마셨어요",
+              "roman": "masyeosseoyo",
+              "syllables": [
+                "마",
+                "셨",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "해",
+                "재"
+              ]
+            },
+            "future": {
+              "ko": "마실 거예요",
+              "roman": "masil geoyeyo",
+              "syllables": [
+                "마",
+                "실",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "해",
+                "재"
+              ]
+            }
+          }
         },
         {
-          "id": "put_on", "pack": 1, "ko": "입어요", "roman": "ibeoyo", "emoji": "👕",
-          "motionTemplate": "DRESS_UP", "prop": "shirt",
-          "mean": { "ko": "옷을 입어요", "en": "put on clothes", "ja": "服を着る", "zh": "穿衣服", "vi": "mặc quần áo", "id": "pakai baju", "es": "vestirse" },
-          "distractors": ["씻어요", "앉아요", "자요"],
-          "syllables": ["입", "어", "요"], "blockDistractors": ["자", "봐"]
+          "id": "put_on",
+          "pack": 1,
+          "emoji": "👕",
+          "ko": "입어요",
+          "roman": "ibeoyo",
+          "motionTemplate": "DRESS_UP",
+          "prop": "shirt",
+          "mean": {
+            "ko": "옷을 입어요",
+            "en": "put on clothes",
+            "ja": "服を着る",
+            "zh": "穿衣服",
+            "vi": "mặc quần áo",
+            "id": "pakai baju",
+            "es": "vestirse"
+          },
+          "distractorIds": [
+            "wake_up",
+            "wash_up",
+            "brush_teeth"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "입어요",
+              "roman": "ibeoyo",
+              "syllables": [
+                "입",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "부",
+                "수"
+              ]
+            },
+            "past": {
+              "ko": "입었어요",
+              "roman": "ibeosseoyo",
+              "syllables": [
+                "입",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "부",
+                "수"
+              ]
+            },
+            "future": {
+              "ko": "입을 거예요",
+              "roman": "ibeul geoyeyo",
+              "syllables": [
+                "입",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "부",
+                "수"
+              ]
+            }
+          }
         }
       ]
     },
@@ -83,50 +538,449 @@
       "id": 2,
       "emoji": "🏃",
       "color": "#16a566",
-      "title": ["움직임·외출", "Move & Go Out", "動き・お出かけ", "动作·外出", "Vận động · Ra ngoài", "Gerak · Keluar", "Movimiento · Salir"],
-      "subtitle": ["뛰고 걷고 앉고 자요 — 몸으로 말해요!", "Run, walk, sit and sleep — speak with your body!", "走って、歩いて、座って、寝る — 体で話そう！", "跑一跑、走一走、坐下、睡觉——用身体来说！", "Chạy, đi bộ, ngồi và ngủ — nói bằng cả cơ thể!", "Berlari, berjalan, duduk, dan tidur — bicara dengan tubuh!", "Correr, caminar, sentarse y dormir — ¡habla con el cuerpo!"],
+      "title": [
+        "움직임·외출",
+        "Move & Go Out",
+        "動き・お出かけ",
+        "动作·外出",
+        "Vận động · Ra ngoài",
+        "Gerak · Keluar",
+        "Movimiento · Salir"
+      ],
+      "subtitle": [
+        "뛰고 걷고 앉고 자요 — 몸으로 말해요!",
+        "Run, walk, sit and sleep — speak with your body!",
+        "走って、歩いて、座って、寝る — 体で話そう！",
+        "跑一跑、走一走、坐下、睡觉——用身体来说！",
+        "Chạy, đi bộ, ngồi và ngủ — nói bằng cả cơ thể!",
+        "Berlari, berjalan, duduk, dan tidur — bicara dengan tubuh!",
+        "Correr, caminar, sentarse y dormir — ¡habla con el cuerpo!"
+      ],
       "verbs": [
         {
-          "id": "run", "pack": 2, "ko": "뛰어요", "roman": "ttwieoyo", "emoji": "🏃",
-          "motionTemplate": "RUN_IN_PLACE", "prop": "none",
-          "mean": { "ko": "빨리 뛰어요", "en": "run", "ja": "走る", "zh": "跑", "vi": "chạy", "id": "berlari", "es": "correr" },
-          "distractors": ["걸어요", "앉아요", "자요"],
-          "syllables": ["뛰", "어", "요"], "blockDistractors": ["자", "먹"]
+          "id": "run",
+          "pack": 2,
+          "emoji": "🏃",
+          "ko": "뛰어요",
+          "roman": "ttwieoyo",
+          "motionTemplate": "RUN_IN_PLACE",
+          "prop": "none",
+          "mean": {
+            "ko": "빨리 뛰어요",
+            "en": "run",
+            "ja": "走る",
+            "zh": "跑",
+            "vi": "chạy",
+            "id": "berlari",
+            "es": "correr"
+          },
+          "distractorIds": [
+            "walk",
+            "sit",
+            "sleep"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "뛰어요",
+              "roman": "ttwieoyo",
+              "syllables": [
+                "뛰",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "비",
+                "시"
+              ]
+            },
+            "past": {
+              "ko": "뛰었어요",
+              "roman": "ttwieosseoyo",
+              "syllables": [
+                "뛰",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "비",
+                "시"
+              ]
+            },
+            "future": {
+              "ko": "뛸 거예요",
+              "roman": "ttwil geoyeyo",
+              "syllables": [
+                "뛸",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                1
+              ],
+              "blockDistractors": [
+                "비",
+                "시"
+              ]
+            }
+          }
         },
         {
-          "id": "walk", "pack": 2, "ko": "걸어요", "roman": "georeoyo", "emoji": "🚶",
-          "motionTemplate": "WALK_IN_PLACE", "prop": "none",
-          "mean": { "ko": "천천히 걸어요", "en": "walk", "ja": "歩く", "zh": "走路", "vi": "đi bộ", "id": "berjalan", "es": "caminar" },
-          "distractors": ["뛰어요", "앉아요", "사요"],
-          "syllables": ["걸", "어", "요"], "blockDistractors": ["자", "봐"]
+          "id": "walk",
+          "pack": 2,
+          "emoji": "🚶",
+          "ko": "걸어요",
+          "roman": "georeoyo",
+          "motionTemplate": "WALK_IN_PLACE",
+          "prop": "none",
+          "mean": {
+            "ko": "천천히 걸어요",
+            "en": "walk",
+            "ja": "歩く",
+            "zh": "走路",
+            "vi": "đi bộ",
+            "id": "berjalan",
+            "es": "caminar"
+          },
+          "distractorIds": [
+            "sit",
+            "sleep",
+            "buy"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "걸어요",
+              "roman": "georeoyo",
+              "syllables": [
+                "걸",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "푸",
+                "후"
+              ]
+            },
+            "past": {
+              "ko": "걸었어요",
+              "roman": "georeosseoyo",
+              "syllables": [
+                "걸",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "푸",
+                "후"
+              ]
+            },
+            "future": {
+              "ko": "걸을 거예요",
+              "roman": "georeul geoyeyo",
+              "syllables": [
+                "걸",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "푸",
+                "후"
+              ]
+            }
+          }
         },
         {
-          "id": "sit", "pack": 2, "ko": "앉아요", "roman": "anjayo", "emoji": "🪑",
-          "motionTemplate": "SIT_DOWN", "prop": "chair",
-          "mean": { "ko": "의자에 앉아요", "en": "sit down", "ja": "座る", "zh": "坐下", "vi": "ngồi xuống", "id": "duduk", "es": "sentarse" },
-          "distractors": ["자요", "일어나요", "뛰어요"],
-          "syllables": ["앉", "아", "요"], "blockDistractors": ["먹", "봐"]
+          "id": "sit",
+          "pack": 2,
+          "emoji": "🪑",
+          "ko": "앉아요",
+          "roman": "anjayo",
+          "motionTemplate": "SIT_DOWN",
+          "prop": "chair",
+          "mean": {
+            "ko": "의자에 앉아요",
+            "en": "sit down",
+            "ja": "座る",
+            "zh": "坐下",
+            "vi": "ngồi xuống",
+            "id": "duduk",
+            "es": "sentarse"
+          },
+          "distractorIds": [
+            "sleep",
+            "buy",
+            "meet"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "앉아요",
+              "roman": "anjayo",
+              "syllables": [
+                "앉",
+                "아",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "티",
+                "피"
+              ]
+            },
+            "past": {
+              "ko": "앉았어요",
+              "roman": "anjasseoyo",
+              "syllables": [
+                "앉",
+                "았",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "티",
+                "피"
+              ]
+            },
+            "future": {
+              "ko": "앉을 거예요",
+              "roman": "anjeul geoyeyo",
+              "syllables": [
+                "앉",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "티",
+                "피"
+              ]
+            }
+          }
         },
         {
-          "id": "sleep", "pack": 2, "ko": "자요", "roman": "jayo", "emoji": "😴",
-          "motionTemplate": "SLEEP_REST", "prop": "pillow",
-          "mean": { "ko": "침대에서 자요", "en": "sleep", "ja": "寝る", "zh": "睡觉", "vi": "ngủ", "id": "tidur", "es": "dormir" },
-          "distractors": ["앉아요", "일어나요", "뛰어요"],
-          "syllables": ["자", "요"], "blockDistractors": ["먹", "봐"]
+          "id": "sleep",
+          "pack": 2,
+          "emoji": "😴",
+          "ko": "자요",
+          "roman": "jayo",
+          "motionTemplate": "SLEEP_REST",
+          "prop": "pillow",
+          "mean": {
+            "ko": "침대에서 자요",
+            "en": "sleep",
+            "ja": "寝る",
+            "zh": "睡觉",
+            "vi": "ngủ",
+            "id": "tidur",
+            "es": "dormir"
+          },
+          "distractorIds": [
+            "buy",
+            "meet",
+            "run"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "자요",
+              "roman": "jayo",
+              "syllables": [
+                "자",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "리",
+                "미"
+              ]
+            },
+            "past": {
+              "ko": "잤어요",
+              "roman": "jasseoyo",
+              "syllables": [
+                "잤",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "리",
+                "미"
+              ]
+            },
+            "future": {
+              "ko": "잘 거예요",
+              "roman": "jal geoyeyo",
+              "syllables": [
+                "잘",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                1
+              ],
+              "blockDistractors": [
+                "리",
+                "미"
+              ]
+            }
+          }
         },
         {
-          "id": "buy", "pack": 2, "ko": "사요", "roman": "sayo", "emoji": "🛍️",
-          "motionTemplate": "PAY_BUY", "prop": "bag",
-          "mean": { "ko": "가게에서 사요", "en": "buy", "ja": "買う", "zh": "买", "vi": "mua", "id": "membeli", "es": "comprar" },
-          "distractors": ["만나요", "걸어요", "먹어요"],
-          "syllables": ["사", "요"], "blockDistractors": ["먹", "봐"]
+          "id": "buy",
+          "pack": 2,
+          "emoji": "🛍️",
+          "ko": "사요",
+          "roman": "sayo",
+          "motionTemplate": "PAY_BUY",
+          "prop": "bag",
+          "mean": {
+            "ko": "가게에서 사요",
+            "en": "buy",
+            "ja": "買う",
+            "zh": "买",
+            "vi": "mua",
+            "id": "membeli",
+            "es": "comprar"
+          },
+          "distractorIds": [
+            "meet",
+            "run",
+            "walk"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "사요",
+              "roman": "sayo",
+              "syllables": [
+                "사",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "조",
+                "초"
+              ]
+            },
+            "past": {
+              "ko": "샀어요",
+              "roman": "sasseoyo",
+              "syllables": [
+                "샀",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "조",
+                "초"
+              ]
+            },
+            "future": {
+              "ko": "살 거예요",
+              "roman": "sal geoyeyo",
+              "syllables": [
+                "살",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                1
+              ],
+              "blockDistractors": [
+                "조",
+                "초"
+              ]
+            }
+          }
         },
         {
-          "id": "meet", "pack": 2, "ko": "만나요", "roman": "mannayo", "emoji": "🤝",
-          "motionTemplate": "WAVE_HELLO", "prop": "none",
-          "mean": { "ko": "친구를 만나요", "en": "meet", "ja": "会う", "zh": "见面", "vi": "gặp gỡ", "id": "bertemu", "es": "encontrarse" },
-          "distractors": ["사요", "걸어요", "웃어요"],
-          "syllables": ["만", "나", "요"], "blockDistractors": ["먹", "자"]
+          "id": "meet",
+          "pack": 2,
+          "emoji": "🤝",
+          "ko": "만나요",
+          "roman": "mannayo",
+          "motionTemplate": "WAVE_HELLO",
+          "prop": "none",
+          "mean": {
+            "ko": "친구를 만나요",
+            "en": "meet",
+            "ja": "会う",
+            "zh": "见面",
+            "vi": "gặp gỡ",
+            "id": "bertemu",
+            "es": "encontrarse"
+          },
+          "distractorIds": [
+            "run",
+            "walk",
+            "sit"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "만나요",
+              "roman": "mannayo",
+              "syllables": [
+                "만",
+                "나",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "새",
+                "개"
+              ]
+            },
+            "past": {
+              "ko": "만났어요",
+              "roman": "mannasseoyo",
+              "syllables": [
+                "만",
+                "났",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "새",
+                "개"
+              ]
+            },
+            "future": {
+              "ko": "만날 거예요",
+              "roman": "mannal geoyeyo",
+              "syllables": [
+                "만",
+                "날",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "새",
+                "개"
+              ]
+            }
+          }
         }
       ]
     },
@@ -134,50 +988,3750 @@
       "id": 3,
       "emoji": "📞",
       "color": "#2563eb",
-      "title": ["전화·대화", "Phone & Talk", "電話・会話", "电话·对话", "Gọi điện · Trò chuyện", "Telepon · Bicara", "Teléfono · Conversación"],
-      "subtitle": ["전화 걸고 받고 말해요 — 신나는 대화 시간!", "Call, answer and chat — a happy conversation time!", "電話をかけて、出て、話す — 楽しいおしゃべりの時間！", "打电话、接电话、说话——开开心心聊天吧！", "Gọi điện, nghe máy và nói — giờ trò chuyện vui vẻ!", "Menelepon, mengangkat, dan berbicara — waktu ngobrol yang seru!", "Llamar, contestar y charlar — ¡una conversación divertida!"],
+      "title": [
+        "전화·대화",
+        "Phone & Talk",
+        "電話・会話",
+        "电话·对话",
+        "Gọi điện · Trò chuyện",
+        "Telepon · Bicara",
+        "Teléfono · Conversación"
+      ],
+      "subtitle": [
+        "전화 걸고 받고 말해요 — 신나는 대화 시간!",
+        "Call, answer and chat — a happy conversation time!",
+        "電話をかけて、出て、話す — 楽しいおしゃべりの時間！",
+        "打电话、接电话、说话——开开心心聊天吧！",
+        "Gọi điện, nghe máy và nói — giờ trò chuyện vui vẻ!",
+        "Menelepon, mengangkat, dan berbicara — waktu ngobrol yang seru!",
+        "Llamar, contestar y charlar — ¡una conversación divertida!"
+      ],
       "verbs": [
         {
-          "id": "call", "pack": 3, "ko": "전화 걸어요", "roman": "jeonhwa georeoyo", "emoji": "📞",
-          "motionTemplate": "CALL_PHONE", "prop": "phone", "breakAfter": 2,
-          "mean": { "ko": "친구에게 전화해요", "en": "make a phone call", "ja": "電話をかける", "zh": "打电话", "vi": "gọi điện thoại", "id": "menelepon", "es": "llamar por teléfono" },
-          "distractors": ["전화 받아요", "말해요", "물어봐요"],
-          "syllables": ["전", "화", "걸", "어", "요"], "blockDistractors": ["자", "먹"]
+          "id": "call",
+          "pack": 3,
+          "emoji": "📞",
+          "ko": "전화 걸어요",
+          "roman": "jeonhwa georeoyo",
+          "motionTemplate": "CALL_PHONE",
+          "prop": "phone",
+          "mean": {
+            "ko": "친구에게 전화해요",
+            "en": "make a phone call",
+            "ja": "電話をかける",
+            "zh": "打电话",
+            "vi": "gọi điện thoại",
+            "id": "menelepon",
+            "es": "llamar por teléfono"
+          },
+          "distractorIds": [
+            "answer",
+            "speak",
+            "ask"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "전화 걸어요",
+              "roman": "jeonhwa georeoyo",
+              "syllables": [
+                "전",
+                "화",
+                "걸",
+                "어",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "바",
+                "사"
+              ]
+            },
+            "past": {
+              "ko": "전화 걸었어요",
+              "roman": "jeonhwa georeosseoyo",
+              "syllables": [
+                "전",
+                "화",
+                "걸",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "바",
+                "사"
+              ]
+            },
+            "future": {
+              "ko": "전화 걸 거예요",
+              "roman": "jeonhwa geol geoyeyo",
+              "syllables": [
+                "전",
+                "화",
+                "걸",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2,
+                3
+              ],
+              "blockDistractors": [
+                "바",
+                "사"
+              ]
+            }
+          }
         },
         {
-          "id": "answer", "pack": 3, "ko": "전화 받아요", "roman": "jeonhwa badayo", "emoji": "📱",
-          "motionTemplate": "ANSWER_PHONE", "prop": "phone", "breakAfter": 2,
-          "mean": { "ko": "전화를 받아요", "en": "answer the phone", "ja": "電話に出る", "zh": "接电话", "vi": "nghe điện thoại", "id": "mengangkat telepon", "es": "contestar el teléfono" },
-          "distractors": ["전화 걸어요", "말해요", "웃어요"],
-          "syllables": ["전", "화", "받", "아", "요"], "blockDistractors": ["먹", "자"]
+          "id": "answer",
+          "pack": 3,
+          "emoji": "📱",
+          "ko": "전화 받아요",
+          "roman": "jeonhwa badayo",
+          "motionTemplate": "ANSWER_PHONE",
+          "prop": "phone",
+          "mean": {
+            "ko": "전화를 받아요",
+            "en": "answer the phone",
+            "ja": "電話に出る",
+            "zh": "接电话",
+            "vi": "nghe điện thoại",
+            "id": "mengangkat telepon",
+            "es": "contestar el teléfono"
+          },
+          "distractorIds": [
+            "speak",
+            "ask",
+            "read"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "전화 받아요",
+              "roman": "jeonhwa badayo",
+              "syllables": [
+                "전",
+                "화",
+                "받",
+                "아",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "자",
+                "차"
+              ]
+            },
+            "past": {
+              "ko": "전화 받았어요",
+              "roman": "jeonhwa badasseoyo",
+              "syllables": [
+                "전",
+                "화",
+                "받",
+                "았",
+                "어",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "자",
+                "차"
+              ]
+            },
+            "future": {
+              "ko": "전화 받을 거예요",
+              "roman": "jeonhwa badeul geoyeyo",
+              "syllables": [
+                "전",
+                "화",
+                "받",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2,
+                4
+              ],
+              "blockDistractors": [
+                "자",
+                "차"
+              ]
+            }
+          }
         },
         {
-          "id": "speak", "pack": 3, "ko": "말해요", "roman": "malhaeyo", "emoji": "🗣️",
-          "motionTemplate": "TALK_SPEAK", "prop": "none",
-          "mean": { "ko": "크게 말해요", "en": "speak", "ja": "話す", "zh": "说话", "vi": "nói", "id": "berbicara", "es": "hablar" },
-          "distractors": ["물어봐요", "읽어요", "웃어요"],
-          "syllables": ["말", "해", "요"], "blockDistractors": ["먹", "자"]
+          "id": "speak",
+          "pack": 3,
+          "emoji": "🗣️",
+          "ko": "말해요",
+          "roman": "malhaeyo",
+          "motionTemplate": "TALK_SPEAK",
+          "prop": "none",
+          "mean": {
+            "ko": "크게 말해요",
+            "en": "speak",
+            "ja": "話す",
+            "zh": "说话",
+            "vi": "nói",
+            "id": "berbicara",
+            "es": "hablar"
+          },
+          "distractorIds": [
+            "ask",
+            "read",
+            "laugh"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "말해요",
+              "roman": "malhaeyo",
+              "syllables": [
+                "말",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "도",
+                "로"
+              ]
+            },
+            "past": {
+              "ko": "말했어요",
+              "roman": "malhaesseoyo",
+              "syllables": [
+                "말",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "도",
+                "로"
+              ]
+            },
+            "future": {
+              "ko": "말할 거예요",
+              "roman": "malhal geoyeyo",
+              "syllables": [
+                "말",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "도",
+                "로"
+              ]
+            }
+          }
         },
         {
-          "id": "ask", "pack": 3, "ko": "물어봐요", "roman": "mureobwayo", "emoji": "❓",
-          "motionTemplate": "TALK_ASK", "prop": "question",
-          "mean": { "ko": "궁금해서 물어봐요", "en": "ask", "ja": "尋ねる", "zh": "问", "vi": "hỏi", "id": "bertanya", "es": "preguntar" },
-          "distractors": ["말해요", "읽어요", "전화 걸어요"],
-          "syllables": ["물", "어", "봐", "요"], "blockDistractors": ["먹", "자"]
+          "id": "ask",
+          "pack": 3,
+          "emoji": "❓",
+          "ko": "물어봐요",
+          "roman": "mureobwayo",
+          "motionTemplate": "TALK_ASK",
+          "prop": "question",
+          "mean": {
+            "ko": "궁금해서 물어봐요",
+            "en": "ask",
+            "ja": "尋ねる",
+            "zh": "问",
+            "vi": "hỏi",
+            "id": "bertanya",
+            "es": "preguntar"
+          },
+          "distractorIds": [
+            "read",
+            "laugh",
+            "call"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "물어봐요",
+              "roman": "mureobwayo",
+              "syllables": [
+                "물",
+                "어",
+                "봐",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "지",
+                "치"
+              ]
+            },
+            "past": {
+              "ko": "물어봤어요",
+              "roman": "mureobwasseoyo",
+              "syllables": [
+                "물",
+                "어",
+                "봤",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "지",
+                "치"
+              ]
+            },
+            "future": {
+              "ko": "물어볼 거예요",
+              "roman": "mureobol geoyeyo",
+              "syllables": [
+                "물",
+                "어",
+                "볼",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "지",
+                "치"
+              ]
+            }
+          }
         },
         {
-          "id": "read", "pack": 3, "ko": "읽어요", "roman": "ilgeoyo", "emoji": "📖",
-          "motionTemplate": "STUDY_READ", "prop": "book",
-          "mean": { "ko": "책을 읽어요", "en": "read", "ja": "読む", "zh": "读", "vi": "đọc", "id": "membaca", "es": "leer" },
-          "distractors": ["말해요", "먹어요", "웃어요"],
-          "syllables": ["읽", "어", "요"], "blockDistractors": ["먹", "자"]
+          "id": "read",
+          "pack": 3,
+          "emoji": "📖",
+          "ko": "읽어요",
+          "roman": "ilgeoyo",
+          "motionTemplate": "STUDY_READ",
+          "prop": "book",
+          "mean": {
+            "ko": "책을 읽어요",
+            "en": "read",
+            "ja": "読む",
+            "zh": "读",
+            "vi": "đọc",
+            "id": "membaca",
+            "es": "leer"
+          },
+          "distractorIds": [
+            "laugh",
+            "call",
+            "answer"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "읽어요",
+              "roman": "ilgeoyo",
+              "syllables": [
+                "읽",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "시",
+                "이"
+              ]
+            },
+            "past": {
+              "ko": "읽었어요",
+              "roman": "ilgeosseoyo",
+              "syllables": [
+                "읽",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "시",
+                "이"
+              ]
+            },
+            "future": {
+              "ko": "읽을 거예요",
+              "roman": "ilgeul geoyeyo",
+              "syllables": [
+                "읽",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "시",
+                "이"
+              ]
+            }
+          }
         },
         {
-          "id": "laugh", "pack": 3, "ko": "웃어요", "roman": "useoyo", "emoji": "😄",
-          "motionTemplate": "HAPPY_LAUGH", "prop": "none",
-          "mean": { "ko": "크게 웃어요", "en": "laugh", "ja": "笑う", "zh": "笑", "vi": "cười", "id": "tertawa", "es": "reír" },
-          "distractors": ["말해요", "물어봐요", "자요"],
-          "syllables": ["웃", "어", "요"], "blockDistractors": ["먹", "자"]
+          "id": "laugh",
+          "pack": 3,
+          "emoji": "😄",
+          "ko": "웃어요",
+          "roman": "useoyo",
+          "motionTemplate": "HAPPY_LAUGH",
+          "prop": "none",
+          "mean": {
+            "ko": "크게 웃어요",
+            "en": "laugh",
+            "ja": "笑う",
+            "zh": "笑",
+            "vi": "cười",
+            "id": "tertawa",
+            "es": "reír"
+          },
+          "distractorIds": [
+            "call",
+            "answer",
+            "speak"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "웃어요",
+              "roman": "useoyo",
+              "syllables": [
+                "웃",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "루",
+                "무"
+              ]
+            },
+            "past": {
+              "ko": "웃었어요",
+              "roman": "useosseoyo",
+              "syllables": [
+                "웃",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "루",
+                "무"
+              ]
+            },
+            "future": {
+              "ko": "웃을 거예요",
+              "roman": "useul geoyeyo",
+              "syllables": [
+                "웃",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "루",
+                "무"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "emoji": "🍳",
+      "color": "#e2624a",
+      "title": [
+        "요리·식사",
+        "Cooking & Eating",
+        "料理・食事",
+        "做饭·吃饭",
+        "Nấu ăn · Ăn uống",
+        "Memasak · Makan",
+        "Cocinar · Comer"
+      ],
+      "subtitle": [
+        "자르고 볶고 끓이고 주문해요 — 맛있는 시간!",
+        "Cut, stir-fry, boil and order — a delicious time!",
+        "切って、炒めて、煮て、注文 — おいしい時間！",
+        "切一切、炒一炒、煮一煮、点个菜——美味时光！",
+        "Cắt, xào, đun và gọi món — thời gian ngon miệng!",
+        "Memotong, menumis, merebus, dan memesan — waktu yang lezat!",
+        "Cortar, saltear, hervir y pedir — ¡un rato delicioso!"
+      ],
+      "verbs": [
+        {
+          "id": "cook",
+          "pack": 4,
+          "emoji": "🍳",
+          "ko": "요리해요",
+          "roman": "yorihaeyo",
+          "motionTemplate": "COOK_STIR",
+          "prop": "ladle",
+          "mean": {
+            "ko": "음식을 만들어요",
+            "en": "cook",
+            "ja": "料理する",
+            "zh": "做饭",
+            "vi": "nấu ăn",
+            "id": "memasak",
+            "es": "cocinar"
+          },
+          "distractorIds": [
+            "cut",
+            "stir_fry",
+            "boil"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "요리해요",
+              "roman": "yorihaeyo",
+              "syllables": [
+                "요",
+                "리",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "푸",
+                "후"
+              ]
+            },
+            "past": {
+              "ko": "요리했어요",
+              "roman": "yorihaesseoyo",
+              "syllables": [
+                "요",
+                "리",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "푸",
+                "후"
+              ]
+            },
+            "future": {
+              "ko": "요리할 거예요",
+              "roman": "yorihal geoyeyo",
+              "syllables": [
+                "요",
+                "리",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "푸",
+                "후"
+              ]
+            }
+          }
+        },
+        {
+          "id": "cut",
+          "pack": 4,
+          "emoji": "🔪",
+          "ko": "잘라요",
+          "roman": "jallayo",
+          "motionTemplate": "CHOP_CUT",
+          "prop": "knife",
+          "mean": {
+            "ko": "음식을 잘라요",
+            "en": "cut",
+            "ja": "切る",
+            "zh": "切",
+            "vi": "cắt",
+            "id": "memotong",
+            "es": "cortar"
+          },
+          "distractorIds": [
+            "stir_fry",
+            "boil",
+            "order"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "잘라요",
+              "roman": "jallayo",
+              "syllables": [
+                "잘",
+                "라",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "우",
+                "주"
+              ]
+            },
+            "past": {
+              "ko": "잘랐어요",
+              "roman": "jallasseoyo",
+              "syllables": [
+                "잘",
+                "랐",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "우",
+                "주"
+              ]
+            },
+            "future": {
+              "ko": "자를 거예요",
+              "roman": "jareul geoyeyo",
+              "syllables": [
+                "자",
+                "를",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "우",
+                "주"
+              ]
+            }
+          }
+        },
+        {
+          "id": "stir_fry",
+          "pack": 4,
+          "emoji": "🥘",
+          "ko": "볶아요",
+          "roman": "bokkayo",
+          "motionTemplate": "PAN_FLIP",
+          "prop": "pan",
+          "mean": {
+            "ko": "음식을 볶아요",
+            "en": "stir-fry",
+            "ja": "炒める",
+            "zh": "炒",
+            "vi": "xào",
+            "id": "menumis",
+            "es": "saltear"
+          },
+          "distractorIds": [
+            "boil",
+            "order",
+            "pay_bill"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "볶아요",
+              "roman": "bokkayo",
+              "syllables": [
+                "볶",
+                "아",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "사",
+                "자"
+              ]
+            },
+            "past": {
+              "ko": "볶았어요",
+              "roman": "bokkasseoyo",
+              "syllables": [
+                "볶",
+                "았",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "사",
+                "자"
+              ]
+            },
+            "future": {
+              "ko": "볶을 거예요",
+              "roman": "bokkeul geoyeyo",
+              "syllables": [
+                "볶",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "사",
+                "자"
+              ]
+            }
+          }
+        },
+        {
+          "id": "boil",
+          "pack": 4,
+          "emoji": "♨️",
+          "ko": "끓여요",
+          "roman": "kkeureoyo",
+          "motionTemplate": "BOIL_POT",
+          "prop": "pot",
+          "mean": {
+            "ko": "물을 끓여요",
+            "en": "boil",
+            "ja": "沸かす",
+            "zh": "煮开",
+            "vi": "đun sôi",
+            "id": "merebus",
+            "es": "hervir"
+          },
+          "distractorIds": [
+            "order",
+            "pay_bill",
+            "cook"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "끓여요",
+              "roman": "kkeureoyo",
+              "syllables": [
+                "끓",
+                "여",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "바",
+                "사"
+              ]
+            },
+            "past": {
+              "ko": "끓였어요",
+              "roman": "kkeuryeosseoyo",
+              "syllables": [
+                "끓",
+                "였",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "바",
+                "사"
+              ]
+            },
+            "future": {
+              "ko": "끓일 거예요",
+              "roman": "kkeuril geoyeyo",
+              "syllables": [
+                "끓",
+                "일",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "바",
+                "사"
+              ]
+            }
+          }
+        },
+        {
+          "id": "order",
+          "pack": 4,
+          "emoji": "📋",
+          "ko": "주문해요",
+          "roman": "jumunhaeyo",
+          "motionTemplate": "ORDER_CALL",
+          "prop": "menu",
+          "mean": {
+            "ko": "음식을 주문해요",
+            "en": "order",
+            "ja": "注文する",
+            "zh": "点菜",
+            "vi": "gọi món",
+            "id": "memesan",
+            "es": "pedir"
+          },
+          "distractorIds": [
+            "pay_bill",
+            "cook",
+            "cut"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "주문해요",
+              "roman": "jumunhaeyo",
+              "syllables": [
+                "주",
+                "문",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "누",
+                "두"
+              ]
+            },
+            "past": {
+              "ko": "주문했어요",
+              "roman": "jumunhaesseoyo",
+              "syllables": [
+                "주",
+                "문",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "누",
+                "두"
+              ]
+            },
+            "future": {
+              "ko": "주문할 거예요",
+              "roman": "jumunhal geoyeyo",
+              "syllables": [
+                "주",
+                "문",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "누",
+                "두"
+              ]
+            }
+          }
+        },
+        {
+          "id": "pay_bill",
+          "pack": 4,
+          "emoji": "💳",
+          "ko": "계산해요",
+          "roman": "gyesanhaeyo",
+          "motionTemplate": "PAY_BUY",
+          "prop": "card",
+          "mean": {
+            "ko": "값을 계산해요",
+            "en": "pay the bill",
+            "ja": "お会計する",
+            "zh": "结账",
+            "vi": "thanh toán",
+            "id": "membayar",
+            "es": "pagar la cuenta"
+          },
+          "distractorIds": [
+            "cook",
+            "cut",
+            "stir_fry"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "계산해요",
+              "roman": "gyesanhaeyo",
+              "syllables": [
+                "계",
+                "산",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "토",
+                "포"
+              ]
+            },
+            "past": {
+              "ko": "계산했어요",
+              "roman": "gyesanhaesseoyo",
+              "syllables": [
+                "계",
+                "산",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "토",
+                "포"
+              ]
+            },
+            "future": {
+              "ko": "계산할 거예요",
+              "roman": "gyesanhal geoyeyo",
+              "syllables": [
+                "계",
+                "산",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "토",
+                "포"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "emoji": "🛍️",
+      "color": "#d946ef",
+      "title": [
+        "쇼핑·계산",
+        "Shopping & Pay",
+        "お買い物・お会計",
+        "购物·结账",
+        "Mua sắm · Thanh toán",
+        "Belanja · Bayar",
+        "Compras · Pagar"
+      ],
+      "subtitle": [
+        "고르고 입어 보고 신어 봐요 — 쇼핑 완료!",
+        "Choose, try on clothes and shoes — shopping done!",
+        "選んで、試着して、靴を履いてみる — お買い物完了！",
+        "挑一挑、试穿衣服和鞋子——购物完成！",
+        "Chọn, mặc thử quần áo và giày — mua sắm xong!",
+        "Memilih, mencoba baju dan sepatu — belanja selesai!",
+        "Elegir, probarse ropa y zapatos — ¡compras hechas!"
+      ],
+      "verbs": [
+        {
+          "id": "choose",
+          "pack": 5,
+          "emoji": "🛒",
+          "ko": "골라요",
+          "roman": "gollayo",
+          "motionTemplate": "POINT_PICK",
+          "prop": "none",
+          "mean": {
+            "ko": "물건을 골라요",
+            "en": "choose",
+            "ja": "選ぶ",
+            "zh": "挑选",
+            "vi": "chọn",
+            "id": "memilih",
+            "es": "elegir"
+          },
+          "distractorIds": [
+            "try_clothes",
+            "try_shoes",
+            "sell"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "골라요",
+              "roman": "gollayo",
+              "syllables": [
+                "골",
+                "라",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "키",
+                "티"
+              ]
+            },
+            "past": {
+              "ko": "골랐어요",
+              "roman": "gollasseoyo",
+              "syllables": [
+                "골",
+                "랐",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "키",
+                "티"
+              ]
+            },
+            "future": {
+              "ko": "고를 거예요",
+              "roman": "goreul geoyeyo",
+              "syllables": [
+                "고",
+                "를",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "키",
+                "티"
+              ]
+            }
+          }
+        },
+        {
+          "id": "try_clothes",
+          "pack": 5,
+          "emoji": "🧥",
+          "ko": "입어 봐요",
+          "roman": "ibeo bwayo",
+          "motionTemplate": "TRY_ON",
+          "prop": "shirt",
+          "mean": {
+            "ko": "옷을 입어 봐요",
+            "en": "try on clothes",
+            "ja": "服を試着する",
+            "zh": "试穿衣服",
+            "vi": "mặc thử quần áo",
+            "id": "coba baju",
+            "es": "probarse ropa"
+          },
+          "distractorIds": [
+            "try_shoes",
+            "sell",
+            "exchange"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "입어 봐요",
+              "roman": "ibeo bwayo",
+              "syllables": [
+                "입",
+                "어",
+                "봐",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "재",
+                "대"
+              ]
+            },
+            "past": {
+              "ko": "입어 봤어요",
+              "roman": "ibeo bwasseoyo",
+              "syllables": [
+                "입",
+                "어",
+                "봤",
+                "어",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "재",
+                "대"
+              ]
+            },
+            "future": {
+              "ko": "입어 볼 거예요",
+              "roman": "ibeo bol geoyeyo",
+              "syllables": [
+                "입",
+                "어",
+                "볼",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2,
+                3
+              ],
+              "blockDistractors": [
+                "재",
+                "대"
+              ]
+            }
+          }
+        },
+        {
+          "id": "try_shoes",
+          "pack": 5,
+          "emoji": "👟",
+          "ko": "신어 봐요",
+          "roman": "sineo bwayo",
+          "motionTemplate": "TRY_SHOE",
+          "prop": "shoe",
+          "mean": {
+            "ko": "신발을 신어 봐요",
+            "en": "try on shoes",
+            "ja": "靴を試し履きする",
+            "zh": "试穿鞋子",
+            "vi": "đi thử giày",
+            "id": "coba sepatu",
+            "es": "probarse zapatos"
+          },
+          "distractorIds": [
+            "sell",
+            "exchange",
+            "wrap"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "신어 봐요",
+              "roman": "sineo bwayo",
+              "syllables": [
+                "신",
+                "어",
+                "봐",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "기",
+                "니"
+              ]
+            },
+            "past": {
+              "ko": "신어 봤어요",
+              "roman": "sineo bwasseoyo",
+              "syllables": [
+                "신",
+                "어",
+                "봤",
+                "어",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "기",
+                "니"
+              ]
+            },
+            "future": {
+              "ko": "신어 볼 거예요",
+              "roman": "sineo bol geoyeyo",
+              "syllables": [
+                "신",
+                "어",
+                "볼",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2,
+                3
+              ],
+              "blockDistractors": [
+                "기",
+                "니"
+              ]
+            }
+          }
+        },
+        {
+          "id": "sell",
+          "pack": 5,
+          "emoji": "💰",
+          "ko": "팔아요",
+          "roman": "parayo",
+          "motionTemplate": "SELL_GIVE",
+          "prop": "box",
+          "mean": {
+            "ko": "물건을 팔아요",
+            "en": "sell",
+            "ja": "売る",
+            "zh": "卖",
+            "vi": "bán",
+            "id": "menjual",
+            "es": "vender"
+          },
+          "distractorIds": [
+            "exchange",
+            "wrap",
+            "choose"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "팔아요",
+              "roman": "parayo",
+              "syllables": [
+                "팔",
+                "아",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "바",
+                "사"
+              ]
+            },
+            "past": {
+              "ko": "팔았어요",
+              "roman": "parasseoyo",
+              "syllables": [
+                "팔",
+                "았",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "바",
+                "사"
+              ]
+            },
+            "future": {
+              "ko": "팔 거예요",
+              "roman": "pal geoyeyo",
+              "syllables": [
+                "팔",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                1
+              ],
+              "blockDistractors": [
+                "바",
+                "사"
+              ]
+            }
+          }
+        },
+        {
+          "id": "exchange",
+          "pack": 5,
+          "emoji": "🔁",
+          "ko": "교환해요",
+          "roman": "gyohwanhaeyo",
+          "motionTemplate": "SWAP_GIVE",
+          "prop": "bag",
+          "mean": {
+            "ko": "물건을 바꿔요",
+            "en": "exchange",
+            "ja": "交換する",
+            "zh": "换货",
+            "vi": "đổi hàng",
+            "id": "menukar",
+            "es": "cambiar"
+          },
+          "distractorIds": [
+            "wrap",
+            "choose",
+            "try_clothes"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "교환해요",
+              "roman": "gyohwanhaeyo",
+              "syllables": [
+                "교",
+                "환",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "루",
+                "무"
+              ]
+            },
+            "past": {
+              "ko": "교환했어요",
+              "roman": "gyohwanhaesseoyo",
+              "syllables": [
+                "교",
+                "환",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "루",
+                "무"
+              ]
+            },
+            "future": {
+              "ko": "교환할 거예요",
+              "roman": "gyohwanhal geoyeyo",
+              "syllables": [
+                "교",
+                "환",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "루",
+                "무"
+              ]
+            }
+          }
+        },
+        {
+          "id": "wrap",
+          "pack": 5,
+          "emoji": "🎁",
+          "ko": "포장해요",
+          "roman": "pojanghaeyo",
+          "motionTemplate": "PACK_BAG",
+          "prop": "bag",
+          "mean": {
+            "ko": "물건을 포장해요",
+            "en": "wrap it up",
+            "ja": "包む",
+            "zh": "打包",
+            "vi": "gói lại",
+            "id": "membungkus",
+            "es": "empaquetar"
+          },
+          "distractorIds": [
+            "choose",
+            "try_clothes",
+            "try_shoes"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "포장해요",
+              "roman": "pojanghaeyo",
+              "syllables": [
+                "포",
+                "장",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "치",
+                "키"
+              ]
+            },
+            "past": {
+              "ko": "포장했어요",
+              "roman": "pojanghaesseoyo",
+              "syllables": [
+                "포",
+                "장",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "치",
+                "키"
+              ]
+            },
+            "future": {
+              "ko": "포장할 거예요",
+              "roman": "pojanghal geoyeyo",
+              "syllables": [
+                "포",
+                "장",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "치",
+                "키"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "emoji": "📚",
+      "color": "#0ea5e9",
+      "title": [
+        "학교·공부",
+        "School & Study",
+        "学校・勉強",
+        "学校·学习",
+        "Trường học · Học tập",
+        "Sekolah · Belajar",
+        "Escuela · Estudiar"
+      ],
+      "subtitle": [
+        "쓰고 외우고 발표해요 — 공부는 즐거워!",
+        "Write, memorize and present — studying is fun!",
+        "書いて、覚えて、発表する — 勉強は楽しい！",
+        "写一写、背一背、上台发表——学习真有趣！",
+        "Viết, học thuộc và thuyết trình — học thật vui!",
+        "Menulis, menghafal, dan presentasi — belajar itu seru!",
+        "Escribir, memorizar y exponer — ¡estudiar es divertido!"
+      ],
+      "verbs": [
+        {
+          "id": "study",
+          "pack": 6,
+          "emoji": "📚",
+          "ko": "공부해요",
+          "roman": "gongbuhaeyo",
+          "motionTemplate": "STUDY_DESK",
+          "prop": "pencil",
+          "mean": {
+            "ko": "책을 보며 공부해요",
+            "en": "study",
+            "ja": "勉強する",
+            "zh": "学习",
+            "vi": "học bài",
+            "id": "belajar",
+            "es": "estudiar"
+          },
+          "distractorIds": [
+            "write",
+            "reply",
+            "memorize"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "공부해요",
+              "roman": "gongbuhaeyo",
+              "syllables": [
+                "공",
+                "부",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "오",
+                "조"
+              ]
+            },
+            "past": {
+              "ko": "공부했어요",
+              "roman": "gongbuhaesseoyo",
+              "syllables": [
+                "공",
+                "부",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "오",
+                "조"
+              ]
+            },
+            "future": {
+              "ko": "공부할 거예요",
+              "roman": "gongbuhal geoyeyo",
+              "syllables": [
+                "공",
+                "부",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "오",
+                "조"
+              ]
+            }
+          }
+        },
+        {
+          "id": "write",
+          "pack": 6,
+          "emoji": "✍️",
+          "ko": "써요",
+          "roman": "sseoyo",
+          "motionTemplate": "WRITE_BOARD",
+          "prop": "pencil",
+          "mean": {
+            "ko": "글자를 써요",
+            "en": "write",
+            "ja": "書く",
+            "zh": "写",
+            "vi": "viết",
+            "id": "menulis",
+            "es": "escribir"
+          },
+          "distractorIds": [
+            "reply",
+            "memorize",
+            "present"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "써요",
+              "roman": "sseoyo",
+              "syllables": [
+                "써",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "니",
+                "디"
+              ]
+            },
+            "past": {
+              "ko": "썼어요",
+              "roman": "sseosseoyo",
+              "syllables": [
+                "썼",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "니",
+                "디"
+              ]
+            },
+            "future": {
+              "ko": "쓸 거예요",
+              "roman": "sseul geoyeyo",
+              "syllables": [
+                "쓸",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                1
+              ],
+              "blockDistractors": [
+                "니",
+                "디"
+              ]
+            }
+          }
+        },
+        {
+          "id": "reply",
+          "pack": 6,
+          "emoji": "🙋",
+          "ko": "대답해요",
+          "roman": "daedaphaeyo",
+          "motionTemplate": "RAISE_ANSWER",
+          "prop": "none",
+          "mean": {
+            "ko": "질문에 대답해요",
+            "en": "answer",
+            "ja": "答える",
+            "zh": "回答",
+            "vi": "trả lời",
+            "id": "menjawab",
+            "es": "responder"
+          },
+          "distractorIds": [
+            "memorize",
+            "present",
+            "learn"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "대답해요",
+              "roman": "daedaphaeyo",
+              "syllables": [
+                "대",
+                "답",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "부",
+                "수"
+              ]
+            },
+            "past": {
+              "ko": "대답했어요",
+              "roman": "daedaphaesseoyo",
+              "syllables": [
+                "대",
+                "답",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "부",
+                "수"
+              ]
+            },
+            "future": {
+              "ko": "대답할 거예요",
+              "roman": "daedaphal geoyeyo",
+              "syllables": [
+                "대",
+                "답",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "부",
+                "수"
+              ]
+            }
+          }
+        },
+        {
+          "id": "memorize",
+          "pack": 6,
+          "emoji": "🧠",
+          "ko": "외워요",
+          "roman": "oewoyo",
+          "motionTemplate": "MEMORIZE_TAP",
+          "prop": "none",
+          "mean": {
+            "ko": "단어를 외워요",
+            "en": "memorize",
+            "ja": "覚える",
+            "zh": "背",
+            "vi": "học thuộc",
+            "id": "menghafal",
+            "es": "memorizar"
+          },
+          "distractorIds": [
+            "present",
+            "learn",
+            "study"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "외워요",
+              "roman": "oewoyo",
+              "syllables": [
+                "외",
+                "워",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "비",
+                "시"
+              ]
+            },
+            "past": {
+              "ko": "외웠어요",
+              "roman": "oewosseoyo",
+              "syllables": [
+                "외",
+                "웠",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "비",
+                "시"
+              ]
+            },
+            "future": {
+              "ko": "외울 거예요",
+              "roman": "oeul geoyeyo",
+              "syllables": [
+                "외",
+                "울",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "비",
+                "시"
+              ]
+            }
+          }
+        },
+        {
+          "id": "present",
+          "pack": 6,
+          "emoji": "📢",
+          "ko": "발표해요",
+          "roman": "balpyohaeyo",
+          "motionTemplate": "PRESENT_TALK",
+          "prop": "paper",
+          "mean": {
+            "ko": "앞에 나가 발표해요",
+            "en": "give a presentation",
+            "ja": "発表する",
+            "zh": "发表",
+            "vi": "thuyết trình",
+            "id": "presentasi",
+            "es": "exponer"
+          },
+          "distractorIds": [
+            "learn",
+            "study",
+            "write"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "발표해요",
+              "roman": "balpyohaeyo",
+              "syllables": [
+                "발",
+                "표",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "호",
+                "구"
+              ]
+            },
+            "past": {
+              "ko": "발표했어요",
+              "roman": "balpyohaesseoyo",
+              "syllables": [
+                "발",
+                "표",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "호",
+                "구"
+              ]
+            },
+            "future": {
+              "ko": "발표할 거예요",
+              "roman": "balpyohal geoyeyo",
+              "syllables": [
+                "발",
+                "표",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "호",
+                "구"
+              ]
+            }
+          }
+        },
+        {
+          "id": "learn",
+          "pack": 6,
+          "emoji": "🎓",
+          "ko": "배워요",
+          "roman": "baewoyo",
+          "motionTemplate": "LEARN_NOD",
+          "prop": "none",
+          "mean": {
+            "ko": "선생님께 배워요",
+            "en": "learn",
+            "ja": "習う",
+            "zh": "学",
+            "vi": "học",
+            "id": "mempelajari",
+            "es": "aprender"
+          },
+          "distractorIds": [
+            "study",
+            "write",
+            "reply"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "배워요",
+              "roman": "baewoyo",
+              "syllables": [
+                "배",
+                "워",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "조",
+                "초"
+              ]
+            },
+            "past": {
+              "ko": "배웠어요",
+              "roman": "baewosseoyo",
+              "syllables": [
+                "배",
+                "웠",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "조",
+                "초"
+              ]
+            },
+            "future": {
+              "ko": "배울 거예요",
+              "roman": "baeul geoyeyo",
+              "syllables": [
+                "배",
+                "울",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "조",
+                "초"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "emoji": "🧹",
+      "color": "#f59e0b",
+      "title": [
+        "집안일",
+        "Housework",
+        "お家のお手伝い",
+        "家务",
+        "Việc nhà",
+        "Pekerjaan Rumah",
+        "Tareas de casa"
+      ],
+      "subtitle": [
+        "쓸고 닦고 빨래해요 — 집이 반짝반짝!",
+        "Sweep, wipe and do laundry — the house is sparkling!",
+        "掃いて、拭いて、洗濯する — お家がピカピカ！",
+        "扫一扫、擦一擦、洗衣服——家里亮晶晶！",
+        "Quét, lau và giặt đồ — nhà cửa sáng bóng!",
+        "Menyapu, mengelap, dan mencuci — rumah jadi bersih!",
+        "Barrer, limpiar y lavar — ¡la casa brilla!"
+      ],
+      "verbs": [
+        {
+          "id": "clean",
+          "pack": 7,
+          "emoji": "🧹",
+          "ko": "청소해요",
+          "roman": "cheongsohaeyo",
+          "motionTemplate": "SWEEP_BROOM",
+          "prop": "broom",
+          "mean": {
+            "ko": "방을 청소해요",
+            "en": "clean",
+            "ja": "掃除する",
+            "zh": "打扫",
+            "vi": "dọn dẹp",
+            "id": "membersihkan",
+            "es": "limpiar"
+          },
+          "distractorIds": [
+            "wipe",
+            "dishes",
+            "laundry"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "청소해요",
+              "roman": "cheongsohaeyo",
+              "syllables": [
+                "청",
+                "소",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "보",
+                "오"
+              ]
+            },
+            "past": {
+              "ko": "청소했어요",
+              "roman": "cheongsohaesseoyo",
+              "syllables": [
+                "청",
+                "소",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "보",
+                "오"
+              ]
+            },
+            "future": {
+              "ko": "청소할 거예요",
+              "roman": "cheongsohal geoyeyo",
+              "syllables": [
+                "청",
+                "소",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "보",
+                "오"
+              ]
+            }
+          }
+        },
+        {
+          "id": "wipe",
+          "pack": 7,
+          "emoji": "🧻",
+          "ko": "닦아요",
+          "roman": "dakkayo",
+          "motionTemplate": "WIPE_CLOTH",
+          "prop": "towel",
+          "mean": {
+            "ko": "책상을 닦아요",
+            "en": "wipe",
+            "ja": "拭く",
+            "zh": "擦",
+            "vi": "lau",
+            "id": "mengelap",
+            "es": "limpiar con un paño"
+          },
+          "distractorIds": [
+            "dishes",
+            "laundry",
+            "throw_away"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "닦아요",
+              "roman": "dakkayo",
+              "syllables": [
+                "닦",
+                "아",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "해",
+                "재"
+              ]
+            },
+            "past": {
+              "ko": "닦았어요",
+              "roman": "dakkasseoyo",
+              "syllables": [
+                "닦",
+                "았",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "해",
+                "재"
+              ]
+            },
+            "future": {
+              "ko": "닦을 거예요",
+              "roman": "dakkeul geoyeyo",
+              "syllables": [
+                "닦",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "해",
+                "재"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dishes",
+          "pack": 7,
+          "emoji": "🍽️",
+          "ko": "설거지해요",
+          "roman": "seolgeojihaeyo",
+          "motionTemplate": "WASH_DISH",
+          "prop": "sponge",
+          "mean": {
+            "ko": "그릇을 설거지해요",
+            "en": "wash the dishes",
+            "ja": "皿を洗う",
+            "zh": "洗碗",
+            "vi": "rửa bát",
+            "id": "mencuci piring",
+            "es": "lavar los platos"
+          },
+          "distractorIds": [
+            "laundry",
+            "throw_away",
+            "tidy"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "설거지해요",
+              "roman": "seolgeojihaeyo",
+              "syllables": [
+                "설",
+                "거",
+                "지",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "모",
+                "보"
+              ]
+            },
+            "past": {
+              "ko": "설거지했어요",
+              "roman": "seolgeojihaesseoyo",
+              "syllables": [
+                "설",
+                "거",
+                "지",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "모",
+                "보"
+              ]
+            },
+            "future": {
+              "ko": "설거지할 거예요",
+              "roman": "seolgeojihal geoyeyo",
+              "syllables": [
+                "설",
+                "거",
+                "지",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                4
+              ],
+              "blockDistractors": [
+                "모",
+                "보"
+              ]
+            }
+          }
+        },
+        {
+          "id": "laundry",
+          "pack": 7,
+          "emoji": "🧺",
+          "ko": "빨래해요",
+          "roman": "ppallaehaeyo",
+          "motionTemplate": "HANG_LAUNDRY",
+          "prop": "shirt",
+          "mean": {
+            "ko": "옷을 빨래해요",
+            "en": "do the laundry",
+            "ja": "洗濯する",
+            "zh": "洗衣服",
+            "vi": "giặt đồ",
+            "id": "mencuci pakaian",
+            "es": "lavar la ropa"
+          },
+          "distractorIds": [
+            "throw_away",
+            "tidy",
+            "clean"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "빨래해요",
+              "roman": "ppallaehaeyo",
+              "syllables": [
+                "빨",
+                "래",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "사",
+                "아"
+              ]
+            },
+            "past": {
+              "ko": "빨래했어요",
+              "roman": "ppallaehaesseoyo",
+              "syllables": [
+                "빨",
+                "래",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "사",
+                "아"
+              ]
+            },
+            "future": {
+              "ko": "빨래할 거예요",
+              "roman": "ppallaehal geoyeyo",
+              "syllables": [
+                "빨",
+                "래",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "사",
+                "아"
+              ]
+            }
+          }
+        },
+        {
+          "id": "throw_away",
+          "pack": 7,
+          "emoji": "🗑️",
+          "ko": "버려요",
+          "roman": "beoryeoyo",
+          "motionTemplate": "THROW_TRASH",
+          "prop": "trash",
+          "mean": {
+            "ko": "쓰레기를 버려요",
+            "en": "throw away",
+            "ja": "捨てる",
+            "zh": "扔掉",
+            "vi": "vứt đi",
+            "id": "membuang",
+            "es": "tirar"
+          },
+          "distractorIds": [
+            "tidy",
+            "clean",
+            "wipe"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "버려요",
+              "roman": "beoryeoyo",
+              "syllables": [
+                "버",
+                "려",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "라",
+                "마"
+              ]
+            },
+            "past": {
+              "ko": "버렸어요",
+              "roman": "beoryeosseoyo",
+              "syllables": [
+                "버",
+                "렸",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "라",
+                "마"
+              ]
+            },
+            "future": {
+              "ko": "버릴 거예요",
+              "roman": "beoril geoyeyo",
+              "syllables": [
+                "버",
+                "릴",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "라",
+                "마"
+              ]
+            }
+          }
+        },
+        {
+          "id": "tidy",
+          "pack": 7,
+          "emoji": "📦",
+          "ko": "정리해요",
+          "roman": "jeongnihaeyo",
+          "motionTemplate": "TIDY_BOX",
+          "prop": "box",
+          "mean": {
+            "ko": "방을 정리해요",
+            "en": "tidy up",
+            "ja": "片づける",
+            "zh": "整理",
+            "vi": "sắp xếp gọn",
+            "id": "merapikan",
+            "es": "ordenar"
+          },
+          "distractorIds": [
+            "clean",
+            "wipe",
+            "dishes"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "정리해요",
+              "roman": "jeongnihaeyo",
+              "syllables": [
+                "정",
+                "리",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "기",
+                "니"
+              ]
+            },
+            "past": {
+              "ko": "정리했어요",
+              "roman": "jeongnihaesseoyo",
+              "syllables": [
+                "정",
+                "리",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "기",
+                "니"
+              ]
+            },
+            "future": {
+              "ko": "정리할 거예요",
+              "roman": "jeongnihal geoyeyo",
+              "syllables": [
+                "정",
+                "리",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "기",
+                "니"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "emoji": "💛",
+      "color": "#f43f5e",
+      "title": [
+        "감정·건강",
+        "Feelings & Health",
+        "気持ち・健康",
+        "情绪·健康",
+        "Cảm xúc · Sức khỏe",
+        "Perasaan · Kesehatan",
+        "Emociones · Salud"
+      ],
+      "subtitle": [
+        "울고 웃고 아파요 — 몸과 마음을 말해요!",
+        "Cry, get angry and rest — talk about body and heart!",
+        "泣いて、怒って、休む — 心と体を言葉にしよう！",
+        "哭一哭、生生气、休息一下——说出身体和心情！",
+        "Khóc, giận và nghỉ ngơi — nói về cơ thể và trái tim!",
+        "Menangis, marah, dan istirahat — bicarakan tubuh dan hati!",
+        "Llorar, enojarse y descansar — ¡habla de tu cuerpo y tu corazón!"
+      ],
+      "verbs": [
+        {
+          "id": "cry",
+          "pack": 8,
+          "emoji": "😢",
+          "ko": "울어요",
+          "roman": "ureoyo",
+          "motionTemplate": "CRY_SOB",
+          "prop": "none",
+          "mean": {
+            "ko": "슬퍼서 울어요",
+            "en": "cry",
+            "ja": "泣く",
+            "zh": "哭",
+            "vi": "khóc",
+            "id": "menangis",
+            "es": "llorar"
+          },
+          "distractorIds": [
+            "angry",
+            "sick",
+            "rest"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "울어요",
+              "roman": "ureoyo",
+              "syllables": [
+                "울",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "마",
+                "바"
+              ]
+            },
+            "past": {
+              "ko": "울었어요",
+              "roman": "ureosseoyo",
+              "syllables": [
+                "울",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "마",
+                "바"
+              ]
+            },
+            "future": {
+              "ko": "울 거예요",
+              "roman": "ul geoyeyo",
+              "syllables": [
+                "울",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                1
+              ],
+              "blockDistractors": [
+                "마",
+                "바"
+              ]
+            }
+          }
+        },
+        {
+          "id": "angry",
+          "pack": 8,
+          "emoji": "😠",
+          "ko": "화나요",
+          "roman": "hwanayo",
+          "motionTemplate": "ANGRY_STOMP",
+          "prop": "none",
+          "mean": {
+            "ko": "화가 나요",
+            "en": "get angry",
+            "ja": "怒る",
+            "zh": "生气",
+            "vi": "tức giận",
+            "id": "marah",
+            "es": "enojarse"
+          },
+          "distractorIds": [
+            "sick",
+            "rest",
+            "take_medicine"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "화나요",
+              "roman": "hwanayo",
+              "syllables": [
+                "화",
+                "나",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "부",
+                "수"
+              ]
+            },
+            "past": {
+              "ko": "화났어요",
+              "roman": "hwanasseoyo",
+              "syllables": [
+                "화",
+                "났",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "부",
+                "수"
+              ]
+            },
+            "future": {
+              "ko": "화날 거예요",
+              "roman": "hwanal geoyeyo",
+              "syllables": [
+                "화",
+                "날",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "부",
+                "수"
+              ]
+            }
+          }
+        },
+        {
+          "id": "sick",
+          "pack": 8,
+          "emoji": "🤒",
+          "ko": "아파요",
+          "roman": "apayo",
+          "motionTemplate": "HURT_HOLD",
+          "prop": "none",
+          "mean": {
+            "ko": "몸이 아파요",
+            "en": "be sick",
+            "ja": "体が痛い",
+            "zh": "生病",
+            "vi": "bị đau",
+            "id": "sakit",
+            "es": "estar enfermo"
+          },
+          "distractorIds": [
+            "rest",
+            "take_medicine",
+            "cough"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "아파요",
+              "roman": "apayo",
+              "syllables": [
+                "아",
+                "파",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "루",
+                "무"
+              ]
+            },
+            "past": {
+              "ko": "아팠어요",
+              "roman": "apasseoyo",
+              "syllables": [
+                "아",
+                "팠",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "루",
+                "무"
+              ]
+            },
+            "future": {
+              "ko": "아플 거예요",
+              "roman": "apeul geoyeyo",
+              "syllables": [
+                "아",
+                "플",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "루",
+                "무"
+              ]
+            }
+          }
+        },
+        {
+          "id": "rest",
+          "pack": 8,
+          "emoji": "😌",
+          "ko": "쉬어요",
+          "roman": "swieoyo",
+          "motionTemplate": "REST_FAN",
+          "prop": "towel",
+          "mean": {
+            "ko": "잠깐 쉬어요",
+            "en": "rest",
+            "ja": "休む",
+            "zh": "休息",
+            "vi": "nghỉ ngơi",
+            "id": "beristirahat",
+            "es": "descansar"
+          },
+          "distractorIds": [
+            "take_medicine",
+            "cough",
+            "cry"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "쉬어요",
+              "roman": "swieoyo",
+              "syllables": [
+                "쉬",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "구",
+                "누"
+              ]
+            },
+            "past": {
+              "ko": "쉬었어요",
+              "roman": "swieosseoyo",
+              "syllables": [
+                "쉬",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "구",
+                "누"
+              ]
+            },
+            "future": {
+              "ko": "쉴 거예요",
+              "roman": "swil geoyeyo",
+              "syllables": [
+                "쉴",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                1
+              ],
+              "blockDistractors": [
+                "구",
+                "누"
+              ]
+            }
+          }
+        },
+        {
+          "id": "take_medicine",
+          "pack": 8,
+          "emoji": "💊",
+          "ko": "약 먹어요",
+          "roman": "yak meogeoyo",
+          "motionTemplate": "TAKE_MED",
+          "prop": "pill",
+          "mean": {
+            "ko": "약을 먹어요",
+            "en": "take medicine",
+            "ja": "薬を飲む",
+            "zh": "吃药",
+            "vi": "uống thuốc",
+            "id": "minum obat",
+            "es": "tomar medicina"
+          },
+          "distractorIds": [
+            "cough",
+            "cry",
+            "angry"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "약 먹어요",
+              "roman": "yak meogeoyo",
+              "syllables": [
+                "약",
+                "먹",
+                "어",
+                "요"
+              ],
+              "breaks": [
+                1
+              ],
+              "blockDistractors": [
+                "래",
+                "배"
+              ]
+            },
+            "past": {
+              "ko": "약 먹었어요",
+              "roman": "yak meogeosseoyo",
+              "syllables": [
+                "약",
+                "먹",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [
+                1
+              ],
+              "blockDistractors": [
+                "래",
+                "배"
+              ]
+            },
+            "future": {
+              "ko": "약 먹을 거예요",
+              "roman": "yak meogeul geoyeyo",
+              "syllables": [
+                "약",
+                "먹",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                1,
+                3
+              ],
+              "blockDistractors": [
+                "래",
+                "배"
+              ]
+            }
+          }
+        },
+        {
+          "id": "cough",
+          "pack": 8,
+          "emoji": "😷",
+          "ko": "기침해요",
+          "roman": "gichimhaeyo",
+          "motionTemplate": "COUGH_COVER",
+          "prop": "none",
+          "mean": {
+            "ko": "콜록콜록 기침해요",
+            "en": "cough",
+            "ja": "せきをする",
+            "zh": "咳嗽",
+            "vi": "ho",
+            "id": "batuk",
+            "es": "toser"
+          },
+          "distractorIds": [
+            "cry",
+            "angry",
+            "sick"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "기침해요",
+              "roman": "gichimhaeyo",
+              "syllables": [
+                "기",
+                "침",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "하",
+                "고"
+              ]
+            },
+            "past": {
+              "ko": "기침했어요",
+              "roman": "gichimhaesseoyo",
+              "syllables": [
+                "기",
+                "침",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "하",
+                "고"
+              ]
+            },
+            "future": {
+              "ko": "기침할 거예요",
+              "roman": "gichimhal geoyeyo",
+              "syllables": [
+                "기",
+                "침",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "하",
+                "고"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "emoji": "🎨",
+      "color": "#8b5cf6",
+      "title": [
+        "취미·운동",
+        "Hobbies & Sports",
+        "趣味・運動",
+        "爱好·运动",
+        "Sở thích · Thể thao",
+        "Hobi · Olahraga",
+        "Aficiones · Deporte"
+      ],
+      "subtitle": [
+        "노래하고 춤추고 수영해요 — 신나게 놀아요!",
+        "Sing, dance and swim — let’s have fun!",
+        "歌って、踊って、泳ぐ — 楽しく遊ぼう！",
+        "唱歌、跳舞、游泳——开心地玩吧！",
+        "Hát, nhảy và bơi — chơi thật vui nào!",
+        "Bernyanyi, menari, dan berenang — bermain dengan seru!",
+        "Cantar, bailar y nadar — ¡a divertirse!"
+      ],
+      "verbs": [
+        {
+          "id": "sing",
+          "pack": 9,
+          "emoji": "🎤",
+          "ko": "노래해요",
+          "roman": "noraehaeyo",
+          "motionTemplate": "SING_MIC",
+          "prop": "mic",
+          "mean": {
+            "ko": "노래를 불러요",
+            "en": "sing",
+            "ja": "歌う",
+            "zh": "唱歌",
+            "vi": "hát",
+            "id": "bernyanyi",
+            "es": "cantar"
+          },
+          "distractorIds": [
+            "dance",
+            "take_photo",
+            "draw"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "노래해요",
+              "roman": "noraehaeyo",
+              "syllables": [
+                "노",
+                "래",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "파",
+                "하"
+              ]
+            },
+            "past": {
+              "ko": "노래했어요",
+              "roman": "noraehaesseoyo",
+              "syllables": [
+                "노",
+                "래",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "파",
+                "하"
+              ]
+            },
+            "future": {
+              "ko": "노래할 거예요",
+              "roman": "noraehal geoyeyo",
+              "syllables": [
+                "노",
+                "래",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "파",
+                "하"
+              ]
+            }
+          }
+        },
+        {
+          "id": "dance",
+          "pack": 9,
+          "emoji": "💃",
+          "ko": "춤춰요",
+          "roman": "chumchwoyo",
+          "motionTemplate": "DANCE_GROOVE",
+          "prop": "none",
+          "mean": {
+            "ko": "춤을 춰요",
+            "en": "dance",
+            "ja": "踊る",
+            "zh": "跳舞",
+            "vi": "nhảy múa",
+            "id": "menari",
+            "es": "bailar"
+          },
+          "distractorIds": [
+            "take_photo",
+            "draw",
+            "swim"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "춤춰요",
+              "roman": "chumchwoyo",
+              "syllables": [
+                "춤",
+                "춰",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "하",
+                "고"
+              ]
+            },
+            "past": {
+              "ko": "춤췄어요",
+              "roman": "chumchwosseoyo",
+              "syllables": [
+                "춤",
+                "췄",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "하",
+                "고"
+              ]
+            },
+            "future": {
+              "ko": "춤출 거예요",
+              "roman": "chumchul geoyeyo",
+              "syllables": [
+                "춤",
+                "출",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "하",
+                "고"
+              ]
+            }
+          }
+        },
+        {
+          "id": "take_photo",
+          "pack": 9,
+          "emoji": "📷",
+          "ko": "찍어요",
+          "roman": "jjigeoyo",
+          "motionTemplate": "TAKE_PHOTO",
+          "prop": "camera",
+          "mean": {
+            "ko": "사진을 찍어요",
+            "en": "take a photo",
+            "ja": "写真を撮る",
+            "zh": "拍照",
+            "vi": "chụp ảnh",
+            "id": "memotret",
+            "es": "tomar una foto"
+          },
+          "distractorIds": [
+            "draw",
+            "swim",
+            "play"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "찍어요",
+              "roman": "jjigeoyo",
+              "syllables": [
+                "찍",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "모",
+                "보"
+              ]
+            },
+            "past": {
+              "ko": "찍었어요",
+              "roman": "jjigeosseoyo",
+              "syllables": [
+                "찍",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "모",
+                "보"
+              ]
+            },
+            "future": {
+              "ko": "찍을 거예요",
+              "roman": "jjigeul geoyeyo",
+              "syllables": [
+                "찍",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "모",
+                "보"
+              ]
+            }
+          }
+        },
+        {
+          "id": "draw",
+          "pack": 9,
+          "emoji": "🎨",
+          "ko": "그려요",
+          "roman": "geuryeoyo",
+          "motionTemplate": "DRAW_BRUSH",
+          "prop": "brush",
+          "mean": {
+            "ko": "그림을 그려요",
+            "en": "draw",
+            "ja": "絵を描く",
+            "zh": "画画",
+            "vi": "vẽ",
+            "id": "menggambar",
+            "es": "dibujar"
+          },
+          "distractorIds": [
+            "swim",
+            "play",
+            "sing"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "그려요",
+              "roman": "geuryeoyo",
+              "syllables": [
+                "그",
+                "려",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "이",
+                "지"
+              ]
+            },
+            "past": {
+              "ko": "그렸어요",
+              "roman": "geuryeosseoyo",
+              "syllables": [
+                "그",
+                "렸",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "이",
+                "지"
+              ]
+            },
+            "future": {
+              "ko": "그릴 거예요",
+              "roman": "geuril geoyeyo",
+              "syllables": [
+                "그",
+                "릴",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "이",
+                "지"
+              ]
+            }
+          }
+        },
+        {
+          "id": "swim",
+          "pack": 9,
+          "emoji": "🏊",
+          "ko": "수영해요",
+          "roman": "suyeonghaeyo",
+          "motionTemplate": "SWIM_STROKE",
+          "prop": "none",
+          "mean": {
+            "ko": "물에서 수영해요",
+            "en": "swim",
+            "ja": "泳ぐ",
+            "zh": "游泳",
+            "vi": "bơi",
+            "id": "berenang",
+            "es": "nadar"
+          },
+          "distractorIds": [
+            "play",
+            "sing",
+            "dance"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "수영해요",
+              "roman": "suyeonghaeyo",
+              "syllables": [
+                "수",
+                "영",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "기",
+                "니"
+              ]
+            },
+            "past": {
+              "ko": "수영했어요",
+              "roman": "suyeonghaesseoyo",
+              "syllables": [
+                "수",
+                "영",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "기",
+                "니"
+              ]
+            },
+            "future": {
+              "ko": "수영할 거예요",
+              "roman": "suyeonghal geoyeyo",
+              "syllables": [
+                "수",
+                "영",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "기",
+                "니"
+              ]
+            }
+          }
+        },
+        {
+          "id": "play",
+          "pack": 9,
+          "emoji": "⚽",
+          "ko": "놀아요",
+          "roman": "norayo",
+          "motionTemplate": "PLAY_BALL",
+          "prop": "ball",
+          "mean": {
+            "ko": "친구와 놀아요",
+            "en": "play",
+            "ja": "遊ぶ",
+            "zh": "玩",
+            "vi": "chơi",
+            "id": "bermain",
+            "es": "jugar"
+          },
+          "distractorIds": [
+            "sing",
+            "dance",
+            "take_photo"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "놀아요",
+              "roman": "norayo",
+              "syllables": [
+                "놀",
+                "아",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "노",
+                "도"
+              ]
+            },
+            "past": {
+              "ko": "놀았어요",
+              "roman": "norasseoyo",
+              "syllables": [
+                "놀",
+                "았",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "노",
+                "도"
+              ]
+            },
+            "future": {
+              "ko": "놀 거예요",
+              "roman": "nol geoyeyo",
+              "syllables": [
+                "놀",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                1
+              ],
+              "blockDistractors": [
+                "노",
+                "도"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "emoji": "🚌",
+      "color": "#14b8a6",
+      "title": [
+        "교통·약속",
+        "Transport & Plans",
+        "交通・約束",
+        "交通·约定",
+        "Giao thông · Hẹn gặp",
+        "Transportasi · Janji",
+        "Transporte · Planes"
+      ],
+      "subtitle": [
+        "타고 내리고 기다려요 — 늦지 않게 출발!",
+        "Ride, get off and wait — leave on time!",
+        "乗って、降りて、待つ — 遅れないように出発！",
+        "上车、下车、等一等——准时出发！",
+        "Lên xe, xuống xe và đợi — khởi hành đúng giờ!",
+        "Naik, turun, dan menunggu — berangkat tepat waktu!",
+        "Subir, bajarse y esperar — ¡sal a tiempo!"
+      ],
+      "verbs": [
+        {
+          "id": "ride",
+          "pack": 10,
+          "emoji": "🚌",
+          "ko": "타요",
+          "roman": "tayo",
+          "motionTemplate": "BOARD_RIDE",
+          "prop": "none",
+          "mean": {
+            "ko": "버스를 타요",
+            "en": "ride",
+            "ja": "乗る",
+            "zh": "乘坐",
+            "vi": "lên xe",
+            "id": "naik",
+            "es": "subir"
+          },
+          "distractorIds": [
+            "get_off",
+            "wait",
+            "late"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "타요",
+              "roman": "tayo",
+              "syllables": [
+                "타",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "루",
+                "무"
+              ]
+            },
+            "past": {
+              "ko": "탔어요",
+              "roman": "tasseoyo",
+              "syllables": [
+                "탔",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "루",
+                "무"
+              ]
+            },
+            "future": {
+              "ko": "탈 거예요",
+              "roman": "tal geoyeyo",
+              "syllables": [
+                "탈",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                1
+              ],
+              "blockDistractors": [
+                "루",
+                "무"
+              ]
+            }
+          }
+        },
+        {
+          "id": "get_off",
+          "pack": 10,
+          "emoji": "🚏",
+          "ko": "내려요",
+          "roman": "naeryeoyo",
+          "motionTemplate": "STEP_DOWN",
+          "prop": "none",
+          "mean": {
+            "ko": "버스에서 내려요",
+            "en": "get off",
+            "ja": "降りる",
+            "zh": "下车",
+            "vi": "xuống xe",
+            "id": "turun",
+            "es": "bajarse"
+          },
+          "distractorIds": [
+            "wait",
+            "late",
+            "arrive"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "내려요",
+              "roman": "naeryeoyo",
+              "syllables": [
+                "내",
+                "려",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "하",
+                "고"
+              ]
+            },
+            "past": {
+              "ko": "내렸어요",
+              "roman": "naeryeosseoyo",
+              "syllables": [
+                "내",
+                "렸",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "하",
+                "고"
+              ]
+            },
+            "future": {
+              "ko": "내릴 거예요",
+              "roman": "naeril geoyeyo",
+              "syllables": [
+                "내",
+                "릴",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "하",
+                "고"
+              ]
+            }
+          }
+        },
+        {
+          "id": "wait",
+          "pack": 10,
+          "emoji": "⏳",
+          "ko": "기다려요",
+          "roman": "gidaryeoyo",
+          "motionTemplate": "WAIT_PATIENT",
+          "prop": "none",
+          "mean": {
+            "ko": "버스를 기다려요",
+            "en": "wait",
+            "ja": "待つ",
+            "zh": "等待",
+            "vi": "đợi",
+            "id": "menunggu",
+            "es": "esperar"
+          },
+          "distractorIds": [
+            "late",
+            "arrive",
+            "depart"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "기다려요",
+              "roman": "gidaryeoyo",
+              "syllables": [
+                "기",
+                "다",
+                "려",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "하",
+                "고"
+              ]
+            },
+            "past": {
+              "ko": "기다렸어요",
+              "roman": "gidaryeosseoyo",
+              "syllables": [
+                "기",
+                "다",
+                "렸",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "하",
+                "고"
+              ]
+            },
+            "future": {
+              "ko": "기다릴 거예요",
+              "roman": "gidaril geoyeyo",
+              "syllables": [
+                "기",
+                "다",
+                "릴",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "하",
+                "고"
+              ]
+            }
+          }
+        },
+        {
+          "id": "late",
+          "pack": 10,
+          "emoji": "⏰",
+          "ko": "늦어요",
+          "roman": "neujeoyo",
+          "motionTemplate": "HURRY_RUN",
+          "prop": "phone",
+          "mean": {
+            "ko": "약속에 늦어요",
+            "en": "be late",
+            "ja": "遅れる",
+            "zh": "迟到",
+            "vi": "đi muộn",
+            "id": "terlambat",
+            "es": "llegar tarde"
+          },
+          "distractorIds": [
+            "arrive",
+            "depart",
+            "ride"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "늦어요",
+              "roman": "neujeoyo",
+              "syllables": [
+                "늦",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "나",
+                "다"
+              ]
+            },
+            "past": {
+              "ko": "늦었어요",
+              "roman": "neujeosseoyo",
+              "syllables": [
+                "늦",
+                "었",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "나",
+                "다"
+              ]
+            },
+            "future": {
+              "ko": "늦을 거예요",
+              "roman": "neujeul geoyeyo",
+              "syllables": [
+                "늦",
+                "을",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                2
+              ],
+              "blockDistractors": [
+                "나",
+                "다"
+              ]
+            }
+          }
+        },
+        {
+          "id": "arrive",
+          "pack": 10,
+          "emoji": "📍",
+          "ko": "도착해요",
+          "roman": "dochakhaeyo",
+          "motionTemplate": "ARRIVE_PHEW",
+          "prop": "towel",
+          "mean": {
+            "ko": "목적지에 도착해요",
+            "en": "arrive",
+            "ja": "到着する",
+            "zh": "到达",
+            "vi": "đến nơi",
+            "id": "tiba",
+            "es": "llegar"
+          },
+          "distractorIds": [
+            "depart",
+            "ride",
+            "get_off"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "도착해요",
+              "roman": "dochakhaeyo",
+              "syllables": [
+                "도",
+                "착",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "새",
+                "개"
+              ]
+            },
+            "past": {
+              "ko": "도착했어요",
+              "roman": "dochakhaesseoyo",
+              "syllables": [
+                "도",
+                "착",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "새",
+                "개"
+              ]
+            },
+            "future": {
+              "ko": "도착할 거예요",
+              "roman": "dochakhal geoyeyo",
+              "syllables": [
+                "도",
+                "착",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "새",
+                "개"
+              ]
+            }
+          }
+        },
+        {
+          "id": "depart",
+          "pack": 10,
+          "emoji": "🚦",
+          "ko": "출발해요",
+          "roman": "chulbalhaeyo",
+          "motionTemplate": "DEPART_SIGNAL",
+          "prop": "none",
+          "mean": {
+            "ko": "지금 출발해요",
+            "en": "depart",
+            "ja": "出発する",
+            "zh": "出发",
+            "vi": "khởi hành",
+            "id": "berangkat",
+            "es": "partir"
+          },
+          "distractorIds": [
+            "ride",
+            "get_off",
+            "wait"
+          ],
+          "tenses": {
+            "present": {
+              "ko": "출발해요",
+              "roman": "chulbalhaeyo",
+              "syllables": [
+                "출",
+                "발",
+                "해",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "도",
+                "로"
+              ]
+            },
+            "past": {
+              "ko": "출발했어요",
+              "roman": "chulbalhaesseoyo",
+              "syllables": [
+                "출",
+                "발",
+                "했",
+                "어",
+                "요"
+              ],
+              "breaks": [],
+              "blockDistractors": [
+                "도",
+                "로"
+              ]
+            },
+            "future": {
+              "ko": "출발할 거예요",
+              "roman": "chulbalhal geoyeyo",
+              "syllables": [
+                "출",
+                "발",
+                "할",
+                "거",
+                "예",
+                "요"
+              ],
+              "breaks": [
+                3
+              ],
+              "blockDistractors": [
+                "도",
+                "로"
+              ]
+            }
+          }
         }
       ]
     }

@@ -138,17 +138,21 @@ python3 -m http.server 8890
 
 ---
 
-## 🎬 제자리 동사 액션 챌린지 (`#/verbs`) — 3팩 18동사 · verbs.json 확장형
+## 🎬 제자리 동사 액션 챌린지 (`#/verbs`) — 10팩 60동사 × 3시제 = 180표현 · verbs.json v2 확장형
 
 걷기 0! 3D 아바타가 제자리에서 **재사용 모션 템플릿 + 소품 교체**로 동사를 보여 주고, 7살도 바로 따라 하는 4단계 루프입니다.
 
 1. **👀 보고 👂 들어요** — 0.75x 성우가 동사를 말하며 아바타가 동작 + 소품을 보여 줍니다.
-2. **👀 보고 👆 골라요** — 아바타가 소리 없이 동작을 다시 보여 주면, 한국어 동사 칩 3개 중 하나를 탭합니다.
-3. **🧩 눌러서 순서대로 만들어요** — 섞인 음절 블록(예: 먹·어·요 + 방해 2개)을 탭해 빛나는 칸에 순서대로 놓습니다. 틀리면 맞는 블록이 자동으로 빛납니다.
+2. **👀 보고 👆 골라요** — 아바타가 소리 없이 동작을 다시 보여 주면, 선택한 시제의 한국어 동사 칩 3개 중 하나를 탭합니다.
+3. **🧩 눌러서 순서대로 만들어요** — 섞인 음절 블록(예: 먹·어·요 + 방해 2개)을 탭해 빛나는 칸에 순서대로 놓습니다. 시제를 바꾸면 블록도 즉시 `먹었어요` / `먹을 거예요`로 바뀝니다.
 4. **🎤 듣고 따라 말해요** — 0.75x 듣고 마이크로 따라 말합니다. 2번 시도 후에는 `[0.75배속 듣고 넘어가기 ✓]`가 열려 막히지 않습니다.
 
-- **순차 잠금 해제**: 1팩 아침 루틴 → 2팩 움직임·외출 → 3팩 전화·대화. 진행률은 `localStorage` `mm3d_verbs_progress_v1`에 저장되고, 따라 말하기 횟수는 `kcf.shadow_practice.v1`에 익명 누적되어 말문클릭 학습 카드가 읽습니다.
-- **동사·팩 추가는 JSON 한 줄** — `js/data/verbs.json`에 객체 하나를 추가하면 코드 수정 없이 팩 선택·순차 해제·축하 화면이 자동으로 늘어납니다. 스키마와 16개 모션 템플릿 목록은 `verbs.json`의 `_docs` 참고.
-  - 16개 템플릿: `HOLD_TO_MOUTH` · `SLEEP_REST` · `RUN_IN_PLACE` · `WALK_IN_PLACE` · `SIT_DOWN` · `STAND_WAVE` · `CALL_PHONE` · `ANSWER_PHONE` · `STUDY_READ` · `HAPPY_LAUGH` · `SPLASH_WASH` · `DRESS_UP` · `PAY_BUY` · `WAVE_HELLO` · `TALK_SPEAK` · `TALK_ASK`
-  - **4팩 추가 예시**: `js/data/verbs.json` → `packs` 배열 끝에 `{ "id": 4, "emoji": "🎵", "color": "#a78bfa", "title": [7개국어], "subtitle": [7개국어], "verbs": [6개 동사 객체] }`를 넣으면 3팩 완료 시 4팩이 자동으로 열립니다.
-  - 구현 파일: `js/screens/verbs.js`(화면·진행률·음성), `js/three/avatar.js`의 `playTemplate(template, prop)` / `TPL_ANIMS`, `css/style.css`의 `vb-*`(동사 UI) · `verb-entry`(홈 카드).
+- **⏪🕒⏩ 시제 스위치**: 상단 큰 3버튼 **`지금 (현재)` · `어제 ⏪ (과거)` · `내일 ⏩ (미래)`** — 단어·로마자·보기·음절 블록·따라 말하기가 전부 선택 시제로 자동 전환되고, 과거는 세피아 톤 + `📅 어제` 배지, 미래는 민트/하늘 톤 + `⏩ 내일` 배지가 붙습니다. (60동사 × 3시제 = 180표현)
+- **10팩 구성** (각 6동사): 1 아침 루틴 · 2 움직임·외출 · 3 전화·대화 · 4 요리·식사 · 5 쇼핑·계산 · 6 학교·공부 · 7 집안일 · 8 감정·건강 · 9 취미·운동 · 10 교통·약속.
+- **🎁 무료 오픈(결제 없음)**: **1팩은 로그인 없이 100% 무료**. 1팩 완료 화면의 **[🔐 구글 1초 로그인으로 내 도장·기록 저장하기]** 카드나 잠긴 2~10팩 클릭 시 뜨는 안내 모달에서 **무료 구글 로그인(가입) 1번**으로 2~10팩 60동사·180표현이 전부 열리고, 진행도·`shadowAttempts`·`verbStats`가 계정(`malmun_verbs_progress/{uid}`)에 귀속·저장됩니다. (`나중에 하기` 보조 링크 있음 · Firebase Auth 팝업이 막히면 리다이렉트로 자동 전환)
+- **진행률 저장**: `localStorage` `mm3d_verbs_progress_v1` — `{ unlocked, completed, verbs, tenseVerbs:{present:{},past:{},future:{}} }`. 선택 시제는 `mm3d_verbs_tense_v1`.
+- **학습 통계 브리지**: `kcf.shadow_practice.v1` 의 기존 `shadowAttempts/shadowPassed/lastShadowAt` 3필드는 그대로 두고 `verbStats: { totalCompleted, totalVerbs: 60, packsCompleted, byTense: { present:{done,total}, past:{done,total}, future:{done,total} }, updatedAt }` 를 함께 저장합니다. `classroom-bridge.js`의 교실 스탬프 페이로드에도 `verbStats`가 포함됩니다. (`korean-click-flow` 저장소는 수정하지 않음)
+- **동사·팩 추가는 JSON 한 줄** — `js/data/verbs.json`(schemaVersion 2)에 객체 하나를 추가하면 코드 수정 없이 동작합니다. `_docs`에 스키마·템플릿·소품 목록을 정리했고, 새 시제 3형태마다 `syllables`·`breaks`·`blockDistractors`·`roman`을 가집니다.
+  - **모션 템플릿 57종**(기존 16 + 신규 41): `HOLD_TO_MOUTH` · `SLEEP_REST` · `RUN_IN_PLACE` · `WALK_IN_PLACE` · `SIT_DOWN` · `STAND_WAVE` · `CALL_PHONE` · `ANSWER_PHONE` · `STUDY_READ` · `HAPPY_LAUGH` · `SPLASH_WASH` · `DRESS_UP` · `PAY_BUY` · `WAVE_HELLO` · `TALK_SPEAK` · `TALK_ASK` + `COOK_STIR` · `CHOP_CUT` · `PAN_FLIP` · `BOIL_POT` · `ORDER_CALL` · `POINT_PICK` · `TRY_ON` · `TRY_SHOE` · `SELL_GIVE` · `SWAP_GIVE` · `PACK_BAG` · `STUDY_DESK` · `WRITE_BOARD` · `RAISE_ANSWER` · `MEMORIZE_TAP` · `PRESENT_TALK` · `LEARN_NOD` · `SWEEP_BROOM` · `WIPE_CLOTH` · `WASH_DISH` · `HANG_LAUNDRY` · `THROW_TRASH` · `TIDY_BOX` · `CRY_SOB` · `ANGRY_STOMP` · `HURT_HOLD` · `REST_FAN` · `TAKE_MED` · `COUGH_COVER` · `SING_MIC` · `DANCE_GROOVE` · `TAKE_PHOTO` · `DRAW_BRUSH` · `SWIM_STROKE` · `PLAY_BALL` · `BOARD_RIDE` · `STEP_DOWN` · `WAIT_PATIENT` · `HURRY_RUN` · `ARRIVE_PHEW` · `DEPART_SIGNAL`
+  - **자동 감사 테스트**: `node tests/verbs-audit.mjs` (10팩 60동사 · 180표현 · 중복 0 · 불규칙 활용 전수 · 로마자 · EN 한글 누출 0 · 결제 문구 0 · 모션/소품 존재 검사)
+  - 구현 파일: `js/screens/verbs.js`(화면·시제·진행률·무료 로그인 게이트), `js/three/avatar.js`(`TPL_ANIMS`/`TPL_META`/`playTemplate`), `js/core/auth.js`(playon-academy Google 로그인), `js/core/verb-account.js`(Firestore REST 저장), `js/core/classroom-bridge.js`(verbStats 브리지), `css/style.css`의 `vb-*`(동사 UI) · `verb-entry`(홈 카드).
