@@ -3,8 +3,8 @@
 // · HTML·CSS·JS(앱 껍데기)는 항상 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시 사용.
 //   (2026-12-20 more1: 옛 캐시가 폰에 남아 새 배포가 늦게 보이던 문제를 막기 위해 network-first로 전환)
 // · 나머지 요청(이미지 등)은 서비스 워커가 가로채지 않습니다.
-const VERSION = 'malmun3d-v29-2026-12-22-salon15';
-const V = '20261222-salon15';
+const VERSION = 'malmun3d-v30-2026-12-22-rest15';
+const V = '20261222-rest15';
 const CORE = [
   './',
   './index.html',
@@ -29,6 +29,14 @@ const CORE = [
   `./js/three/salon.js?v=${V}`,
   `./js/screens/salon.js?v=${V}`,
   `./js/screens/salon-broadcast.js?v=${V}`,
+  `./js/data/restaurant.js?v=${V}`,
+  `./js/core/restaurant-live.js?v=${V}`,
+  `./js/core/restaurant-map.js?v=${V}`,
+  `./js/three/restaurant.js?v=${V}`,
+  `./js/screens/restaurant.js?v=${V}`,
+  `./js/screens/restaurant-broadcast.js?v=${V}`,
+  `./js/core/ref-tag.js?v=${V}`,
+  `./assets/restaurant-hero.jpg`,
   `./js/data/places.js?v=${V}`,
   `./js/data/twentyq.js?v=${V}`,
   `./js/core/twentyq-engine.js?v=${V}`,

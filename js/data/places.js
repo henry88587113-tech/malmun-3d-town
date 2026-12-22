@@ -23,7 +23,8 @@ export const PLACES = [
   },
   {
     id: 'restaurant', emoji: '🍽️', nameKey: 'place.restaurant', descKey: 'place.restaurantD',
-    img: 'assets/restaurant-hero.jpg', status: 'preview', color: '#b23a2e',
+    img: 'assets/restaurant-hero.jpg', status: 'live', route: '#/restaurant', isNew: true, color: '#b23a2e', createHidden: true,
+    scenes: ['3D 미로 식당 5구역', '문 5개 · 미니게임 5종', '16:9 실시간 중계화면'],
   },
   {
     id: 'airport', emoji: '✈️', nameKey: 'place.airport', descKey: 'place.airportD',

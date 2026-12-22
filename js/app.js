@@ -8,9 +8,12 @@ import { mountQuizOnly } from './screens/quizonly.js?v=20261222-overlapfix';
 import { mountVerbs } from './screens/verbs.js?v=20261222-overlapfix';
 import { mountSalon } from './screens/salon.js?v=20261222-salon15';
 import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-salon15';
+import { mountRestaurant } from './screens/restaurant.js?v=20261222-rest15';
+import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261222-rest15';
 import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq-hotfix';
 import { mountSpeak } from './screens/speak.js?v=20261222-speak1';
 import { closeModal } from './core/ui.js';
+import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261222-rest15';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
@@ -36,6 +39,8 @@ function parseHash() {
   if (path.match(/^\/quiz\/?$/)) return { name: 'quiz', query };
   if (path.match(/^\/verbs\/?$/)) return { name: 'verbs', query };
   if (path.match(/^\/salon-broadcast\/?$/)) return { name: 'salon-broadcast', query };
+  if (path.match(/^\/restaurant-broadcast\/?$/)) return { name: 'restaurant-broadcast', query };
+  if (path.match(/^\/restaurant\/?$/)) return { name: 'restaurant', query };
   if (path.match(/^\/twentyq\/?$/)) return { name: 'twentyq', query };
   if (path.match(/^\/speak\/?$/)) return { name: 'speak', query };
   if (path.match(/^\/salon\/?$/)) return { name: 'salon', query };
@@ -93,6 +98,21 @@ function render() {
       // 📺 미용실 미로 16:9 실시간 중계화면 (#/salon-broadcast)
       document.body.classList.remove('play-mode');
       const inst = mountSalonBroadcast(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      return;
+    }
+    else if (route.name === 'restaurant') {
+      // 🍽️ 식당 3D 미로형 방탈출 (#/restaurant · ?mode=battle · ?tournament=1)
+      document.body.classList.add('play-mode');
+      const inst = mountRestaurant(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      window.__restaurantPlay = inst;
+      return;
+    }
+    else if (route.name === 'restaurant-broadcast') {
+      // 📺 식당 미로 16:9 실시간 중계화면 (#/restaurant-broadcast)
+      document.body.classList.remove('play-mode');
+      const inst = mountRestaurantBroadcast(root, { rerender, query: route.query });
       cleanup = () => inst.cleanup();
       return;
     }
@@ -164,6 +184,9 @@ window.addEventListener('DOMContentLoaded', () => {});
 
 render();
 
+// 🏷️ 유입 꼬리표(?from= · ?ref=) 90일 기억 — 선택 기능 · 아주 가볍고 안전 (네트워크 전송 없음)
+try { captureRef(); } catch (_) {}
+
 // 부트 로딩 숨김
 setTimeout(() => {
   const b = document.getElementById('boot-loading');
@@ -180,4 +203,5 @@ window.__mm = {
   store,
   route: () => window.__mmRoute,
   goto(hash) { location.hash = hash; },
+  getRef() { try { return readRefTag(); } catch (_) { return ''; } },
 };

@@ -43,7 +43,7 @@ export function mountHome(root, { rerender }) {
         </div>
       </div>
       <div class="hero-scene-tags">
-        <span>${esc(t('place.salon'))}</span><span>${esc(t('place.cafe'))}</span><span>${esc(t('place.convenience'))}</span><span>${esc(t('place.hospital'))}</span><span>${esc(t('place.subway'))}</span>
+        <span>${esc(t('place.restaurant'))}</span><span>${esc(t('place.salon'))}</span><span>${esc(t('place.cafe'))}</span><span>${esc(t('place.convenience'))}</span><span>${esc(t('place.hospital'))}</span><span>${esc(t('place.subway'))}</span>
       </div>
     </section>
 
@@ -224,13 +224,16 @@ function placeCard(p, i) {
     : p.status === 'preview' ? `<span class="chip preview">${esc(t('home.preview'))}</span>` : `<span class="chip soon">${esc(t('home.soon'))}</span>`;
   const newChip = p.isNew ? `<span class="chip new" data-testid="${esc(p.id)}-new-chip">NEW</span>` : '';
   const go = p.status === 'live' ? t('home.enter') : p.status === 'preview' ? t('home.previewBtn') : t('home.soonBtn');
+  // 카드 제목 이모지 중복 방지 — 이름 키에 이미 이모지가 있으면(☕ 카페 탈출 · 💇 미용실 …) place.emoji 를 또 붙이지 않는다
+  const nm = t(p.nameKey);
+  const titleTxt = `${p.emoji && !/^\p{Extended_Pictographic}/u.test(nm) ? p.emoji + ' ' : ''}${nm}`;
   return `
     <div class="place-card ${p.status === 'live' ? 'live' : p.status} ${p.route ? 'salon-card' : ''}" data-place="${p.id}" data-testid="place-${p.id}" role="button" tabindex="0">
       <div class="ph" style="background-image:url('./${esc(p.img)}')"></div>
       <div class="shade"></div>
       <div class="pc-top">${statusChip}${newChip}</div>
       <div class="pc-body">
-        <h3>${esc(p.emoji ? p.emoji + ' ' : '')}${esc(t(p.nameKey))}</h3>
+        <h3>${esc(titleTxt)}</h3>
         <p>${esc(t(p.descKey))}</p>
         <div class="pc-actions">
           <span class="pc-go">${esc(go)}</span>

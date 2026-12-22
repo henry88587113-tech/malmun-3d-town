@@ -213,7 +213,7 @@ check('screen: 결과 카드에 대화 기록 포함', src.includes('data-testid
 
 // ---------- 7) sw.js · app.js ----------
 const sw = read('sw.js');
-check('sw.js: v28 twentyq-hotfix 캐시 버전', sw.includes("malmun3d-v28-2026-12-22-twentyq-hotfix"));
+check('sw.js: v30 rest15 캐시 버전', sw.includes("malmun3d-v30-2026-12-22-rest15"));
 check('sw.js: twentyq-ai.js 캐시 목록', sw.includes('twentyq-ai.js'));
 check('app.js: twentyq.js 캐시 버스터', read('js/app.js').includes("screens/twentyq.js?v=20261222-twentyq-hotfix"));
 
