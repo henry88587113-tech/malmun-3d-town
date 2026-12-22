@@ -12,6 +12,8 @@ import { mountRestaurant } from './screens/restaurant.js?v=20261222-rest15';
 import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261222-rest15';
 import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq-hotfix';
 import { mountSpeak } from './screens/speak.js?v=20261222-loop1';
+import { mountTopik } from './screens/topik.js?v=20261222-topik15';
+import { mountTopikBroadcast } from './screens/topik-broadcast.js?v=20261222-topik15';
 import { closeModal } from './core/ui.js';
 import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261222-rest15';
 import { getLang, t, esc } from './core/i18n.js';
@@ -38,6 +40,8 @@ function parseHash() {
   if (path.match(/^\/admin\/?$/)) return { name: 'admin', query };
   if (path.match(/^\/quiz\/?$/)) return { name: 'quiz', query };
   if (path.match(/^\/verbs\/?$/)) return { name: 'verbs', query };
+  if (path.match(/^\/topik-broadcast\/?$/)) return { name: 'topik-broadcast', query };
+  if (path.match(/^\/topik\/?$/)) return { name: 'topik', query };
   if (path.match(/^\/salon-broadcast\/?$/)) return { name: 'salon-broadcast', query };
   if (path.match(/^\/restaurant-broadcast\/?$/)) return { name: 'restaurant-broadcast', query };
   if (path.match(/^\/restaurant\/?$/)) return { name: 'restaurant', query };
@@ -86,6 +90,21 @@ function render() {
     else if (route.name === 'admin') { mountAdmin(root, { rerender }); cleanup = null; }
     else if (route.name === 'quiz') { document.body.classList.remove('play-mode'); cleanup = mountQuizOnly(root, { rerender, query: route.query }); return; }
     else if (route.name === 'verbs') { document.body.classList.remove('play-mode'); cleanup = mountVerbs(root, { rerender, query: route.query }); return; }
+    else if (route.name === 'topik') {
+      // 🏛️ TOPIK 실전 시험장 3D (#/topik · ?mode=battle · ?tournament=1)
+      document.body.classList.add('play-mode');
+      const inst = mountTopik(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      window.__topikPlay = inst;
+      return;
+    }
+    else if (route.name === 'topik-broadcast') {
+      // 📺 TOPIK 실전 시험장 16:9 실시간 중계화면 (#/topik-broadcast)
+      document.body.classList.remove('play-mode');
+      const inst = mountTopikBroadcast(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      return;
+    }
     else if (route.name === 'salon') {
       // 💇 미용실 3D 미로형 방탈출 (#/salon · ?mode=battle · ?tournament=1)
       document.body.classList.add('play-mode');

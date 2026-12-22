@@ -2,6 +2,11 @@
 // theme: 방(room).place 에 저장되는 테마 코드 (cafe | conv | hospital | subway) — 3D 빌더·문제은행과 1:1
 export const PLACES = [
   {
+    id: 'topik', emoji: '🏛️', nameKey: 'place.topik', descKey: 'place.topikD',
+    img: 'assets/topik-hero.svg', status: 'live', route: '#/topik', isNew: true, color: '#1d4e89', createHidden: true,
+    scenes: ['3D 시험장 · 수험표 → 듣기 5 → 읽기·빈칸 10', '실제 TOPIK I·II 문제 15개 · 7개국어', '예상/모의 급수 · 16:9 실시간 중계화면'],
+  },
+  {
     id: 'speak', emoji: '🎙️', nameKey: 'place.speak', descKey: 'place.speakD',
     img: 'assets/speak-hero.svg', status: 'live', route: '#/speak', isNew: true, color: '#0e7490', createHidden: true,
     scenes: ['무료 AI 대화 + 말로 바로 교정', '초보 기본 0.8x · 한국어/English', '말하기 성장 이력 · 스트릭 · 복습 노트'],

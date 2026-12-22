@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-label="TOPIK Real Exam Hall 3D">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8f3ff"/>
+      <stop offset="0.45" stop-color="#f7f1e3"/>
+      <stop offset="1" stop-color="#fdeccb"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf7ee"/>
+      <stop offset="1" stop-color="#eadfc9"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1e4c8"/>
+      <stop offset="1" stop-color="#dcc59b"/>
+    </linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e8f4ff"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe58a"/>
+      <stop offset="1" stop-color="#f0a52e"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#6b4a20" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="620" fill="url(#bg)"/>
+  <!-- sunlit window -->
+  <rect x="860" y="70" width="270" height="210" rx="16" fill="#bfe3ff" opacity="0.85"/>
+  <path d="M860 190h270M995 70v210" stroke="#ffffff" stroke-width="10"/>
+  <circle cx="1080" cy="120" r="34" fill="#fff3c4" opacity="0.95"/>
+  <!-- back wall -->
+  <rect x="60" y="60" width="760" height="300" rx="18" fill="url(#wall)" stroke="#e2d3b8" stroke-width="4"/>
+  <!-- whiteboard -->
+  <rect x="120" y="96" width="500" height="196" rx="12" fill="url(#board)" stroke="#c7d6e4" stroke-width="8"/>
+  <text x="146" y="150" font-family="Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-weight="900" font-size="40" fill="#1d4e89">🎧 듣기 구역 · LISTENING</text>
+  <rect x="146" y="172" width="448" height="7" rx="3.5" fill="#dbe6f0"/>
+  <rect x="146" y="196" width="360" height="12" rx="6" fill="#cbd8e6"/>
+  <rect x="146" y="222" width="410" height="12" rx="6" fill="#dbe4ee"/>
+  <rect x="146" y="248" width="300" height="12" rx="6" fill="#dbe4ee"/>
+  <!-- wall clock -->
+  <circle cx="700" cy="130" r="40" fill="#ffffff" stroke="#3b4250" stroke-width="8"/>
+  <path d="M700 130l0-24M700 130l18 10" stroke="#1d4e89" stroke-width="6" stroke-linecap="round"/>
+  <!-- floor -->
+  <path d="M0 360h1200v260H0z" fill="url(#floor)"/>
+  <path d="M0 430h1200M0 500h1200M0 570h1200" stroke="#c9b18a" stroke-width="4" opacity="0.5"/>
+  <path d="M160 360L60 620M400 360L360 620M640 360L660 620M880 360L950 620M1060 360L1180 620" stroke="#c9b18a" stroke-width="4" opacity="0.35"/>
+  <!-- podium -->
+  <g filter="url(#soft)">
+    <rect x="520" y="292" width="170" height="66" rx="10" fill="#f4f1e8" stroke="#c9b28a" stroke-width="5"/>
+    <rect x="512" y="284" width="186" height="16" rx="8" fill="#7fb6e8"/>
+    <rect x="530" y="326" width="150" height="14" rx="6" fill="#1d4e89" opacity="0.8"/>
+    <rect x="478" y="256" width="46" height="102" rx="8" fill="#4a5568"/>
+    <circle cx="501" cy="292" r="15" fill="#e2e8f0"/><circle cx="501" cy="328" r="10" fill="#e2e8f0"/>
+    <rect x="686" y="256" width="46" height="102" rx="8" fill="#4a5568"/>
+    <circle cx="709" cy="292" r="15" fill="#e2e8f0"/><circle cx="709" cy="328" r="10" fill="#e2e8f0"/>
+    <rect x="586" y="236" width="38" height="48" rx="8" fill="#f2c94c" stroke="#b8860b" stroke-width="4"/>
+    <text x="605" y="268" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-weight="900" font-size="20" fill="#7a4a12">🎫</text>
+  </g>
+  <!-- exam desks rows -->
+  <g filter="url(#soft)">
+    <g>
+      <rect x="140" y="424" width="180" height="22" rx="6" fill="#e7c78d" stroke="#b98a56" stroke-width="4"/>
+      <rect x="158" y="396" width="96" height="34" rx="6" fill="#ffffff" stroke="#c9d4e0" stroke-width="3"/>
+      <rect x="268" y="398" width="40" height="30" rx="4" fill="#f6d7d4"/>
+      <rect x="156" y="446" width="10" height="50" fill="#b98a56"/><rect x="294" y="446" width="10" height="50" fill="#b98a56"/>
+    </g>
+    <g>
+      <rect x="420" y="424" width="180" height="22" rx="6" fill="#e7c78d" stroke="#b98a56" stroke-width="4"/>
+      <rect x="438" y="396" width="96" height="34" rx="6" fill="#ffffff" stroke="#c9d4e0" stroke-width="3"/>
+      <rect x="548" y="398" width="40" height="30" rx="4" fill="#f6d7d4"/>
+      <rect x="436" y="446" width="10" height="50" fill="#b98a56"/><rect x="574" y="446" width="10" height="50" fill="#b98a56"/>
+    </g>
+    <g>
+      <rect x="700" y="424" width="180" height="22" rx="6" fill="#e7c78d" stroke="#b98a56" stroke-width="4"/>
+      <rect x="718" y="396" width="96" height="34" rx="6" fill="#ffffff" stroke="#c9d4e0" stroke-width="3"/>
+      <rect x="828" y="398" width="40" height="30" rx="4" fill="#f6d7d4"/>
+      <rect x="716" y="446" width="10" height="50" fill="#b98a56"/><rect x="854" y="446" width="10" height="50" fill="#b98a56"/>
+    </g>
+    <g opacity="0.93">
+      <rect x="280" y="512" width="200" height="24" rx="6" fill="#e7c78d" stroke="#b98a56" stroke-width="4"/>
+      <rect x="300" y="482" width="106" height="36" rx="6" fill="#ffffff" stroke="#c9d4e0" stroke-width="3"/>
+      <rect x="420" y="484" width="44" height="32" rx="4" fill="#f6d7d4"/>
+      <rect x="298" y="536" width="12" height="54" fill="#b98a56"/><rect x="450" y="536" width="12" height="54" fill="#b98a56"/>
+    </g>
+    <g opacity="0.93">
+      <rect x="620" y="512" width="200" height="24" rx="6" fill="#e7c78d" stroke="#b98a56" stroke-width="4"/>
+      <rect x="640" y="482" width="106" height="36" rx="6" fill="#ffffff" stroke="#c9d4e0" stroke-width="3"/>
+      <rect x="760" y="484" width="44" height="32" rx="4" fill="#f6d7d4"/>
+      <rect x="638" y="536" width="12" height="54" fill="#b98a56"/><rect x="790" y="536" width="12" height="54" fill="#b98a56"/>
+    </g>
+  </g>
+  <!-- certificate desk -->
+  <g filter="url(#soft)">
+    <rect x="930" y="404" width="210" height="110" rx="12" fill="#fbf5e6" stroke="#d9b25f" stroke-width="6"/>
+    <rect x="922" y="396" width="226" height="16" rx="8" fill="#d9b25f"/>
+    <text x="1035" y="472" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-weight="900" font-size="30" fill="#7a4a12">🎓 합격증 발급</text>
+    <circle cx="1035" cy="356" r="30" fill="url(#gold)" stroke="#b8860b" stroke-width="5"/>
+    <text x="1035" y="368" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-weight="900" font-size="28" fill="#7a4a12">✓</text>
+  </g>
+  <!-- title badge -->
+  <g filter="url(#soft)">
+    <rect x="52" y="474" width="470" height="120" rx="26" fill="#ffffff" opacity="0.94"/>
+    <rect x="52" y="474" width="470" height="120" rx="26" fill="none" stroke="url(#gold)" stroke-width="5"/>
+    <text x="82" y="524" font-family="Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-weight="900" font-size="38" fill="#1d4e89">🏛️ TOPIK 실전 시험장 3D</text>
+    <text x="82" y="566" font-family="Noto Sans KR, sans-serif" font-weight="800" font-size="24" fill="#8a5a1a">듣기 5 + 읽기·빈칸 10 · 15문제 · 7개국어 · 16:9 중계</text>
+  </g>
+  <!-- LIVE + NEW chips -->
+  <g>
+    <rect x="44" y="34" width="112" height="44" rx="22" fill="#16a566"/>
+    <text x="100" y="64" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="22" fill="#ffffff">● LIVE</text>
+    <rect x="168" y="34" width="92" height="44" rx="22" fill="url(#gold)"/>
+    <text x="214" y="64" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="900" font-size="22" fill="#3f2206">NEW</text>
+  </g>
+</svg>

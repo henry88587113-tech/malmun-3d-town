@@ -96,6 +96,8 @@
 | `#/salon-broadcast` | 📺 미용실 미로 16:9 실시간 중계화면 |
 | `#/restaurant` | 🍽️ 식당 3D 미로형 방탈출 (5구역 × 3문제 = 15문제 · 미니게임 5종) |
 | `#/restaurant-broadcast` | 📺 식당 미로 16:9 실시간 중계화면 |
+| `#/topik` | 🏛️ TOPIK 실전 시험장 3D — 실제 TOPIK I·II 문제은행 15문제(🎧 듣기 5 + 📝 읽기·빈칸 10) · 🐢 0.75x 느리게 듣기 · 2회 틀림 힌트→해설→오답노트 · 예상/모의 급수 · `?mode=battle` 배틀 20초 · `?from=share` |
+| `#/topik-broadcast` | 📺 TOPIK 시험장 16:9 실시간 중계화면 (같은 브라우저 0.1초 연동 + ▶ AI 관전 데모) |
 | `#/verbs` | 🎬 제자리 동사 액션 챌린지 (10팩 60동사 × 3시제) |
 | `#/twentyq` | ❓ 스무고개 챌린지 — 🙋 혼자 도전 + 🤖 1:1 AI 대결 · 88단어 · 25질문 · 한국어/English · 0원 (질문 한도 10/20 토글 · 정답 카드 단어·예문 0.75x/1.0x 듣기 · 📤 공유 `?from=share`) |
 
@@ -204,3 +206,20 @@ python3 -m http.server 8890
 - **자동 감사**: `node tests/loop-audit.mjs` — 현재 구역/continueInfo · 60동사 로컬 스타터 · 오프닝 프롬프트 · i18n 7개국어 · 배선/버전 검사. (기존 `habit-audit`·`speak-audit`·`verbs-audit` 등 전부 통과)
 - **QA**: `/workspace/.qa-mm-loop/qa.py` (모바일 390×844 · 데스크톱 1280×720 · KO/EN · tutor 차단 폴백 · 클릭 이동) — 라이브 결과 `downloads/qa-mm-loop/`.
 - 구현 파일: `js/core/verbs-habit.js`(currentZone · zoneRemainingIds · continueInfo), `js/data/loop-starters.js`, `js/core/speak-core.js`(parseLoopVerbIds · buildLoopPrompt · buildLoopOpeningAsk), `js/screens/verbs.js`(renderLoopDone · startZoneMission · doneVerbsHtml), `js/screens/speak.js`(오프닝 · 배너), `js/data/i18n-dict.js`, `css/style.css`, `sw.js`.
+
+---
+
+## 🏛️ TOPIK 실전 시험장 3D (`#/topik` · `#/topik-broadcast`) — 2026-12-22
+
+실제 **TOPIK I·II 문제은행**(`/workspace/korean-click-flow/src/data/koreanTopikQuestions.js`의 71문항 중 30문항 = 트랙당 15문항)을 그대로 가져와 3D 시험장 3구역에서 풀고 **예상/모의 급수**를 받는 실전 모의고사.
+
+- **데이터** — `js/data/topik.js`: TOPIK I 15문항(듣기 5 = `t1_v01·03·06·07·09` + 읽기·빈칸 10) · TOPIK II 15문항(듣기 5 = `t2_v01·02·08·b03·b07` + 읽기·빈칸 10). 각 문항은 원문 `srcId` 보존(문제·지문·보기·정답·토큰·해설 원문 일치) + 7개국어 `prompt/audioTr/questionTr/passageTr/options[].tr/hint/why/answerTr` 번역 추가(EN 필드 한글 0). 듣기 문항은 `audio`(한국어 지문) TTS 재생.
+- **3구역·5체크포인트** — A 입구·수험표 데스크(🎫 TOPIK I / TOPIK II 선택 → 입장 게이트 1 열림) → B 듣기 구역 단상(🎧 5문항 · 자동 TTS 0.75x + `🐢 0.75x 느리게 듣기` / `🔊 1.0x 보통` · 5문항 후 읽기 게이트 2 열림) → C 읽기·빈칸 구역(📝 읽기 데스크 1 = 6~10번 · 읽기 데스크 2 = 11~15번) → 합격증 발급 데스크(🎓 결과). `AVOID_CELLS`로 BFS 길찾기가 소품(수험표 데스크·단상·시험 책상·합격증 데스크) 칸을 피해 벽·책상 관통 0.
+- **점수·2회 틀림 규칙** — 첫 정답 100 · 1회 틀림 뒤 정답 60(힌트 표시) · 2회 틀림 정답·해설 공개 후 `따라 누르기` 20(+말문클릭 웹진 복습 링크 + TOPIK 실전 게임 링크 + 오답노트 `mm3d_topik_wrongbook_v1` 저장) · 시간 초과 0. 만점 1500. 연습 모드 20초 경과 시 소프트 힌트.
+- **예상/모의 급수** — `estimateGrade(track, score)`: TOPIK I(≥80% 2급 · ≥50% 1급 · 그 아래 `1급 미만`), TOPIK II(≥90% 6급 · ≥80% 5급 · ≥65% 4급 · ≥50% 3급 · 그 아래 `3급 미만`). 결과는 항상 **"예상/모의 급수 · Mock estimate"**로만 표기하고 "공식 TOPIK 성적이나 자격증이 아닙니다" 안내.
+- **완료 화면** — 인증서 카드(모의 급수·정답률·시간·점수·맞힌 수·`🚶 자동 안내 완주` 배지·오답 목록) + `[📤 친구에게 공유하기]`(`?from=share#/topik`) · `[📝 틀린 문제 복습]`(오답노트 모달 · 웹진/TOPIK 게임 링크 · 비우기) · `[🏛️ 다시 도전하기]` · `[🗣️ AI 1분 대화]`(`#/speak`) · `[📺 실시간 중계 보기]`(`#/topik-broadcast`).
+- **모드** — 연습(기본 · `[🚶 자동 이동]` 다음 장소까지 자동 · 문제는 직접 · `[자동 안내 완주]` 배지). 배틀 `#/topik?mode=battle`(`?tournament=1` 포함): 자동 이동 버튼 숨김·`setAuto` 차단 · 문제당 20초 타이머 · 시간 초과 시 0점 공개 후 다음 문제. 3D는 밝은 시험장(크림·하늘빛·민트 체크 타일 · 화이트보드·벽시계·스피커 단상·ON AIR 램프·시험 책상 6개·읽기 데스크 2개·합격증 데스크).
+- **16:9 중계** (`#/topik-broadcast`) — `BroadcastChannel`(malmun_topik_live_v1) + `localStorage`(mm3d_topik_live_v1) 0.1초 연동. 좌측 탑다운 맵(`js/core/topik-map.js`) · 우측 QUESTION n/15·유형·점수·시간·예상/모의 급수·진행률·힌트/오답/오답노트·실시간 이벤트 · 완주 배너. **`▶ AI 관전 데모`**: TOPIK II가 수험표 → 듣기 5(문제 5에서 1회 힌트) → 읽기 10 → 합격증을 걸어서 통과(1460점 · 예상/모의 6급 · 약 28초). 데모 중에는 실제 플레이 스냅샷을 백그라운드에만 보관하고, 데모 완주 후 실제 플레이가 들어오면 자동 전환.
+- **파일** — `js/data/topik.js` · `js/core/topik-live.js` · `js/core/topik-map.js` · `js/three/topik.js` · `js/screens/topik.js` · `js/screens/topik-broadcast.js` · `assets/topik-hero.svg` · `css/style.css`(`.tp-*`, `.sb-grade`) · `js/app.js` · `js/data/places.js` · `js/data/i18n-dict.js` · `sw.js`(v32 `20261222-topik15`).
+- **자동 감사** — `node tests/topik-audit.mjs` (1390 checks: 30문항 구조 · 실제 문제은행 원문 대조 · 정답 1개 · 7개국어·EN 한글 0·EN 로마자 힌트 · 경로·게이트 · 급수 경계값 · 오답노트 · 라우트/홈 카드/SW 배선).
+- **QA** — `/workspace/.qa-topik15/` (`solo_qa.py` 모바일 KO 67 · `desktop_ko_qa.py` 데스크톱 KO 14 · `en_qa.py` EN 32 · `battle_qa.py` 배틀+홈 카드 24 · `broadcast_qa.py` 중계 32 · `clip_record.py` 실제 플레이 12초 클립) → 결과·스크린샷·클립 `downloads/qa-topik-3d/`.
