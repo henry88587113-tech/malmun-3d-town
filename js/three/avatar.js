@@ -44,7 +44,7 @@ export function createAvatar(opts = {}) {
   const mHair = mat(hairColor, { rough: 0.75 });
   const mShirt = mat(shirt, { rough: 0.8 });
   const mHood = mat(look0.hood || '#c9482f', { rough: 0.85 });
-  const mPants = mat(look0.pants || PANTS, { rough: 0.85 });
+  const mPants = mat(look0.pants || PANTS, { rough: 0.85, side: THREE.DoubleSide });   // 멜빵 스트랩 곡면 껍질(한쪽 면)도 안쪽에서 보이게
   const mShoe = mat(SHOE, { rough: 0.7 });
   const mSole = mat('#fffaf0', { rough: 0.6 });
   const mGold = mat('#ffd34d', { rough: 0.4, metal: 0.35 });
@@ -74,22 +74,33 @@ export function createAvatar(opts = {}) {
   const body = mesh(new THREE.CapsuleGeometry(0.238, 0.13, 8, 20), mShirt, 0, 0.235, 0);
   body.scale.set(1.05, 1, 0.95);
   torso.add(body);
-  // 멜빵바지 배 부분
-  const belly = mesh(new THREE.CylinderGeometry(0.242, 0.236, 0.15, 26), mPants, 0, 0.105, 0);
-  belly.scale.set(1.03, 1, 0.94);
+  // 멜빵바지 배 부분 — 후드티 몸통 표면보다 반경을 +0.010 바깥으로 띄워 경계 톱니(z-fighting) 0
+  //   몸통 X 0.238*1.05=0.2499 · Z 0.238*0.95=0.2261 → 멜빵 X 0.248*1.05=0.2604(+0.0105) · Z 0.248*0.95=0.2356(+0.0095)
+  const belly = mesh(new THREE.CylinderGeometry(0.248, 0.243, 0.15, 30), mPants, 0, 0.105, 0);
+  belly.scale.set(1.05, 1, 0.95);
   torso.add(belly);
-  // 멜빵 가슴판 + 노란 단추 2개
-  torso.add(mesh(new THREE.BoxGeometry(0.28, 0.18, 0.06), mPants, 0, 0.265, 0.175));
-  [-0.095, 0.095].forEach((x) => {
-    const btn = mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.018, 14), mGold, x, 0.345, 0.208);
+  // 세로 멜빵 스트랩 2개 — 몸통 곡면을 따라 붙는 곡면 띠(몸통보다 반경 +0.013~0.015 앞) + 노란 단추 2개
+  //   (예전 가슴판 상자는 몸통 곡면과 깊이가 거의 같아 톱니처럼 깨져 보였음 → 곡면 껍질로 교체 · 2026-12-22 겹침 수리)
+  [1, -1].forEach((side) => {
+    const a0 = 0.2897, a1 = 0.4963;                       // x = ±0.075 ~ ±0.125 (멜빵 X반경 0.2625 기준 각도)
+    // ① 가슴 아래 → 겨드랑이(몸통 원통 끝 y=0.30)까지: 몸통 원통을 따라가는 곡면 띠
+    const strap = mesh(
+      new THREE.CylinderGeometry(0.250, 0.252, 0.135, 8, 1, true, side > 0 ? a0 : -a1, a1 - a0),
+      mPants, 0, 0.2325, 0
+    );
+    strap.scale.set(1.05, 1, 0.95);                       // X 0.2625(+0.0126) · Z 0.2375(+0.0114) — 몸통보다 +0.011~0.015 앞
+    torso.add(strap);
+    // ② 어깨 곡면(몸통 위 반구, 중심 y=0.30)을 따라 목 뒤로 넘어가는 부분 — 반경 +0.012 여유, 앞머리·머리에 가려 안 보임
+    const ph0 = side > 0 ? 1.8605 : 1.0750, dph = 0.2063;  // +x: 106.6°~118.4° · -x: 61.6°~73.4°
+    const shoulder = mesh(
+      new THREE.SphereGeometry(0.250, 6, 6, ph0, dph, Math.PI * (35 / 180), Math.PI * (55 / 180)),
+      mPants, 0, 0.30, 0
+    );
+    shoulder.scale.set(1.05, 1, 0.95);
+    torso.add(shoulder);
+    const btn = mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.022, 16), mGold, 0.1 * side, 0.318, 0.2295);
     btn.rotation.x = Math.PI / 2;
     torso.add(btn);
-  });
-  // 멜빵 끈 2개 (어깨 위로)
-  [-0.1, 0.1].forEach((x) => {
-    const strap = mesh(new THREE.BoxGeometry(0.05, 0.24, 0.034), mPants, x, 0.41, 0.115);
-    strap.rotation.x = -0.45;
-    torso.add(strap);
   });
   // 후드 (목 뒤 주머니)
   const hood = mesh(new THREE.SphereGeometry(0.165, 16, 12), mHood, 0, 0.43, -0.135);
@@ -116,7 +127,8 @@ export function createAvatar(opts = {}) {
   const backHair = mesh(new THREE.SphereGeometry(0.326, 24, 16), mHair, 0, 0.10, -0.05);
   backHair.scale.set(1.02, 0.86, 0.9);
   head.add(backHair);
-  const hairCap = mesh(new THREE.SphereGeometry(0.336, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), mHair, 0, 0.06, -0.012);
+  // 앞머리 경계(앞머리선)를 살짝 올려(0.56π→0.48π) 눈·^ ^ 눈웃음·눈썹이 가리지 않게 (2026-12-22 겹침 수리)
+  const hairCap = mesh(new THREE.SphereGeometry(0.336, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.48), mHair, 0, 0.06, -0.012);
   hairCap.scale.set(1, 1, 0.99);
   hairCap.rotation.x = -0.1;
   head.add(hairCap);
@@ -156,24 +168,42 @@ export function createAvatar(opts = {}) {
   }
   const eyeNormL = makeNormalEye(-1);
   const eyeNormR = makeNormalEye(1);
-  // 정답: ^ ^ 눈웃음 (위로 볼록한 둥근 호)
+  // 얼굴 곡면(skull 타원체) 위의 점 + 표면 법선 — 눈썹·눈웃음 호를 얼굴에 딱 붙여 묻히지 않게 (2026-12-22)
+  const FACE_R = { ax: 0.315, by: 0.315 * 0.96, cz: 0.315 * 0.94, cy: 0.055 };
+  function faceAnchor(x, y, lift) {
+    const { ax, by, cz, cy } = FACE_R;
+    const ux = x / ax, uy = (y - cy) / by;
+    const pz = cz * Math.sqrt(Math.max(0.05, 1 - ux * ux - uy * uy));
+    const gx = x / (ax * ax), gy = (y - cy) / (by * by), gz = pz / (cz * cz);
+    const gl = Math.hypot(gx, gy, gz) || 1;
+    const nx = gx / gl, ny = gy / gl, nz = gz / gl;
+    return { x: x + nx * lift, y: y + ny * lift, z: pz + nz * lift, yaw: Math.atan2(nx, nz), pitch: -Math.asin(ny) };
+  }
+  // 정답: ^ ^ 눈웃음 (위로 볼록한 둥근 호) — 얼굴 곡면을 따라 법선 방향으로 띄워 얼굴·앞머리에 묻히지 않게
   function makeHappyEye(side) {
-    const arc = mesh(new THREE.TorusGeometry(0.05, 0.014, 8, 18, Math.PI), mDark, 0.113 * side, 0.005, 0.272);
+    const a = faceAnchor(0.113 * side, 0.03, 0.011);
+    const geo = new THREE.TorusGeometry(0.05, 0.014, 8, 18, Math.PI);
+    geo.translate(0, -0.025, 0);                              // 호의 무게중심을 원점으로 (눈 중앙 정렬)
+    const arc = mesh(geo, mDark, a.x, a.y, a.z);
+    arc.rotation.order = 'YXZ';
+    arc.rotation.set(a.pitch, a.yaw, 0);                      // 얼굴 곡면 법선과 나란히
     arc.scale.set(1, 0.95, 1);
     arc.visible = false;
     head.add(arc);
     return arc;
   }
   const eyeHappyL = makeHappyEye(-1), eyeHappyR = makeHappyEye(1);
-  // 오답: • • 어리둥절 (점눈 + 올라간 눈썹)
+  // 오답: • • 어리둥절 (점눈 + 올라간 눈썹) — 눈썹도 얼굴 곡면 법선 방향으로 띄움
   function makeOopsEye(side) {
     const g = new THREE.Group();
     g.position.set(0.113 * side, 0.02, 0.262);
     const dot = mesh(new THREE.SphereGeometry(0.026, 12, 8), mDark, 0, 0, 0);
     dot.scale.set(1, 1, 0.6);
     g.add(dot);
-    const brow = mesh(new THREE.BoxGeometry(0.085, 0.016, 0.016), mDark, 0, 0.078, 0);
-    brow.rotation.z = -0.35 * side;
+    const a = faceAnchor(0.113 * side, 0.086, 0.006);
+    const brow = mesh(new THREE.BoxGeometry(0.085, 0.016, 0.016), mDark, a.x - 0.113 * side, a.y - 0.02, a.z - 0.262);
+    brow.rotation.order = 'YXZ';
+    brow.rotation.set(a.pitch, a.yaw, -0.35 * side);
     g.add(brow);
     g.visible = false;
     head.add(g);

@@ -991,17 +991,20 @@ table.data tr:hover td { background: #fffaf2; }
 .vb-step-dots i.cur { box-shadow: 0 0 0 3px rgba(255,154,60,.28); }
 .vb-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 18px; align-items: stretch; }
 .vb-stage-col, .vb-side-col { min-width: 0; }
+.vb-stage-col { display: flex; flex-direction: column; gap: 10px; }   /* 🧾 단어 카드(상단 배너) + 3D 무대 세로 분리 — 카드가 아바타를 가리지 않음 */
 .vb-stage { position: relative; border-radius: 28px; overflow: hidden; height: clamp(340px, 52vh, 520px); background: linear-gradient(180deg, #fff4dc 0%, #ffd9a6 100%); border: 2px solid #ffd08a; box-shadow: var(--shadow); }
 .vb-canvas-host { position: absolute; inset: 0; }
 .vb-canvas-host canvas { display: block; width: 100% !important; height: 100% !important; }
-.vb-word { position: absolute; left: 14px; top: 14px; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; padding: 9px 15px 11px; border-radius: 20px; background: rgba(255,253,249,.94); border: 2px solid #ffd28a; box-shadow: 0 8px 22px rgba(90,52,24,.16); max-width: 62%; pointer-events: none; }
-.vb-word-emoji { font-size: 24px; line-height: 1.1; }
-.vb-word-ko { font-size: 34px; font-weight: 900; color: var(--brown); line-height: 1.12; letter-spacing: -.5px; }
-.vb-word-roman { font-size: 12.5px; color: #9a6a3a; font-weight: 800; letter-spacing: .3px; }
-.vb-word-mean { font-size: 16px; color: #0c7a4b; font-weight: 900; margin-top: 1px; line-height: 1.25; }
+/* 🧾 단어 카드 — 3D 무대 '밖' 상단 배너 (2026-12-22 겹침 수리: position:absolute 제거 → 아바타 가림 0%) */
+.vb-word { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 9px 16px 10px; border-radius: 20px; background: rgba(255,253,249,.96); border: 2px solid #ffd28a; box-shadow: 0 6px 16px rgba(90,52,24,.12); pointer-events: none; }
+.vb-word-emoji { font-size: 30px; line-height: 1; flex: 0 0 auto; }
+.vb-word-ko { font-size: 30px; font-weight: 900; color: var(--brown); line-height: 1.15; letter-spacing: -.5px; }
+.vb-word-roman { font-size: 13px; color: #9a6a3a; font-weight: 800; letter-spacing: .3px; }
+.vb-word-mean { font-size: 17px; color: #0c7a4b; font-weight: 900; margin-top: 0; line-height: 1.25; }
 .vb-word.quiz .vb-word-ko, .vb-word.quiz .vb-word-roman { display: none; }
-.vb-word.quiz .vb-word-emoji { font-size: 42px; }
-.vb-repeat-badge { position: absolute; right: 14px; top: 14px; z-index: 3; background: linear-gradient(135deg, #ffe066, #ffb347); color: #4b2708; font-weight: 900; padding: 6px 12px; border-radius: 999px; font-size: 13.5px; box-shadow: 0 5px 14px rgba(255,154,60,.4); }
+.vb-word.quiz .vb-word-emoji { font-size: 34px; }
+.vb-word-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+.vb-repeat-badge { background: linear-gradient(135deg, #ffe066, #ffb347); color: #4b2708; font-weight: 900; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; box-shadow: 0 4px 10px rgba(255,154,60,.35); white-space: nowrap; }
 .vb-repeat-badge[hidden] { display: none; }
 .vb-fallback { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #fff6e2, #ffd59c); }
 .vb-fallback[hidden] { display: none; }
@@ -1081,10 +1084,10 @@ table.data tr:hover td { background: #fffaf2; }
   .vb-select-head h1 { font-size: 28px; }
   .vb-grid { grid-template-columns: 1fr; gap: 10px; }
   .vb-stage { height: 300px; min-height: 240px; border-radius: 22px; }
-  .vb-word { padding: 7px 12px 9px; border-radius: 16px; }
+  .vb-word { padding: 7px 12px 8px; border-radius: 16px; }
   .vb-word-ko { font-size: 27px; }
-  .vb-word-emoji { font-size: 20px; }
-  .vb-word-mean { font-size: 14px; }
+  .vb-word-emoji { font-size: 26px; }
+  .vb-word-mean { font-size: 15px; }
   .vb-hint { font-size: 16.5px; padding: 8px 12px; border-radius: 14px; }
   .vb-panel { min-height: 210px; padding: 14px; border-radius: 20px; }
   .vb-big-btn { min-height: 60px; font-size: 19px; }
@@ -1121,7 +1124,7 @@ table.data tr:hover td { background: #fffaf2; }
 .vb-tense-btn.on[data-tense="past"] { background: linear-gradient(135deg, #c39a63, #8a5a2e); color: #fff; border-color: #7a4e27; box-shadow: 0 4px 0 #6b4421, 0 8px 18px rgba(138,90,46,.35); }
 .vb-tense-btn.on[data-tense="future"] { background: linear-gradient(135deg, #34c7b5, #0e9c8e); color: #fff; border-color: #0c8a7e; box-shadow: 0 4px 0 #0a7268, 0 8px 18px rgba(14,156,142,.35); }
 .vb-tense-hint { font-size: 12.5px; font-weight: 800; color: #8a6a4a; text-align: center; word-break: keep-all; }
-.vb-tense-badge { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 4; padding: 7px 16px; border-radius: 999px; font-weight: 900; font-size: 15px; color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.25); pointer-events: none; white-space: nowrap; }
+.vb-tense-badge { padding: 5px 12px; border-radius: 999px; font-weight: 900; font-size: 12.5px; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,.18); white-space: nowrap; }   /* 무대 위가 아니라 단어 배너 안 칩으로 */
 .vb-tense-badge[hidden] { display: none; }
 .vb-tense-badge.tb-past { background: linear-gradient(135deg, #b98a55, #8a5a2e); }
 .vb-tense-badge.tb-future { background: linear-gradient(135deg, #34c7b5, #0e9c8e); }
@@ -1262,7 +1265,7 @@ table.data tr:hover td { background: #fffaf2; }
 .vb-review-win { margin: -4px 0 8px; padding: 12px 14px; border-radius: 18px; text-align: center; font-size: 20px; font-weight: 900; color: #7a3c00; background: linear-gradient(135deg, #fff1c2, #ffd27a); border: 2.5px solid #ff9a3c; box-shadow: 0 8px 20px rgba(240,105,26,.3); }
 .vb-review-win[hidden] { display: none; }
 .vb-review-win.pop { animation: vbPop .45s ease-out; }
-.vb-srs-badge { top: 56px !important; background: linear-gradient(135deg, #cfe8ff, #8cc4ff) !important; color: #0b3b70 !important; }
+.vb-srs-badge { background: linear-gradient(135deg, #cfe8ff, #8cc4ff) !important; color: #0b3b70 !important; }
 .vb-grow-card { margin-top: 12px; padding: 14px 12px 12px; border-radius: 22px; border: 2.5px solid #ffd28a; background: linear-gradient(180deg, #fffdf8, #fff3df); display: flex; flex-direction: column; gap: 10px; }
 .vb-grow-line { font-size: 21px; font-weight: 900; color: #0c7a4b; letter-spacing: -.5px; word-break: keep-all; }
 .vb-review-win-inline { font-size: 17px; font-weight: 900; color: #b25d00; word-break: keep-all; }
@@ -1277,9 +1280,9 @@ table.data tr:hover td { background: #fffaf2; }
 .vb-unlock-ico { display: inline-block; font-size: 1.4em; line-height: 1; vertical-align: -.14em; }
 
 /* 🌐 동사 카드: 뜻은 지금 언어로 크게 + 한국어 UI에선 작은 영어 힌트 1줄 */
-.vb-word-mean { font-size: 19px; }
+.vb-word-mean { font-size: 18px; }
 .vb-word-mean.is-ko { font-size: 16px; }
-.vb-word-en { margin-top: 4px; align-self: flex-start; min-height: 30px; padding: 3px 10px; border-radius: 999px; border: 1.5px solid #b7ecd0; background: #eefbf4; color: #0c7a4b; font-size: 13.5px; font-weight: 900; cursor: pointer; pointer-events: auto; }
+.vb-word-en { margin-top: 0; align-self: center; min-height: 30px; padding: 3px 10px; border-radius: 999px; border: 1.5px solid #b7ecd0; background: #eefbf4; color: #0c7a4b; font-size: 13.5px; font-weight: 900; cursor: pointer; pointer-events: auto; }
 .vb-word-en[hidden] { display: none; }
 
 @keyframes vbStreakGlow { 0%, 100% { box-shadow: 0 6px 16px rgba(240,105,26,.35), 0 0 0 0 rgba(255,154,60,.5); } 50% { box-shadow: 0 8px 20px rgba(240,105,26,.45), 0 0 0 9px rgba(255,154,60,0); } }
@@ -1306,4 +1309,67 @@ table.data tr:hover td { background: #fffaf2; }
   .vb-map-name { font-size: 11px; }
   .vb-streak { font-size: 17px; }
   .vb-cta-main { font-size: 21px; }
+}
+
+/* ================= 📱 20261222-overlapfix: 휴대폰(≤640px) 플레이 화면 — 단어 배너 + 3D 아바타 + 다시 보기/다음 → 한 화면(390×844) ================= */
+@media (max-width: 640px) {
+  .vb-play { padding-top: 4px; }
+  .vb-top { gap: 6px; margin-bottom: 6px; flex-wrap: nowrap; }
+  .vb-exit { min-height: 42px; padding: 0 10px; font-size: 12.5px; border-radius: 12px; }
+  .vb-top-mid { flex: 1 1 auto; }
+  .vb-pack-chip { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .vb-count { font-size: 11.5px; }
+  .vb-step-dots { flex: 0 0 auto; }
+  .vb-step-dots i { width: 16px; }
+
+  .vb-play-tense { margin: 0 0 6px; }
+  .vb-tense-switch { gap: 6px; }
+  .vb-tense-btn { min-height: 42px; padding: 4px 4px; font-size: 14px; border-radius: 13px; box-shadow: 0 3px 0 #eec98f; }
+
+  .vb-grid { gap: 8px; }
+  .vb-stage-col { gap: 8px; }
+  .vb-stage { height: clamp(190px, 25vh, 235px); min-height: 190px; border-radius: 20px; }
+
+  /* 🧾 단어 배너 (무대 밖 · 아바타 가림 0%) */
+  .vb-word { gap: 1px 7px; padding: 6px 10px 7px; border-radius: 16px; box-shadow: 0 4px 12px rgba(90,52,24,.10); }
+  .vb-word-emoji { font-size: 24px; }
+  .vb-word-ko { font-size: 26px; line-height: 1.12; }
+  .vb-word-roman { font-size: 11.5px; }
+  .vb-word-mean { font-size: 15px; }
+  .vb-word-mean.is-ko { font-size: 15px; }
+  .vb-word-en { min-height: 28px; padding: 2px 9px; font-size: 12.5px; }
+  .vb-word.quiz .vb-word-emoji { font-size: 30px; }
+  .vb-repeat-badge, .vb-tense-badge { padding: 4px 9px; font-size: 11.5px; }
+
+  .vb-side-col { gap: 8px; }
+  .vb-hint { font-size: 14.5px; padding: 5px 10px; border-radius: 12px; }
+  .vb-panel { min-height: 0; padding: 10px 12px; border-radius: 20px; gap: 9px; }
+  .vb-big-btn { min-height: 54px; font-size: 18px; border-radius: 16px; padding: 10px 14px; }
+  .vb-mini-btn { min-height: 44px; font-size: 13.5px; padding: 0 14px; }
+  .vb-picks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .vb-pick { min-height: 56px; font-size: 18px; padding: 6px 5px; border-radius: 14px; box-shadow: 0 4px 0 #eec98f; line-height: 1.15; }
+  .vb-slots { min-height: 52px; gap: 6px; }
+  .vb-slot { width: 42px; height: 48px; font-size: 22px; border-radius: 11px; border-width: 2.5px; }
+  .vb-slot.brk { margin-left: 8px; }
+  .vb-tiles { gap: 6px; }
+  .vb-tile { min-width: 46px; min-height: 46px; font-size: 22px; padding: 4px 9px; border-radius: 14px; box-shadow: 0 4px 0 #eabf80; }
+  .vb-next-row .vb-big-btn { min-height: 50px; }
+  .vb-status { min-height: 0; font-size: 13.5px; padding: 0 4px; line-height: 1.3; }
+  .vb-status:empty { display: none; }
+  .vb-corr { gap: 6px; padding: 9px 9px 8px; border-radius: 16px; }
+  .vb-corr-heard, .vb-corr-target { font-size: 21px; }
+  .vb-corr-coach { font-size: 14px; padding: 6px 8px; }
+  .vb-corr-actions { gap: 6px; }
+}
+
+/* 🎤 교정 카드(휴대폰): 라벨·글자 가로 정렬 + [🐢 0.75x 다시 듣기]·[🎤 다시 말하기] 나란히 한 줄 */
+@media (max-width: 640px) {
+  .vb-corr { gap: 4px; padding: 6px 9px; }
+  .vb-corr-row { flex-direction: row; align-items: baseline; gap: 8px; text-align: left; }
+  .vb-corr-label { flex: 0 0 auto; width: 64px; font-size: 11px; }
+  .vb-corr-heard, .vb-corr-target { flex: 1 1 auto; min-width: 0; font-size: 19px; text-align: left; line-height: 1.2; }
+  .vb-corr-coach { font-size: 13px; padding: 4px 8px; line-height: 1.3; }
+  .vb-corr-actions { flex-direction: row; gap: 8px; }
+  .vb-corr-actions .vb-big-btn { flex: 1 1 0; min-height: 48px; font-size: 15px; padding: 7px 6px; }
+  .vb-corr-actions .vb-big-btn { word-break: keep-all; }
 }

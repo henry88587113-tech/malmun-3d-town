@@ -31,9 +31,9 @@ import {
   buildDailyMission, markMissionDone, missionDoneToday,
   completedVerbSet, placeStats, skillPct, speechDiff,
   sharePayload,
-} from '../core/verbs-habit.js?v=20261222-duo2';
+} from '../core/verbs-habit.js?v=20261222-overlapfix';
 
-const V = '20261222-duo2';
+const V = '20261222-overlapfix';
 // 3단계 온보딩 문구 키 (동적 키 대신 표로 — i18n 감사가 모든 키 존재를 확인합니다)
 const LEVEL_TITLE_KEY = { 1: 'vb.level1Title', 2: 'vb.level2Title', 3: 'vb.level3Title' };
 const LEVEL_DESC_KEY = { 1: 'vb.level1Desc', 2: 'vb.level2Desc', 3: 'vb.level3Desc' };
@@ -224,7 +224,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     authBusy: false,
     loginError: '',
     saveCardDismissed: false,
-    // 🧸 20261222-duo2: 3단계 온보딩 · 오늘 3분 습관 엔진 · 색깔 교정 카드 · 캐릭터 꾸미기
+    // 🧸 20261222-overlapfix: 3단계 온보딩 · 오늘 3분 습관 엔진 · 색깔 교정 카드 · 캐릭터 꾸미기
     level: readLevel(),          // 0 = 아직 안 고름(첫 진입 온보딩), 1|2|3
     onboard: readLevel() === 0,  // 첫 진입에 딱 1번 묻습니다
     daily: false,                // 지금 진행 중인 세션이 "오늘 3분 미션"인지
@@ -916,17 +916,20 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
       <div class="vb-play-tense">${tenseBarHtml('play')}</div>
       <div class="vb-grid">
         <div class="vb-stage-col">
-          <div class="vb-stage" id="vb-stage" data-testid="vb-stage">
-            <div class="vb-word" id="vb-word" data-testid="vb-word">
-              <span class="vb-word-emoji" id="vb-word-emoji" aria-hidden="true">🎬</span>
-              <b class="vb-word-ko" id="vb-word-ko" data-testid="vb-word-ko"></b>
-              <span class="vb-word-roman" id="vb-word-roman" data-testid="vb-word-roman"></span>
-              <span class="vb-word-mean" id="vb-word-mean" data-testid="vb-word-mean"></span>
-              <button type="button" class="vb-word-en" id="vb-word-en" data-testid="vb-word-en" hidden></button>
+          <!-- 🧾 단어 카드 = 3D 무대 '밖' 상단 배너 (아바타 얼굴·몸을 1px도 가리지 않음 · 2026-12-22 겹침 수리) -->
+          <div class="vb-word" id="vb-word" data-testid="vb-word">
+            <span class="vb-word-emoji" id="vb-word-emoji" aria-hidden="true">🎬</span>
+            <b class="vb-word-ko" id="vb-word-ko" data-testid="vb-word-ko"></b>
+            <span class="vb-word-roman" id="vb-word-roman" data-testid="vb-word-roman"></span>
+            <span class="vb-word-mean" id="vb-word-mean" data-testid="vb-word-mean"></span>
+            <button type="button" class="vb-word-en" id="vb-word-en" data-testid="vb-word-en" hidden></button>
+            <div class="vb-word-flags">
+              <div class="vb-repeat-badge" id="vb-repeat-badge" data-testid="vb-repeat-badge" hidden>${esc(t('vb.repeatBadge'))}</div>
+              <div class="vb-repeat-badge vb-srs-badge" id="vb-srs-badge" data-testid="vb-srs-badge" hidden>${esc(t('vb.srsBadge'))}</div>
+              <div class="vb-tense-badge" id="vb-tense-badge" data-testid="vb-tense-badge" hidden></div>
             </div>
-            <div class="vb-repeat-badge" id="vb-repeat-badge" data-testid="vb-repeat-badge" hidden>${esc(t('vb.repeatBadge'))}</div>
-            <div class="vb-repeat-badge vb-srs-badge" id="vb-srs-badge" data-testid="vb-srs-badge" hidden>${esc(t('vb.srsBadge'))}</div>
-            <div class="vb-tense-badge" id="vb-tense-badge" data-testid="vb-tense-badge" hidden></div>
+          </div>
+          <div class="vb-stage" id="vb-stage" data-testid="vb-stage">
             <div class="vb-fallback" id="vb-fallback" hidden><span class="vb-fallback-emoji" id="vb-fallback-emoji">🎬</span></div>
             <div class="vb-confetti" id="vb-confetti" aria-hidden="true"></div>
           </div>
