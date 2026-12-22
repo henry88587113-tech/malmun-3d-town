@@ -1,5 +1,5 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
-import { mountHome } from './screens/home.js?v=20261222-salon1';
+import { mountHome } from './screens/home.js?v=20261222-twentyq1';
 import { mountMore } from './screens/more.js?v=20261222-overlapfix';
 import { mountCreate } from './screens/create.js';
 import { mountAdmin } from './screens/admin.js';
@@ -8,6 +8,7 @@ import { mountQuizOnly } from './screens/quizonly.js?v=20261222-overlapfix';
 import { mountVerbs } from './screens/verbs.js?v=20261222-overlapfix';
 import { mountSalon } from './screens/salon.js?v=20261222-salon1';
 import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-salon1';
+import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
@@ -34,6 +35,7 @@ function parseHash() {
   if (path.match(/^\/quiz\/?$/)) return { name: 'quiz', query };
   if (path.match(/^\/verbs\/?$/)) return { name: 'verbs', query };
   if (path.match(/^\/salon-broadcast\/?$/)) return { name: 'salon-broadcast', query };
+  if (path.match(/^\/twentyq\/?$/)) return { name: 'twentyq', query };
   if (path.match(/^\/salon\/?$/)) return { name: 'salon', query };
   if ((m = path.match(/^\/play\/([A-Za-z0-9_-]+)\/?$/))) return { name: 'play', query, params: { code: m[1] } };
   if (path.match(/^\/play\/?$/)) return { name: 'play', query, params: {} };
@@ -90,6 +92,12 @@ function render() {
       document.body.classList.remove('play-mode');
       const inst = mountSalonBroadcast(root, { rerender, query: route.query });
       cleanup = () => inst.cleanup();
+      return;
+    }
+    else if (route.name === 'twentyq') {
+      // ❓ 스무고개 챌린지 (#/twentyq) — 혼자 도전 + 1:1 AI 대결 · 한국어/English · 0원
+      document.body.classList.remove('play-mode');
+      cleanup = mountTwentyQ(root, { rerender, query: route.query });
       return;
     }
     else { mountHome(root, { rerender }); cleanup = null; }

@@ -103,6 +103,17 @@ export const DICT = {
   'home.foot': ['말문클릭 3D 한국어 타운 · 1탄 카페 탈출 · 무료 체험 · 설치 없이 브라우저에서 바로', 'Malmun Click 3D Korean Town · Vol.1 Café Escape · Free · right in your browser', 'マルムンクリック3D韓国語タウン・第1弾カフェ脱出・無料・ブラウザですぐ', 'Malmun Click 3D韩语小镇 · 第1弹 咖啡厅逃脱 · 免费 · 浏览器直接玩', 'Malmun Click 3D Thị trấn tiếng Hàn · Tập 1 Thoát quán cà phê · Miễn phí · chơi ngay trên trình duyệt', 'Malmun Click 3D Kota Korea · Vol.1 Kabur Kafe · Gratis · langsung di browser', 'Malmun Click 3D Ciudad Coreana · Vol.1 Escape del Café · Gratis · en tu navegador'],
 
   // ---------- 장소 ----------
+  // ---------- 20261222-twentyq1: ❓ 스무고개 챌린지 (홈 카드) ----------
+  'place.twentyq': ['❓ 스무고개 챌린지', '❓ 20 Questions Challenge', '❓ 20の質問チャレンジ', '❓ 二十问挑战', '❓ Thử thách 20 câu hỏi', '❓ Tantangan 20 Pertanyaan', '❓ Reto de 20 Preguntas'],
+  'place.twentyqD': [
+    '질문 블록 1탭으로 네/아니요 단서를 모으고 숨은 단어를 맞혀요! 혼자 도전 + 1:1 AI 대결 · 88단어 · 한국어/English · 0원',
+    'Tap a question block, collect Yes/No clues and guess the hidden word! Solo Challenge + 1:1 AI Duel · 88 words · Korean/English · Free',
+    '質問ブロックを1タップして「はい／いいえ」のヒントを集め、隠れた単語を当てよう！ソロ挑戦＋1:1 AI対決・88単語・韓国語/English・0円',
+    '点一下问题方块，收集“是/否”线索，猜出隐藏的单词！单人挑战＋1:1 AI对决 · 88个单词 · 韩语/English · 免费',
+    'Chạm 1 lần vào ô câu hỏi, thu thập gợi ý Có/Không và đoán từ bí ẩn! Chơi một mình + đấu 1:1 với AI · 88 từ · Tiếng Hàn/English · 0 đồng',
+    'Ketuk satu blok pertanyaan, kumpulkan petunjuk Ya/Tidak, dan tebak kata tersembunyi! Tantangan solo + duel 1:1 dengan AI · 88 kata · Korea/English · Gratis',
+    '¡Toca un bloque de preguntas, reúne pistas de Sí/No y adivina la palabra oculta! Reto solo + duelo 1:1 con IA · 88 palabras · Coreano/English · Gratis',
+  ],
   'place.salon': ['💇 미용실 미로 방탈출', '💇 Salon Maze Escape', '💇 美容室ミステリー脱出', '💇 美发店迷宫逃脱', '💇 Thoát hiểm mê cung tiệm tóc', '💇 Escape Labirin Salon', '💇 Escape del laberinto de peluquería'],
   'place.salonD': ['3D 미로 미용실에서 5개 문을 열고 탈출! 문마다 미니게임 5종(뜻 고르기·빈칸·문장 나열·듣기·타이핑) + 16:9 실시간 중계화면!', 'Escape the 3D salon maze through 5 doors! 5 mini-games (meaning · blank · sentence order · listening · typing) + a 16:9 live broadcast screen!', '3D迷路の美容室で5つのドアを開けて脱出！ドアごとに5種類のミニゲーム（意味・空欄・並べ替え・聞き取り・タイピング）＋16:9リアルタイム中継！', '在3D迷宫美发店打开5扇门逃脱！每扇门都有5种小游戏（选意思·填空·句子排序·听力·打字）+ 16:9实时直播画面！', 'Thoát khỏi mê cung tiệm tóc 3D qua 5 cửa! 5 mini-game (chọn nghĩa · điền chỗ trống · sắp xếp câu · nghe · gõ chữ) + màn hình truyền hình trực tiếp 16:9!', 'Kabur dari labirin salon 3D lewat 5 pintu! 5 mini-game (arti · rumpang · susun kalimat · dengar · ketik) + layar siaran langsung 16:9!', '¡Escapa del laberinto 3D del salón abriendo 5 puertas! 5 minijuegos (significado · espacio · ordenar frase · escuchar · escribir) + pantalla de transmisión en vivo 16:9!'],
   'place.cafe': ['☕ 카페 탈출', '☕ Café Escape', '☕ カフェ脱出', '☕ 咖啡厅逃脱', '☕ Thoát quán cà phê', '☕ Kabur Kafe', '☕ Escape del Café'],

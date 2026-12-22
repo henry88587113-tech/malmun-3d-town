@@ -2,6 +2,11 @@
 // theme: 방(room).place 에 저장되는 테마 코드 (cafe | conv | hospital | subway) — 3D 빌더·문제은행과 1:1
 export const PLACES = [
   {
+    id: 'twentyq', emoji: '❓', nameKey: 'place.twentyq', descKey: 'place.twentyqD',
+    img: 'assets/twentyq-hero.svg', status: 'live', route: '#/twentyq', isNew: true, color: '#6d28d9',
+    scenes: ['질문 블록 1탭 · 네/아니요 단서', '혼자 도전 + 1:1 AI 대결', '88단어 · 한국어/English · 0원'],
+  },
+  {
     id: 'salon', emoji: '💇', nameKey: 'place.salon', descKey: 'place.salonD',
     img: 'assets/salon-hero.jpg', status: 'live', route: '#/salon', isNew: true, color: '#b24d5c',
     scenes: ['3D 미로 미용실 5구역', '문 5개 · 미니게임 5종', '16:9 실시간 중계화면'],

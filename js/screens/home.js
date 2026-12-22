@@ -222,7 +222,7 @@ function placeCard(p, i) {
   const statusChip = p.status === 'live'
     ? `<span class="chip live">${esc(t('home.live'))}</span>`
     : p.status === 'preview' ? `<span class="chip preview">${esc(t('home.preview'))}</span>` : `<span class="chip soon">${esc(t('home.soon'))}</span>`;
-  const newChip = p.isNew ? `<span class="chip new" data-testid="salon-new-chip">NEW</span>` : '';
+  const newChip = p.isNew ? `<span class="chip new" data-testid="${esc(p.id)}-new-chip">NEW</span>` : '';
   const go = p.status === 'live' ? t('home.enter') : p.status === 'preview' ? t('home.previewBtn') : t('home.soonBtn');
   return `
     <div class="place-card ${p.status === 'live' ? 'live' : p.status} ${p.route ? 'salon-card' : ''}" data-place="${p.id}" data-testid="place-${p.id}" role="button" tabindex="0">
