@@ -188,3 +188,19 @@ python3 -m http.server 8890
 - **바로가기**: 상단·하단 `📚 내 공부 이력 (말문클릭)` → `https://henry88587113-tech.github.io/korean-click-flow/#/my-learning` · `📤 친구에게 공유하기` (`?from=share#/speak`, 공유 배너) · `🚗 운전·산책할 땐 단독 앱 →` ([drive-tikitaka](https://henry88587113-tech.github.io/drive-tikitaka/?from=malmun3d)).
 - **자동 감사**: `node tests/speak-audit.mjs` (이력 계산 141건 — 스트릭·오늘 말한 수·노트 20건·프롬프트·응답 파서·i18n 7개국어·EN 한글 누출 0)
 - 구현 파일: `js/screens/speak.js`, `js/core/speak-core.js`, `js/core/classroom-bridge.js`(speakStats), `js/data/places.js`, `js/data/i18n-dict.js`, `assets/speak-hero.svg`, `css/style.css`의 `sk-*`, `sw.js` (`malmun3d-v26-2026-12-22-speak1`).
+
+## 🔁 "🔥 오늘의 3분 완료!" → 이어하기 3버튼 학습 루프 (`?v=20261222-loop1` · SW `malmun3d-v31-2026-12-22-loop1`)
+
+완료 화면을 **막다른 축하**에서 **계속 이어지는 듀오링고식 학습 루프**로 바꿨습니다 (쌍둥이 `younggo-3d-escape`와 같은 구조).
+
+- **① 메인 CTA `▶ [현재 구역] X개 더 채우기`** — 동네 지도 순서(카페 → 편의점 → 병원 → 지하철)에서 **첫 번째로 아직 덜 채운 구역**의 남은 동사 수 X를 실시간 표시 (`예: ▶ ☕ 카페 5개 더 채우기`). 누르면 그 구역의 **아직 안 한 동사를 바로 이어서 연습**(가상 구역 팩 · `zone_cafe`). 구역을 다 채우면 자동으로 다음 구역으로 넘어가고, 60/60 이면 `▶ 오늘 3분 더 하기`.
+  - 비로그인(1팩 6개만 열림)은 지금 열 수 있는 동사만 먼저 시작 + `🔓 무료 로그인 1번으로 나머지 N개도 이어서 채워요` 안내, 열 수 있는 동사가 없으면 무료 구글 로그인 모달로 연결.
+  - 구역 세션을 마치면 `🎉 ☕ 카페 동사 완료!` 화면에서 같은 3버튼 루프가 다시 이어집니다.
+- **② `🧩 방금 배운 동사로 문장 만들기 →`** — `korean-click-flow/#/sentence-guide?verbs=<오늘 동사 id>&from=malmun3d` 새 탭 (말문클릭 문장 연결 웹진 · 쿼리 파라미터를 아직 읽지 않아도 기본 문장 가이드로 gracefully 열림). 바로 아래 **실전 빠른 링크** `🍽️ 식당 3D 실전 →`(`#/restaurant`) · `💇 미용실 3D 실전 →`(`#/salon`).
+- **③ `🗣️ 오늘 5동사로 AI랑 1분 대화 →`** — `#/speak?verbs=<오늘 동사 id>&from=daily`. `#/speak`가 오늘의 한국어 동사를 받아 **AI가 먼저 그 동사 1~2개로 첫 질문**(예: *"방금 '먹다' 배우셨죠! 오늘 뭐 먹었어요?"*)을 건넵니다 — 무료 `/api/tutor`(free) → 실패/7초 초과 시 `js/data/loop-starters.js`의 **60동사 로컬 첫 질문 폴백**. 오늘 배운 동사 배너(칩 탭 → 발음 듣기) · 이어지는 대화에서도 그 동사들을 자연스럽게 활용하도록 지시.
+- **완료 동사 칩 인터랙션**: 칩을 탭하면 성우 TTS(0.8x)로 발음 재생 + 아래에 `이모지 · 단어 · 로마자 · 뜻` 힌트 표시 (48px+ 버튼 · 발음 아이콘 🔊).
+- **미니맵 라벨 줄바꿈 수리**: `.vb-map-name`에 `word-break: keep-all; text-wrap: balance` + 최소 높이로 390px 모바일에서 4개 구역 라벨(긴 베트남어 포함)이 고르게 정렬.
+- **7개국어**(KO·EN·JA·ZH·VI·ID·ES) — EN 화면 루프 UI 한글 누출 0 · 공유/팩 목록은 아래 보조 버튼으로 분리(계층 명확).
+- **자동 감사**: `node tests/loop-audit.mjs` — 현재 구역/continueInfo · 60동사 로컬 스타터 · 오프닝 프롬프트 · i18n 7개국어 · 배선/버전 검사. (기존 `habit-audit`·`speak-audit`·`verbs-audit` 등 전부 통과)
+- **QA**: `/workspace/.qa-mm-loop/qa.py` (모바일 390×844 · 데스크톱 1280×720 · KO/EN · tutor 차단 폴백 · 클릭 이동) — 라이브 결과 `downloads/qa-mm-loop/`.
+- 구현 파일: `js/core/verbs-habit.js`(currentZone · zoneRemainingIds · continueInfo), `js/data/loop-starters.js`, `js/core/speak-core.js`(parseLoopVerbIds · buildLoopPrompt · buildLoopOpeningAsk), `js/screens/verbs.js`(renderLoopDone · startZoneMission · doneVerbsHtml), `js/screens/speak.js`(오프닝 · 배너), `js/data/i18n-dict.js`, `css/style.css`, `sw.js`.

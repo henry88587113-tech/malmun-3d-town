@@ -760,4 +760,18 @@ export const DICT = {
   'vb.lookLabel': ["캐릭터 꾸미기", "Dress up", "キャラ着せ替え", "装扮角色", "Trang phục nhân vật", "Dandanan karakter", "Vestir al personaje"],
   'vb.lookTitle': ["1탭으로 캐릭터 색·모자 바꾸기", "Tap to change the color & hat", "タップで色・帽子をチェンジ", "点一下换颜色和帽子", "Chạm để đổi màu và mũ", "Ketuk untuk ganti warna & topi", "Toca para cambiar color y gorro"],
   'vb.looksAria': ["캐릭터 색·모자 고르기", "Choose character color & hat", "キャラの色・帽子を選ぶ", "选择角色颜色和帽子", "Chọn màu và mũ cho nhân vật", "Pilih warna & topi karakter", "Elige color y gorro del personaje"],
+  // ---------- 🔁 완료 화면 이어하기 3버튼 루프 ----------
+  'vb.loopTitle': ["🔁 이어서 한 걸음 더!", "🔁 Keep going — one more step!", "🔁 続けてもう一歩！", "🔁 继续再走一步！", "🔁 Tiếp tục thêm một bước nữa!", "🔁 Lanjut satu langkah lagi!", "🔁 ¡Un paso más!"],
+  'vb.loopMore': ["▶ {zone} {n}개 더 채우기", "▶ Fill {n} more · {zone}", "▶ {zone} あと{n}個埋める", "▶ {zone} 再填 {n} 个", "▶ Điền thêm {n} · {zone}", "▶ Isi {n} lagi · {zone}", "▶ Completa {n} más · {zone}"],
+  'vb.loopMoreLocked': ["🔓 {zone} {n}개 더 채우기 · 무료 로그인", "🔓 Fill {n} more · {zone} · free login", "🔓 {zone} あと{n}個 · 無料ログイン", "🔓 {zone} 再填 {n} 个 · 免费登录", "🔓 Điền thêm {n} · {zone} · đăng nhập miễn phí", "🔓 Isi {n} lagi · {zone} · login gratis", "🔓 Completa {n} más · {zone} · inicio gratis"],
+  'vb.loopGuestNote': ["🔓 무료 로그인 1번으로 나머지 {n}개도 이어서 채워요", "🔓 One free login unlocks the other {n} too", "🔓 無料ログイン1回で残り{n}個も続けて埋められます", "🔓 免费登录1次，其余 {n} 个也能接着填", "🔓 Đăng nhập miễn phí 1 lần để mở tiếp {n} từ còn lại", "🔓 Sekali login gratis untuk membuka {n} lainnya", "🔓 Un inicio de sesión gratis abre los otros {n}"],
+  'vb.loopSentence': ["🧩 방금 배운 동사로 문장 만들기 →", "🧩 Build sentences with the verbs you just learned →", "🧩 今覚えた動詞で文を作る →", "🧩 用刚学的动词造句 →", "🧩 Đặt câu với động từ vừa học →", "🧩 Buat kalimat dengan kata kerja yang baru dipelajari →", "🧩 Crea oraciones con los verbos que acabas de aprender →"],
+  'vb.loopRealLabel': ["실전에서 바로 써먹기", "Use them right away in real life", "実戦ですぐ使ってみる", "马上在实景中用一用", "Dùng ngay trong thực tế", "Langsung pakai di kehidupan nyata", "Úsalos ya en la vida real"],
+  'vb.loopRestaurant': ["🍽️ 식당 3D 실전 →", "🍽️ 3D Restaurant →", "🍽️ レストラン3D実践 →", "🍽️ 餐厅 3D 实战 →", "🍽️ Nhà hàng 3D →", "🍽️ Restoran 3D →", "🍽️ Restaurante 3D →"],
+  'vb.loopSalon': ["💇 미용실 3D 실전 →", "💇 3D Hair salon →", "💇 ヘアサロン3D実践 →", "💇 美发店 3D 实战 →", "💇 Tiệm làm tóc 3D →", "💇 Salon 3D →", "💇 Peluquería 3D →"],
+  'vb.loopSpeak': ["🗣️ 오늘 {n}동사로 AI랑 1분 대화 →", "🗣️ 1-minute AI chat with today’s {n} verbs →", "🗣️ 今日の{n}動詞でAIと1分トーク →", "🗣️ 用今天的{n}个动词和AI聊1分钟 →", "🗣️ Trò chuyện 1 phút với AI bằng {n} động từ hôm nay →", "🗣️ Ngobrol 1 menit dengan AI pakai {n} kata kerja hari ini →", "🗣️ Charla de 1 minuto con la IA usando los {n} verbos de hoy →"],
+  'vb.chipAria': ["{word} — 눌러서 발음 듣기", "{word} — tap to hear it", "{word} — タップして発音を聞く", "{word} — 点一下听发音", "{word} — chạm để nghe phát âm", "{word} — ketuk untuk mendengar", "{word} — toca para oírlo"],
+  'vb.zoneChip': ["{n}개 더", "{n} more", "あと{n}個", "再填{n}个", "thêm {n}", "{n} lagi", "{n} más"],
+  'vb.zoneDoneTitle': ["🎉 {zone} 동사 완료!", "🎉 {zone} verbs complete!", "🎉 {zone}の動詞クリア！", "🎉 {zone} 动词完成！", "🎉 Hoàn thành động từ {zone}!", "🎉 Kata kerja {zone} selesai!", "🎉 ¡Verbos de {zone} completados!"],
+  'vb.zoneDoneSub': ["동네 지도가 한 칸 더 환해졌어요!", "Your town map just lit up more!", "街のマップがまた一つ明るくなりました！", "街区地图又亮了一格！", "Bản đồ khu phố sáng thêm một ô nữa!", "Peta kota makin terang satu petak lagi!", "¡Tu mapa del barrio brilló un poco más!"],
 };

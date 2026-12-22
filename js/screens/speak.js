@@ -19,14 +19,18 @@ import {
   loadSpeakHistory, saveSpeakHistory, recordSpeakTurn, currentStreak,
   loadSpeakRate, saveSpeakRate, loadSpeakLang, saveSpeakLang,
   buildSpeakPrompt, parseTutorResult, correctionSentence, normText, rateLabel,
+  parseLoopVerbIds, buildLoopPrompt, buildLoopOpeningAsk,
   SPEAK_RATES, SPEAK_DEFAULT_RATE,
-} from '../core/speak-core.js?v=20261222-speak1';
+} from '../core/speak-core.js?v=20261222-loop1';
+import { loopOpeningLocal } from '../data/loop-starters.js?v=20261222-loop1';
+import { loadVerbsData } from './verbs.js?v=20261222-loop1';
 import {
   writeSpeakStats, getActiveClassroomContext, DEFAULT_RETURN_URL,
 } from '../core/classroom-bridge.js';
 
-const V = '20261222-speak1';
+const V = '20261222-loop1';
 const TUTOR_TIMEOUT_MS = 12000;
+const LOOP_OPENING_TIMEOUT_MS = 7000;
 const MAX_HISTORY_TURNS = 14;
 // 🚗 운전·산책할 땐 단독 앱 — 한영 입트임 (KO·EN Speak) PWA
 export const DRIVE_APP_URL = 'https://henry88587113-tech.github.io/drive-tikitaka/?from=malmun3d';
@@ -81,6 +85,9 @@ const TXT = {
   driveLine: ['🚗 운전·산책할 땐 단독 앱 →', '🚗 For driving or a walk, use the solo app →'],
   driveLink: ['한영 입트임 (KO·EN Speak) ↗', 'KO·EN Speak ↗'],
   classLinked: ['🎓 말문클릭 교실 연동 중 — 말하기 기록이 내 공부 이력에도 함께 쌓여요', '🎓 Linked to your Malmun Click class — speaking stats also go to your study history'],
+  loopLabel: ['🔥 오늘의 3분에서 배운 동사', '🔥 Verbs from today’s 3 minutes'],
+  loopThinking: ['💭 AI 선생님이 오늘 배운 동사로 첫 질문을 준비하고 있어요…', '💭 Your AI teacher is getting a first question ready with today’s verbs…'],
+  loopChipHint: ['눌러서 발음 듣기', 'Tap to hear it'],
 };
 
 function isKo() { return getLang() === 'ko'; }
@@ -115,6 +122,13 @@ function freshState(practiceLang) {
     interim: '',
     micFinal: '',
     error: '',
+    // 🔁 오늘의 3분 완료 → 이 화면(verbs=...)으로 온 경우
+    loopKey: '',
+    loopIds: [],
+    loopVerbs: [],
+    loopWords: [],
+    loopStarted: false,
+    loopOpeningSource: '',
   };
 }
 
@@ -172,6 +186,19 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
   const baseLang = isKo() ? 'ko' : 'en';
   if (!S) S = freshState(loadSpeakLang(undefined, baseLang));
   S.rate = loadSpeakRate(); // 저장된 속도(기본 0.8x) 항상 반영
+
+  // 🔁 오늘의 3분 완료 → [🗣️ 오늘 5동사로 AI랑 1분 대화] 로 들어온 경우 (#/speak?verbs=eat,drink,...)
+  //    방금 배운 한국어 동사를 AI 가 먼저 한 문장으로 쓰며 자연스러운 첫 질문을 건넵니다 (무료 /api/tutor → 실패 시 로컬 폴백).
+  const loopIds = parseLoopVerbIds(query.verbs);
+  const loopKey = loopIds.join(',');
+  if (loopIds.length && (!S || S.loopKey !== loopKey)) {
+    S = freshState('ko');
+    S.practiceLang = 'ko'; // 오늘의 동사는 한국어 — 이 대화는 한국어 연습으로 시작
+    S.loopKey = loopKey;
+    S.loopIds = loopIds;
+    S.messages = [{ who: 'ai', text: tx('loopThinking'), pending: true, lang: 'ko' }];
+    S.busy = true;
+  }
 
   const cameFromShare = (() => { try { return new URLSearchParams(location.search).get('from') === 'share'; } catch (_) { return false; } })();
   const classCtx = (() => { try { return getActiveClassroomContext(); } catch (_) { return null; } })();
@@ -287,6 +314,93 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     return list.map((s) => `<button type="button" class="sk-starter" data-text="${esc(s)}" data-testid="sk-starter">${esc(s)}</button>`).join('');
   }
 
+  // ---------- 🔁 오늘 배운 동사 배너 (칩을 누르면 발음 듣기) ----------
+  function loopChipsInnerHtml() {
+    const vs = (S && S.loopVerbs) || [];
+    if (!vs.length) return '';
+    return vs.map((v) => `<button type="button" class="sk-loop-chip" data-loop-say="${esc(v.ko || '')}" data-testid="sk-loop-chip" title="${esc(tx('loopChipHint'))}">${esc(v.emoji || '🎬')} ${esc(v.ko || '')}</button>`).join('');
+  }
+  function loopBannerHtml() {
+    if (!loopIds.length) return '';
+    const vs = (S && S.loopVerbs) || [];
+    return `<section class="sk-loop-banner" id="sk-loop-banner" data-testid="sk-loop-banner">
+      <div class="sk-loop-head"><b>${esc(tx('loopLabel'))}</b><span class="sk-loop-n" data-testid="sk-loop-n">${vs.length || loopIds.length}</span></div>
+      <div class="sk-loop-chips" id="sk-loop-chips" data-testid="sk-loop-chips">${loopChipsInnerHtml()}</div>
+    </section>`;
+  }
+  function bindLoopChips() {
+    root.querySelectorAll('.sk-loop-chip').forEach((b) => b.addEventListener('click', () => {
+      const word = b.dataset.loopSay || '';
+      if (!word) return;
+      try { sfx.sfxTap(); } catch (_) {}
+      speakText(word, { rate: 0.8, lang: 'ko' });
+    }));
+  }
+  function refreshLoopChips() {
+    const el = root.querySelector('#sk-loop-chips');
+    if (el) { el.innerHTML = loopChipsInnerHtml(); bindLoopChips(); }
+    const n = root.querySelector('#sk-loop-n');
+    if (n && S && S.loopVerbs) n.textContent = String(S.loopVerbs.length || loopIds.length);
+  }
+
+  // ---------- AI 첫 질문 가져오기 (무료 /api/tutor · 실패/시간초과 → 로컬 폴백) ----------
+  async function fetchLoopOpening(words) {
+    if (!words.length) return '';
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    tutorCtrl = ctrl;
+    const timer = setTimeout(() => { if (ctrl) { try { ctrl.abort(); } catch (_) {} } }, LOOP_OPENING_TIMEOUT_MS);
+    try {
+      const res = await fetch(AI_TUTOR_URL, {
+        method: 'POST', mode: 'cors',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          site: 'malmun', tier: 'free', lang: 'ko', maxTokens: 200, temperature: 0.7,
+          systemPrompt: buildSpeakPrompt('ko') + '\n' + buildLoopPrompt(words, 'ko', { opening: true }),
+          messages: [{ role: 'user', content: buildLoopOpeningAsk(words, 'ko') }],
+        }),
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (!res || !res.ok) return '';
+      const body = await res.json().catch(() => null);
+      const r = parseTutorResult(body, '');
+      return r && r.reply ? r.reply : '';
+    } catch (_) {
+      return '';
+    } finally {
+      clearTimeout(timer);
+      if (tutorCtrl === ctrl) tutorCtrl = null;
+    }
+  }
+
+  async function startLoopOpening() {
+    if (!loopIds.length || !S || S.loopKey !== loopKey || S.loopStarted) return;
+    S.loopStarted = true;
+    const ticket = ++tutorTicket;
+    let verbs = [];
+    try {
+      const data = await loadVerbsData();
+      const byId = {};
+      (data.packs || []).forEach((p) => (p.verbs || []).forEach((v) => { byId[v.id] = v; }));
+      verbs = loopIds.map((id) => byId[id]).filter(Boolean);
+    } catch (_) { verbs = []; }
+    if (dead || !S || ticket !== tutorTicket) return;
+    S.loopVerbs = verbs;
+    S.loopWords = verbs.map((v) => v.ko).filter(Boolean);
+    refreshLoopChips();
+    let opening = '';
+    if (S.loopWords.length) opening = await fetchLoopOpening(S.loopWords);
+    if (dead || !S || ticket !== tutorTicket) return;
+    S.loopOpeningSource = opening ? 'ai' : 'local';
+    if (!opening) opening = loopOpeningLocal(verbs, { lang: S.practiceLang }) || greeting(S.practiceLang);
+    const pend = (S.messages || []).find((m) => m && m.pending);
+    if (pend) { pend.text = opening; pend.pending = false; pend.greeting = false; pend.loopOpening = true; }
+    else S.messages.push({ who: 'ai', text: opening, lang: S.practiceLang, loopOpening: true });
+    S.busy = false;
+    refreshChat();
+    refreshStatus();
+    speakText(opening, { rate: S.rate, lang: S.practiceLang });
+  }
+
   // ---------- 화면 뼈대 ----------
   function shellHtml() {
     const rates = SPEAK_RATES.map((r) => `<button type="button" class="sk-pill sk-rate-btn${S.rate === r ? ' on' : ''}" data-rate="${r}" data-testid="sk-rate-${String(r).replace('.', '')}" aria-pressed="${S.rate === r}">${esc(rateLabel(r))}</button>`).join('');
@@ -315,6 +429,8 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
         ${rates}
       </div>
     </section>
+
+    ${loopBannerHtml()}
 
     <section class="sk-chat-card" data-testid="sk-chat-card">
       <div class="sk-card-head"><h2>${esc(tx('chatTitle'))}</h2></div>
@@ -355,6 +471,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     root.querySelectorAll('.sk-starter').forEach((b) => b.addEventListener('click', () => submitTurn(b.dataset.text || '')));
     root.querySelector('#sk-share-top')?.addEventListener('click', onShare);
     root.querySelector('#sk-share-bottom')?.addEventListener('click', onShare);
+    bindLoopChips();
   }
 
   function redraw() {
@@ -378,6 +495,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
       submit: (text) => submitTurn(text),
       setRate: (r) => setRate(r),
       setLang: (l) => setPracticeLang(l),
+      loop: () => (S ? { ids: S.loopIds || [], words: S.loopWords || [], verbs: (S.loopVerbs || []).map((v) => v.id), source: S.loopOpeningSource || '' } : null),
       shareUrl: () => `${siteBase()}?from=share#/speak`,
     };
   }
@@ -425,7 +543,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
           lang: S.practiceLang,
           maxTokens: 320,
           temperature: 0.6,
-          systemPrompt: buildSpeakPrompt(S.practiceLang),
+          systemPrompt: buildSpeakPrompt(S.practiceLang) + ((S.loopWords && S.loopWords.length && S.practiceLang === 'ko') ? '\n' + buildLoopPrompt(S.loopWords, 'ko') : ''),
           messages: ctxMessages,
         }),
         signal: ctrl ? ctrl.signal : undefined,
@@ -574,6 +692,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
   }
 
   redraw();
+  if (loopIds.length) startLoopOpening();
 
   return function cleanup() {
     dead = true;

@@ -3,8 +3,8 @@
 // · HTML·CSS·JS(앱 껍데기)는 항상 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시 사용.
 //   (2026-12-20 more1: 옛 캐시가 폰에 남아 새 배포가 늦게 보이던 문제를 막기 위해 network-first로 전환)
 // · 나머지 요청(이미지 등)은 서비스 워커가 가로채지 않습니다.
-const VERSION = 'malmun3d-v30-2026-12-22-rest15';
-const V = '20261222-rest15';
+const VERSION = 'malmun3d-v31-2026-12-22-loop1';
+const V = '20261222-loop1';
 const CORE = [
   './',
   './index.html',
@@ -45,6 +45,7 @@ const CORE = [
   `./assets/twentyq-hero.svg`,
   `./js/core/speak-core.js?v=${V}`,
   `./js/screens/speak.js?v=${V}`,
+  `./js/data/loop-starters.js?v=${V}`,
   `./assets/speak-hero.svg`,
   `./js/screens/common.js?v=${V}`,
   `./js/data/review-expressions.js?v=${V}`,

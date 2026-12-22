@@ -1,17 +1,17 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
-import { mountHome } from './screens/home.js?v=20261222-twentyq1';
+import { mountHome } from './screens/home.js?v=20261222-loop1';
 import { mountMore } from './screens/more.js?v=20261222-overlapfix';
 import { mountCreate } from './screens/create.js?v=20261222-twentyq1';
 import { mountAdmin } from './screens/admin.js';
 import { mountPlay } from './screens/play.js?v=20261222-overlapfix';
 import { mountQuizOnly } from './screens/quizonly.js?v=20261222-overlapfix';
-import { mountVerbs } from './screens/verbs.js?v=20261222-overlapfix';
+import { mountVerbs } from './screens/verbs.js?v=20261222-loop1';
 import { mountSalon } from './screens/salon.js?v=20261222-salon15';
 import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-salon15';
 import { mountRestaurant } from './screens/restaurant.js?v=20261222-rest15';
 import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261222-rest15';
 import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq-hotfix';
-import { mountSpeak } from './screens/speak.js?v=20261222-speak1';
+import { mountSpeak } from './screens/speak.js?v=20261222-loop1';
 import { closeModal } from './core/ui.js';
 import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261222-rest15';
 import { getLang, t, esc } from './core/i18n.js';

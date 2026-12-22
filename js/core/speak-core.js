@@ -226,6 +226,47 @@ export function buildSpeakPrompt(lang) {
   ].join('\n');
 }
 
+/* ───────────────────────── 🔁 오늘의 3분 → AI 1분 대화 오프닝 ───────────────────────── */
+
+/** #/speak?verbs=eat,drink,... → 동사 id 목록 (안전한 id만 · 최대 10개 · 중복 제거) */
+export function parseLoopVerbIds(raw) {
+  const arr = Array.isArray(raw) ? raw : String(raw || '').split(',');
+  const out = [];
+  arr.forEach((x) => {
+    const id = String(x || '').trim().toLowerCase();
+    if (/^(?=.*[a-z0-9])[a-z0-9_]{2,32}$/.test(id) && !out.includes(id)) out.push(id);
+  });
+  return out.slice(0, 10);
+}
+
+/**
+ * 오늘 배운 동사 → /api/tutor systemPrompt 에 덧붙이는 한 줄 지시
+ *  · opening:true → 대화의 첫 마디(교정 금지 · 1~2개 동사로 따뜻하게 질문)
+ *  · opening:false → 이어지는 대화에서도 그 동사들을 자연스럽게 활용
+ */
+export function buildLoopPrompt(words, lang = 'ko', { opening = false } = {}) {
+  const w = (Array.isArray(words) ? words : []).map((x) => String(x || '').trim()).filter(Boolean).slice(0, 8);
+  if (!w.length) return '';
+  const joined = w.join(', ');
+  if (lang === 'en') {
+    return opening
+      ? `[Conversation opening] The learner just practiced these Korean verbs: ${joined}. Say hello warmly using 1-2 of them as a natural question. Do not correct anything yet (the learner has not spoken). 1-2 short sentences only.`
+      : `[Today's verbs] The learner just practiced these Korean verbs: ${joined}. Use 1-2 of them naturally when you keep the conversation going.`;
+  }
+  return opening
+    ? `[오늘의 동사] 지금은 대화의 첫 마디다. 학습자가 방금 3D 동사 연습에서 이 동사들을 배웠다: ${joined}. 이 중 1~2개를 자연스럽게 넣어 따뜻하게 말을 걸고, 짧은 질문 1개를 해라. 예: "방금 '먹다' 배우셨죠! 오늘 뭐 드셨어요?" 학습자가 아직 아무 말도 하지 않았으니 절대 교정하지 마라. 1~2문장 이내, 인사말만 짧게.`
+    : `[오늘의 동사] 학습자가 방금 배운 동사: ${joined}. 대화를 이어 갈 때 이 동사들 중 1~2개를 자연스럽게 활용해 짧은 질문을 해라.`;
+}
+
+/** /api/tutor 에 보내는 첫 user 메시지 — 학습자 발화가 아님을 분명히 해(vocab를 교정 대상으로 오해하지 않게) */
+export function buildLoopOpeningAsk(words, lang = 'ko') {
+  const w = (Array.isArray(words) ? words : []).map((x) => String(x || '').trim()).filter(Boolean).slice(0, 8);
+  if (!w.length) return '';
+  return lang === 'en'
+    ? `(Start the conversation) Today's verbs: ${w.join(', ')}.`
+    : `(대화 시작) 오늘 배운 동사: ${w.join(', ')}.`;
+}
+
 /* ───────────────────────── /api/tutor 응답 파서 ───────────────────────── */
 
 function cleanLine(s, max = 300) {

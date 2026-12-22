@@ -22,7 +22,7 @@ import {
 } from '../core/classroom-bridge.js';
 import { getAuthUser, subscribeAuth, initAuth, signInGoogle, authErrorMessage, preloadGoogleSdk } from '../core/auth.js';
 import { fetchVerbCloudDoc, saveVerbCloudDoc } from '../core/verb-account.js';
-import { webzineUrl } from '../data/webzine-links.js';
+import { webzineUrl, KCF_ORIGIN } from '../data/webzine-links.js';
 import { toast, openModal, closeModal, copyText, siteBase } from '../core/ui.js';
 import {
   LEVELS, PLACE_KEYS, MISSION_SIZE, dayStr, addDays, readLevel, writeLevel, levelInfo,
@@ -30,10 +30,11 @@ import {
   streakInfo, countOn, addVerbToday, recordWrong, dueSrsIds, tryFixSrs,
   buildDailyMission, markMissionDone, missionDoneToday,
   completedVerbSet, placeStats, skillPct, speechDiff,
+  continueInfo,
   sharePayload,
-} from '../core/verbs-habit.js?v=20261222-overlapfix';
+} from '../core/verbs-habit.js?v=20261222-loop1';
 
-const V = '20261222-overlapfix';
+const V = '20261222-loop1';
 // 3단계 온보딩 문구 키 (동적 키 대신 표로 — i18n 감사가 모든 키 존재를 확인합니다)
 const LEVEL_TITLE_KEY = { 1: 'vb.level1Title', 2: 'vb.level2Title', 3: 'vb.level3Title' };
 const LEVEL_DESC_KEY = { 1: 'vb.level1Desc', 2: 'vb.level2Desc', 3: 'vb.level3Desc' };
@@ -405,7 +406,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
   function refreshAfterAuthChange() {
     if (cancelled) return;
     if (state.view === 'select') renderSelect();
-    else if (state.view === 'done' && state.pack) { if (state.pack.virtual) renderDailyDone(state.pack); else renderDone(state.pack); }
+    else if (state.view === 'done' && state.pack) rerenderDone();
     else if (state.view === 'play') updateTenseUi();
   }
 
@@ -900,7 +901,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     const play = root.querySelector('#vb-play');
     sel.hidden = true;
     play.hidden = false;
-    const chipLabel = daily
+    const chipLabel = pack.virtual
       ? esc(pack.title || '')
       : `${esc(pack.emoji || '📦')} ${esc(t('vb.packLabel', { n: pack.id }))} ${esc(pick(pack.title))}`;
     play.innerHTML = `
@@ -976,6 +977,73 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
       title: t('vb.dailyChip'), subtitle: '', verbs,
     };
     beginSession(dailyPack, { daily: true, srsIds: verbs.map((v) => v.id).filter((id) => dueSet.has(id)) });
+  }
+
+  // ---------- 🔁 완료 화면 3버튼 이어하기 루프 ----------
+  // ① ▶ {현재 구역} X개 더 채우기  → 구역의 남은 동사로 바로 이어서 연습
+  // ② 🧩 방금 배운 동사로 문장 만들기 → 말문클릭 문장 연결 웹진 (#/sentence-guide?verbs=…)
+  // ③ 🗣️ 오늘 N동사로 AI랑 1분 대화 → #/speak?verbs=… (AI가 오늘 동사로 첫 질문)
+  function safeVerbIds(verbs) {
+    return (verbs || []).map((v) => (v && v.id ? String(v.id) : '')).filter((id) => /^[a-z0-9_]+$/i.test(id));
+  }
+  function loopContinueInfo(pr) {
+    return continueInfo({ allIds: allVerbIds(), progress: pr, packs, accessibleIds: accessibleVerbIds() });
+  }
+  function sentenceGuideUrl(verbs) {
+    const ids = safeVerbIds(verbs);
+    return `${KCF_ORIGIN}#/sentence-guide?verbs=${ids.join(',')}&from=malmun3d`;
+  }
+  function speakLoopUrl(verbs) {
+    const ids = safeVerbIds(verbs);
+    return `#/speak?verbs=${ids.join(',')}&from=daily`;
+  }
+  function startZoneMission(ci) {
+    if (!ci || ci.allDone) return false;
+    const verbs = (ci.available || []).map((id) => verbById[id]).filter(Boolean);
+    if (!verbs.length) { openGuestLoginModal(); return false; }
+    const zoneName = t(MAP_KEY[ci.zoneKey] || 'vb.map.cafe');
+    const emoji = PLACE_EMOJI[ci.zoneKey] || '🗺️';
+    const today = dayStr();
+    const dueSet = new Set(dueSrsIds(readHabit(), today));
+    const zonePack = {
+      id: `zone_${ci.zoneKey}`, virtual: true, daily: false, zone: true, zoneKey: ci.zoneKey,
+      emoji, color: '#ff9a3c',
+      title: `${emoji} ${zoneName} · ${t('vb.zoneChip', { n: verbs.length })}`,
+      subtitle: '', verbs,
+    };
+    beginSession(zonePack, { daily: false, srsIds: verbs.map((v) => v.id).filter((id) => dueSet.has(id)) });
+    return true;
+  }
+  // 완료한 동사 칩 — 1탭으로 발음 듣기 + 짧은 뜻 힌트
+  function doneVerbsHtml(verbs) {
+    return `<div class="vb-done-verbs" data-testid="vb-done-verbs">${(verbs || []).map((v) => {
+      const tf = tenseOf(v, state.tense) || {};
+      const form = tf.ko || v.ko || '';
+      return `<button type="button" class="vb-done-verb" data-vid="${esc(v.id)}" data-testid="vb-done-verb" aria-label="${esc(t('vb.chipAria', { word: form }))}"><span class="vb-done-verb-em" aria-hidden="true">${esc(v.emoji || '🎬')}</span> <span class="vb-done-verb-ko">${esc(form)}</span> <span class="vb-done-verb-snd" aria-hidden="true">🔊</span></button>`;
+    }).join('')}</div>
+    <div class="vb-verb-hint" id="vb-verb-hint" data-testid="vb-verb-hint" aria-live="polite" hidden></div>`;
+  }
+  function bindDoneVerbs(play, verbs) {
+    const byId = {};
+    (verbs || []).forEach((v) => { if (v && v.id) byId[v.id] = v; });
+    play.querySelectorAll('.vb-done-verb').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = byId[btn.dataset.vid];
+        if (!v) return;
+        const tf = tenseOf(v, state.tense) || {};
+        const form = tf.ko || v.ko || '';
+        const roman = tf.roman || v.roman || '';
+        play.querySelectorAll('.vb-done-verb').forEach((x) => x.classList.toggle('on', x === btn));
+        const hint = play.querySelector('#vb-verb-hint');
+        if (hint) {
+          hint.hidden = false;
+          hint.innerHTML = `<span class="vb-verb-hint-em" aria-hidden="true">${esc(v.emoji || '🎬')}</span><b class="vb-verb-hint-ko">${esc(form)}</b><span class="vb-verb-hint-roman">${esc(roman)}</span><span class="vb-verb-hint-mean">${esc(pickMean(v))}</span>`;
+        }
+        try { sfx.sfxTap(); } catch (_) {}
+        try { stopSpeak(); } catch (_) {}
+        try { speak(form, { rate: 0.8 }); } catch (_) {}
+      });
+    });
   }
 
   function paintWord(verb) {
@@ -1507,15 +1575,22 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     clearStepTimers(); clearIdle(); stopRecog(); stopSpeak();
     const pack = state.pack;
     if (pack && pack.virtual) {
-      // 🔥 오늘의 3분 미션 완료: 오늘 기록·성장 카드·실력 게이지·동네 지도 색칠
-      try {
-        const h = markMissionDone(readHabit(), dayStr(), [...state.sessionDone]);
-        writeHabit(h);
-        state.habit = h;
-      } catch (_) {}
-      state.view = 'done';
-      disposeStage();
-      renderDailyDone(pack);
+      if (pack.daily) {
+        // 🔥 오늘의 3분 미션 완료: 오늘 기록·성장 카드·실력 게이지·동네 지도 색칠
+        try {
+          const h = markMissionDone(readHabit(), dayStr(), [...state.sessionDone]);
+          writeHabit(h);
+          state.habit = h;
+        } catch (_) {}
+        state.view = 'done';
+        disposeStage();
+        renderDailyDone(pack);
+      } else {
+        // 🗺️ 구역 이어하기 미션 완료 (오늘 기록은 completeCurrentVerb 에서 이미 적립)
+        state.view = 'done';
+        disposeStage();
+        renderZoneDone(pack);
+      }
       return;
     }
     const pr = readVerbsProgress();
@@ -1584,6 +1659,13 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     return m ? `<span class="vb-unlock-ico" aria-hidden="true">${esc(m[1])}</span> ${esc(m[2])}` : esc(raw || '');
   }
 
+  function rerenderDone() {
+    if (!state.pack) return;
+    if (state.pack.virtual) {
+      if (state.pack.daily) renderDailyDone(state.pack); else renderZoneDone(state.pack);
+    } else renderDone(state.pack);
+  }
+
   function bindDoneCommon(play, pack) {
     play.querySelector('#vb-share')?.addEventListener('click', () => shareDone(pack.verbs || []));
     play.querySelector('#vb-done-packs')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} renderSelect(); });
@@ -1592,10 +1674,9 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
       try { sfx.sfxTap(); } catch (_) {}
       state.saveCardDismissed = true;
       state.loginError = '';
-      if (state.pack) {
-        if (state.pack.virtual) renderDailyDone(state.pack); else renderDone(state.pack);
-      }
+      rerenderDone();
     });
+    bindDoneVerbs(play, pack.verbs || []);
   }
 
   function renderDone(pack) {
@@ -1625,7 +1706,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
         <span class="vb-done-big" aria-hidden="true">🎉</span>
         <h2 data-testid="vb-done-title">${esc(t('vb.packDone', { n: pack.id, done: total, total }))}</h2>
         ${subHtml}
-        <div class="vb-done-verbs">${(pack.verbs || []).map((v) => `<span class="vb-done-verb">${esc(v.emoji || '')} ${esc(verbForm(v, state.tense))}</span>`).join('')}</div>
+        ${doneVerbsHtml(pack.verbs)}
         ${missedHtml}
         ${saveCard}
         <div class="vb-done-actions">
@@ -1643,9 +1724,15 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
   }
 
   // 🔥 오늘의 3분 완료 → "오늘 동사 N개 완료! 어제보다 +X개 많아요" 성장 카드 + 실력 게이지 + 동네 지도 색칠
-  function renderDailyDone(pack) {
+  // 🔥 오늘의 3분 완료 / 🗺️ 구역 이어하기 완료 → "오늘 동사 N개 완료!" 성장 카드 + 실력 게이지 + 동네 지도 색칠
+  //   + 🔁 이어하기 3버튼 루프 (① 현재 구역 X개 더 채우기 · ② 문장 만들기 · ③ AI 1분 대화)
+  function renderDailyDone(pack) { renderLoopDone(pack, 'daily'); }
+  function renderZoneDone(pack) { renderLoopDone(pack, 'zone'); }
+
+  function renderLoopDone(pack, mode = 'daily') {
     const play = root.querySelector('#vb-play');
     if (!play) return;
+    const isZone = mode === 'zone';
     const today = dayStr();
     const y = addDays(today, -1);
     const h = readHabit();
@@ -1670,12 +1757,31 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
         <span class="vb-missed-chips">${missed.map((v) => `<span class="vb-missed-chip">${esc(v.emoji || '')} ${esc(verbForm(v, state.tense))} <i>${esc(pickMean(v))}</i></span>`).join('')}</span>
       </div>` : '';
     const saveCard = !getAuthUser() ? saveCardHtml() : '';
+
+    // 제목 — 오늘의 3분 완료 / 구역 이어하기 완료
+    const zKey = isZone ? pack.zoneKey : null;
+    const zLabel = zKey ? `${PLACE_EMOJI[zKey] || '🗺️'} ${t(MAP_KEY[zKey] || 'vb.map.cafe')}`.trim() : '';
+    const titleTxt = isZone ? t('vb.zoneDoneTitle', { zone: zLabel }) : t('vb.dailyDoneTitle');
+    const subTxt = isZone ? t('vb.zoneDoneSub') : t('vb.dailyDoneSub');
+
+    // 🔁 이어하기 루프 — 현재 구역의 남은 동사 수(X)와 지금 열 수 있는 동사
+    const ci = loopContinueInfo(pr);
+    const curZoneLabel = ci.zoneKey ? `${PLACE_EMOJI[ci.zoneKey] || '🗺️'} ${t(MAP_KEY[ci.zoneKey] || 'vb.map.cafe')}`.trim() : '';
+    const primaryLabel = ci.allDone
+      ? t('vb.ctaTodayAgain')
+      : (ci.available.length > 0
+        ? t('vb.loopMore', { zone: curZoneLabel, n: ci.remaining })
+        : t('vb.loopMoreLocked', { zone: curZoneLabel, n: ci.remaining }));
+    const guestNote = (!ci.allDone && ci.available.length > 0 && ci.locked > 0)
+      ? `<p class="vb-loop-guest-note" data-testid="vb-loop-guest-note">${esc(t('vb.loopGuestNote', { n: ci.locked }))}</p>`
+      : '';
+
     play.innerHTML = `
-      <div class="vb-done vb-done-daily" data-testid="vb-done">
+      <div class="vb-done vb-done-daily${isZone ? ' vb-done-zone' : ''}" data-testid="vb-done" data-mode="${esc(mode)}">
         <div class="vb-confetti vb-confetti-done" id="vb-confetti" aria-hidden="true"></div>
         <span class="vb-done-big" aria-hidden="true">🎉</span>
-        <h2 data-testid="vb-daily-done-title">${esc(t('vb.dailyDoneTitle'))}</h2>
-        <p class="vb-done-sub" data-testid="vb-daily-done-sub">${esc(t('vb.dailyDoneSub'))}</p>
+        <h2 data-testid="${isZone ? 'vb-zone-done-title' : 'vb-daily-done-title'}">${esc(titleTxt)}</h2>
+        <p class="vb-done-sub" data-testid="${isZone ? 'vb-zone-done-sub' : 'vb-daily-done-sub'}">${esc(subTxt)}</p>
         <div class="vb-grow-card" data-testid="vb-grow-card">
           <b class="vb-grow-line" data-testid="vb-grow-line" data-today="${todayN}" data-yesterday="${yN}">${esc(growLine)}</b>
           ${fixedAny ? `<p class="vb-review-win-inline" data-testid="vb-review-win-inline">${esc(t('vb.srsWin'))}</p>` : ''}
@@ -1688,17 +1794,35 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
           </div>
           ${mapHtml(completed)}
         </div>
-        <div class="vb-done-verbs">${(pack.verbs || []).map((v) => `<span class="vb-done-verb">${esc(v.emoji || '')} ${esc(verbForm(v, state.tense))}</span>`).join('')}</div>
+        ${doneVerbsHtml(pack.verbs)}
         ${missedHtml}
         ${saveCard}
-        <div class="vb-done-actions">
-          <button type="button" class="vb-big-btn vb-share-btn" id="vb-share" data-testid="vb-share">${esc(t('vb.share'))}</button>
-          <button type="button" class="vb-big-btn vb-glow" id="vb-today-again" data-testid="vb-today-again">${esc(t('vb.ctaTodayAgain'))}</button>
+        <div class="vb-loop" data-testid="vb-loop" data-mode="${esc(mode)}" data-zone="${esc(ci.zoneKey || '')}" data-remaining="${ci.remaining}" data-available="${ci.available.length}" data-locked="${ci.locked}">
+          <div class="vb-loop-head"><b>${esc(t('vb.loopTitle'))}</b></div>
+          <button type="button" class="vb-big-btn vb-glow vb-loop-primary" id="vb-loop-more" data-testid="vb-loop-more">${esc(primaryLabel)}</button>
+          ${guestNote}
+          <a class="vb-big-btn vb-loop-secondary vb-loop-sentence" id="vb-loop-sentence" data-testid="vb-loop-sentence" href="${esc(sentenceGuideUrl(pack.verbs))}" target="_blank" rel="noopener">${esc(t('vb.loopSentence'))}</a>
+          <div class="vb-loop-real" data-testid="vb-loop-real">
+            <span class="vb-loop-real-label">${esc(t('vb.loopRealLabel'))}</span>
+            <div class="vb-loop-real-links">
+              <a class="vb-loop-real-link" id="vb-loop-restaurant" data-testid="vb-loop-restaurant" href="#/restaurant">${esc(t('vb.loopRestaurant'))}</a>
+              <a class="vb-loop-real-link" id="vb-loop-salon" data-testid="vb-loop-salon" href="#/salon">${esc(t('vb.loopSalon'))}</a>
+            </div>
+          </div>
+          <a class="vb-big-btn vb-loop-secondary vb-loop-speak" id="vb-loop-speak" data-testid="vb-loop-speak" href="${esc(speakLoopUrl(pack.verbs))}">${esc(t('vb.loopSpeak', { n: (pack.verbs || []).length }))}</a>
+        </div>
+        <div class="vb-done-actions vb-done-minor">
+          <button type="button" class="vb-big-btn vb-white" id="vb-share" data-testid="vb-share">${esc(t('vb.share'))}</button>
           <button type="button" class="vb-big-btn vb-white" id="vb-done-packs" data-testid="vb-done-packs">${esc(t('vb.toPacks'))}</button>
           <a class="vb-study-link" href="${esc(webzineUrl('verb5'))}" target="_blank" rel="noopener">${esc(t('vb.studyMore'))}</a>
         </div>
       </div>`;
-    play.querySelector('#vb-today-again')?.addEventListener('click', () => { try { sfx.sfxTap(); } catch (_) {} startDailyMission(); });
+    play.querySelector('#vb-loop-more')?.addEventListener('click', () => {
+      try { sfx.sfxTap(); } catch (_) {}
+      const ciNow = loopContinueInfo(readVerbsProgress());
+      if (ciNow.allDone) { startDailyMission(); return; }
+      startZoneMission(ciNow);
+    });
     bindDoneCommon(play, pack);
     try { sfx.sfxFanfare(); } catch (_) {}
     burstConfetti();
@@ -1720,6 +1844,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     formOf: (v, tn) => verbForm(v, tn || state.tense),
     cloudPayload: () => buildCloudPayload(readVerbsProgress(), (getAuthUser() || {}).uid || ''),
     startPack, goStep, skipSay, completeCurrentVerb, renderSelect, startDailyMission, shareDone,
+    startZoneMission, loopInfo: () => loopContinueInfo(readVerbsProgress()),
     speechDiff, noteWrong,
     get habit() { return readHabit(); },
     get level() { return state.level; },

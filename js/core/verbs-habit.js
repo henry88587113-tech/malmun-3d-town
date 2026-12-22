@@ -229,6 +229,39 @@ export function placeStats(allIds, completedSet) {
   });
   return out;
 }
+// ---------- 🔁 이어하기 루프 (완료 화면 3버튼): 현재 구역 · X개 더 채우기 ----------
+/** 현재 구역 = 동네 지도 순서(카페 → 편의점 → 병원 → 지하철)에서 첫 번째로 아직 다 안 채운 곳. 모두 채웠으면 null */
+export function currentZone(allIds, completedSet) {
+  const st = placeStats(allIds, completedSet || new Set());
+  for (const k of PLACE_KEYS) {
+    if (st[k].total > 0 && st[k].done < st[k].total) return { key: k, done: st[k].done, total: st[k].total, pct: st[k].pct, remaining: st[k].total - st[k].done };
+  }
+  return null;
+}
+/** 구역 하나의 아직 안 한 동사 ID (동사 순서대로) */
+export function zoneRemainingIds(allIds, completedSet, zoneKey) {
+  const range = PLACE_RANGES[zoneKey];
+  if (!range) return [];
+  const [a, b] = range;
+  const seg = (allIds || []).slice(a, b);
+  return seg.filter((id) => !(completedSet && completedSet.has(id)));
+}
+/**
+ * 이어하기 루프 정보 — 완료 화면의 [▶ {현재 구역} X개 더 채우기] 버튼이 쓸 값
+ *  · zoneKey   : 현재 구역 (카페→편의점→병원→지하철, 모두 채웠으면 null)
+ *  · remaining : 구역에서 아직 안 한 동사 수 (동네 지도 기준 — 버튼의 X)
+ *  · available : 그중 지금 바로 열 수 있는 동사 ID (비로그인 = 1팩 6개만)
+ *  · locked    : 무료 로그인으로 열리는 나머지 동사 수
+ */
+export function continueInfo({ allIds, progress, packs, accessibleIds }) {
+  const completed = completedVerbSet(progress, packs);
+  const z = currentZone(allIds, completed);
+  if (!z) return { allDone: true, zoneKey: null, done: 0, total: 0, remaining: 0, available: [], locked: 0 };
+  const ids = zoneRemainingIds(allIds, completed, z.key);
+  const acc = Array.isArray(accessibleIds) ? new Set(accessibleIds) : null;
+  const available = ids.filter((id) => !acc || acc.has(id));
+  return { allDone: false, zoneKey: z.key, done: z.done, total: z.total, remaining: z.remaining, available, locked: ids.length - available.length };
+}
 /** 실력 게이지(%) = 지금 레벨 풀에서 완료한 동사(어느 시제든) 비율 */
 export function skillPct({ allIds, progress, level, accessibleIds, packs }) {
   const completed = completedVerbSet(progress, packs);
