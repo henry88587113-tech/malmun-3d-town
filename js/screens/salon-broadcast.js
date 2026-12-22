@@ -22,7 +22,7 @@ export function mountSalonBroadcast(root, { rerender, query = {} } = {}) {
   let model = idleModel(); // 현재 화면 모델
   let source = 'idle';   // 'idle' | 'live' | 'demo'
   let winDismissed = false;
-  let lastLogKey = '';
+  let lastLogKey = null;
 
   function idleModel() {
     const s = cellCenter(START_CELL[0], START_CELL[1]);
