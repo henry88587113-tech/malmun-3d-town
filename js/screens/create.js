@@ -38,7 +38,7 @@ export function mountCreate(root, { rerender }) {
         <section class="cstep on" data-cs="1">
           <h3><span class="n">1</span>${esc(t('create.s1'))}</h3>
           <div class="opt-grid" id="opt-place">
-            ${PLACES.map((p) => `
+            ${PLACES.filter((p) => !p.createHidden).map((p) => `
               <button class="opt ${p.status !== 'live' ? 'disabled' : ''} ${p.id === 'cafe' && cfg.place === 'cafe' ? 'on' : ''}" data-place="${p.id}" data-theme="${esc(p.theme || p.id)}" ${p.status !== 'live' ? 'data-locked="1"' : ''}>
                 <div class="opt-img" style="background-image:url('./${esc(p.img)}')"></div>
                 ${esc(p.emoji)} ${esc(t(p.nameKey).replace(p.emoji + ' ', ''))}

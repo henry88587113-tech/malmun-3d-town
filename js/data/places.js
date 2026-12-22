@@ -3,7 +3,7 @@
 export const PLACES = [
   {
     id: 'twentyq', emoji: '❓', nameKey: 'place.twentyq', descKey: 'place.twentyqD',
-    img: 'assets/twentyq-hero.svg', status: 'live', route: '#/twentyq', isNew: true, color: '#6d28d9',
+    img: 'assets/twentyq-hero.svg', status: 'live', route: '#/twentyq', isNew: true, color: '#6d28d9', createHidden: true,
     scenes: ['질문 블록 1탭 · 네/아니요 단서', '혼자 도전 + 1:1 AI 대결', '88단어 · 한국어/English · 0원'],
   },
   {

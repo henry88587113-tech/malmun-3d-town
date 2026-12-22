@@ -1,7 +1,7 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
 import { mountHome } from './screens/home.js?v=20261222-twentyq1';
 import { mountMore } from './screens/more.js?v=20261222-overlapfix';
-import { mountCreate } from './screens/create.js';
+import { mountCreate } from './screens/create.js?v=20261222-twentyq1';
 import { mountAdmin } from './screens/admin.js';
 import { mountPlay } from './screens/play.js?v=20261222-overlapfix';
 import { mountQuizOnly } from './screens/quizonly.js?v=20261222-overlapfix';
