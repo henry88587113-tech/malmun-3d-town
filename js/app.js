@@ -8,7 +8,7 @@ import { mountQuizOnly } from './screens/quizonly.js?v=20261222-overlapfix';
 import { mountVerbs } from './screens/verbs.js?v=20261222-overlapfix';
 import { mountSalon } from './screens/salon.js?v=20261222-salon1';
 import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-salon1';
-import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq1';
+import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq-ai';
 import { mountSpeak } from './screens/speak.js?v=20261222-speak1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
@@ -97,7 +97,7 @@ function render() {
       return;
     }
     else if (route.name === 'twentyq') {
-      // ❓ 스무고개 챌린지 (#/twentyq) — 혼자 도전 + 1:1 AI 대결 · 한국어/English · 0원
+      // ❓ 스무고개 챌린지 (#/twentyq) — 대화형 AI 스무고개(말·글 자유 질문) + 1:1 AI 대결 · 한국어/English · 0원
       document.body.classList.remove('play-mode');
       cleanup = mountTwentyQ(root, { rerender, query: route.query });
       return;
