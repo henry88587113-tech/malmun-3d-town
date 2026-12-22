@@ -38,7 +38,7 @@
   <rect x="60" y="60" width="760" height="300" rx="18" fill="url(#wall)" stroke="#e2d3b8" stroke-width="4"/>
   <!-- whiteboard -->
   <rect x="120" y="96" width="500" height="196" rx="12" fill="url(#board)" stroke="#c7d6e4" stroke-width="8"/>
-  <text x="146" y="150" font-family="Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-weight="900" font-size="40" fill="#1d4e89">🎧 듣기 구역 · LISTENING</text>
+  <text x="146" y="150" font-family="Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-weight="900" font-size="40" fill="#1d4e89">🎧 LISTENING ZONE · TOPIK I·II</text>
   <rect x="146" y="172" width="448" height="7" rx="3.5" fill="#dbe6f0"/>
   <rect x="146" y="196" width="360" height="12" rx="6" fill="#cbd8e6"/>
   <rect x="146" y="222" width="410" height="12" rx="6" fill="#dbe4ee"/>
@@ -99,7 +99,7 @@
   <g filter="url(#soft)">
     <rect x="930" y="404" width="210" height="110" rx="12" fill="#fbf5e6" stroke="#d9b25f" stroke-width="6"/>
     <rect x="922" y="396" width="226" height="16" rx="8" fill="#d9b25f"/>
-    <text x="1035" y="472" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-weight="900" font-size="30" fill="#7a4a12">🎓 합격증 발급</text>
+    <text x="1035" y="472" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-weight="900" font-size="30" fill="#7a4a12">🎓 RESULT DESK</text>
     <circle cx="1035" cy="356" r="30" fill="url(#gold)" stroke="#b8860b" stroke-width="5"/>
     <text x="1035" y="368" text-anchor="middle" font-family="Noto Sans KR, sans-serif" font-weight="900" font-size="28" fill="#7a4a12">✓</text>
   </g>
@@ -107,8 +107,8 @@
   <g filter="url(#soft)">
     <rect x="52" y="474" width="470" height="120" rx="26" fill="#ffffff" opacity="0.94"/>
     <rect x="52" y="474" width="470" height="120" rx="26" fill="none" stroke="url(#gold)" stroke-width="5"/>
-    <text x="82" y="524" font-family="Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-weight="900" font-size="38" fill="#1d4e89">🏛️ TOPIK 실전 시험장 3D</text>
-    <text x="82" y="566" font-family="Noto Sans KR, sans-serif" font-weight="800" font-size="24" fill="#8a5a1a">듣기 5 + 읽기·빈칸 10 · 15문제 · 7개국어 · 16:9 중계</text>
+    <text x="82" y="524" font-family="Noto Sans KR, Apple SD Gothic Neo, sans-serif" font-weight="900" font-size="34" fill="#1d4e89">🏛️ TOPIK EXAM HALL 3D</text>
+    <text x="82" y="566" font-family="Noto Sans KR, sans-serif" font-weight="800" font-size="24" fill="#8a5a1a">5 Listening + 10 Reading · 15 Questions · 7 Languages · 16:9 Live</text>
   </g>
   <!-- LIVE + NEW chips -->
   <g>

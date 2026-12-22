@@ -35,7 +35,7 @@ const CORE = [
   `./js/three/topik.js?v=${V}`,
   `./js/screens/topik.js?v=${V}`,
   `./js/screens/topik-broadcast.js?v=${V}`,
-  `./assets/topik-hero.svg`,
+  `./assets/topik-hero.svg?v=2`,
   `./js/data/restaurant.js?v=${V}`,
   `./js/core/restaurant-live.js?v=${V}`,
   `./js/core/restaurant-map.js?v=${V}`,
