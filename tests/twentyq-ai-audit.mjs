@@ -2,7 +2,9 @@
 //  · 자유 질문 로컬 판정(먹는 거예요?→맞습니다, 동물이에요?→아닙니다, 사과예요?→정답입니다)
 //  · 정답 추측 감지(한/영) · 로컬 22속성 매칭 · /api/tutor canonical 요청(tier free · outputMode canonical) · 응답 파서
 //  · 정답 누설 가드(응답에 비밀 단어가 있으면 안전 문구로 교체 · 1글자 단어 오탐 방지)
-//  · TXT 영문 한글 누출 0 · 화면 필수 요소(인사·마이크·입력·정답 외치기·힌트 기본 접힘) · sw v27
+//  · [hotfix] AI '정답입니다'/'correct' 판정 금지 — 승리는 로컬 정확 단어 매칭(isExactSecretWord)만
+//  · [hotfix] sanitizeReply: 응답에 섞여 오는 JSON·괄호·따옴표·hasissues 찌꺼기 제거 + 바다/"집에서 사용하는 거야"→아닙니다 회귀
+//  · TXT 영문 한글 누출 0 · 화면 필수 요소(인사·마이크·입력·정답 외치기·힌트 기본 접힘) · sw v28
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -70,10 +72,14 @@ for (const w of WORDS) {
 const pKo = A.buildTwentyQPrompt(apple, 'ko');
 const pEn = A.buildTwentyQPrompt(apple, 'en');
 check('prompt KO: 비밀 단어 + 사실 표 포함', pKo.includes('사과') && pKo.includes('apple') && pKo.includes('음식이에요? → 예') && pKo.includes('동물이에요? → 아니요'));
-check('prompt KO: 네 가지 판정 문구 지시', pKo.includes('"맞습니다!"') && pKo.includes('"아닙니다!"') && pKo.includes('"조금 애매해요!"') && pKo.includes('"정답입니다!"'));
+check('prompt KO: 세 가지 판정 문구만 지시', pKo.includes('"맞습니다!"') && pKo.includes('"아닙니다!"') && pKo.includes('"조금 애매해요!"'));
+check('prompt KO: 정답 판정 금지 지시', pKo.includes('정답 여부는 절대 네가 판정하지 마라') && pKo.includes('절대 쓰지 마라') && !pKo.includes('정답을 맞히면:'));
 check('prompt KO: 정답 단어 직접 쓰기 금지', pKo.includes('절대로 reply') && pKo.includes('직접 쓰지 마라'));
-check('prompt EN: 네 가지 판정 문구 지시', pEn.includes('"Yes!"') && pEn.includes('"No!"') && pEn.includes('"Maybe."') && pEn.includes('"Correct!"'));
+check('prompt KO: 문법 JSON 지시 없음 + JSON 금지', !pKo.includes('correction 은') && !pKo.includes('has_issues": false') && pKo.includes('JSON') && pKo.includes('절대 쓰지 마라'));
+check('prompt EN: 세 가지 판정 문구만 지시', pEn.includes('"Yes!"') && pEn.includes('"No!"') && pEn.includes('"Maybe."') && !pEn.includes('"Correct!" when'));
+check('prompt EN: 정답 판정 금지 지시', pEn.includes('NEVER decide whether a guess is right') && pEn.includes('NEVER write "Correct"'));
 check('prompt EN: 정답 단어 직접 쓰기 금지', pEn.includes('NEVER write the secret word'));
+check('prompt EN: 문법 JSON 지시 없음 + JSON 금지', !pEn.includes('Set correction to') && pEn.includes('NEVER output JSON'));
 
 // ---------- 4) 응답 파서 · 누설 가드 ----------
 const parse = (body, lang = 'ko') => A.parseTQResponse(body, { lang, word: apple });
@@ -84,7 +90,7 @@ check('parse: 아닙니다 → no', rNo && rNo.verdict === 'no');
 const rMaybe = parse({ ok: true, reply: '조금 애매해요! 다른 질문으로 물어봐 주세요.', tip: '' });
 check('parse: 조금 애매해요 → maybe', rMaybe && rMaybe.verdict === 'maybe');
 const rCorr = parse({ ok: true, reply: '정답입니다! 정말 잘했어요!', tip: '' });
-check('parse: 정답입니다 → correct', rCorr && rCorr.verdict === 'correct');
+check('parse: AI 의 정답입니다 → correct 금지 (rejectedCorrect → 로컬 폴백)', rCorr && rCorr.verdict === null && rCorr.rejectedCorrect === true && rCorr.reply === '', JSON.stringify(rCorr));
 const rNoPrefix = parse({ ok: true, reply: '그건 음식이 아니에요.', tip: '' });
 check('parse: 첫 문구 없음 → 전체 키워드로 no 판정 + 접두 보정', rNoPrefix && rNoPrefix.verdict === 'no' && rNoPrefix.reply.startsWith('아닙니다!'), JSON.stringify(rNoPrefix));
 const rPrefixAdd = parse({ ok: true, reply: '사과는 과일이에요.', tip: '' });
@@ -97,8 +103,45 @@ check('parse EN: reply/tip 누설 → 마스킹', rLeakEn && !A.containsSecret(r
 check('parse: ok:false → null', A.parseTQResponse({ ok: false, reply: '' }, { lang: 'ko', word: apple }) === null);
 check('parse EN: Yes! → yes', A.parseTQResponse({ ok: true, reply: 'Yes! Ask me another question.' }, { lang: 'en', word: apple })?.verdict === 'yes');
 check('parse EN: No, that\'s not it! → no', A.parseTQResponse({ ok: true, reply: "No, that's not it! Try again." }, { lang: 'en', word: apple })?.verdict === 'no');
-check('parse EN: Correct! → correct', A.parseTQResponse({ ok: true, reply: 'Correct! Great job!' }, { lang: 'en', word: apple })?.verdict === 'correct');
+check('parse EN: Correct! → correct 금지', (() => { const r = A.parseTQResponse({ ok: true, reply: 'Correct! Great job!' }, { lang: 'en', word: apple }); return r && r.verdict === null && r.rejectedCorrect === true; })());
 check('parse EN: Maybe. → maybe', A.parseTQResponse({ ok: true, reply: 'Maybe. Try asking another way.' }, { lang: 'en', word: apple })?.verdict === 'maybe');
+
+// ---------- 4-b) [hotfix] sanitizeReply · JSON 찌꺼기 제거 ----------
+const leakShot = '정답입니다! [ {"hasissues":false,"original":"","corrected":"","issues":[]},"","" ]';
+const leakLive = '[\n{"has_issues":false,"original":"","corrected":"","issues":[]},"",""\n]';
+check('sanitize: 사용자 캡처 JSON 찌꺼기 제거', A.sanitizeReply(leakShot) === '정답입니다!', JSON.stringify(A.sanitizeReply(leakShot)));
+check('sanitize: 라이브 canonical 배열 → 빈 문자열', A.sanitizeReply(leakLive) === '', JSON.stringify(A.sanitizeReply(leakLive)));
+check('sanitize: 정상 문장은 그대로', A.sanitizeReply('아닙니다! 다른 특징을 물어보세요.') === '아닙니다! 다른 특징을 물어보세요.');
+check('sanitize: 문장 중간 JSON 블록 제거', A.sanitizeReply('아닙니다! {"hasissues":false,"issues":[]} 또 물어보세요.') === '아닙니다! 또 물어보세요.', JSON.stringify(A.sanitizeReply('아닙니다! {"hasissues":false,"issues":[]} 또 물어보세요.')));
+check('sanitize: reply JSON 객체에서 문장 복구', A.sanitizeReply('{"reply":"아닙니다! 다른 특징을 물어보세요.","correction":{}}') === '아닙니다! 다른 특징을 물어보세요.');
+check('sanitize: 빈 배열·따옴표·역슬래시 찌꺼기 → 빈 문자열', A.sanitizeReply('[]') === '' && A.sanitizeReply('"" \\ [ ]') === '');
+check('sanitize: 깨진 조각(hasissues:false) → 빈 문자열', A.sanitizeReply('아닙니다! "hasissues":false') === '', JSON.stringify(A.sanitizeReply('아닙니다! "hasissues":false')));
+check('sanitize: 어떤 출력에도 JSON/괄호/hasissues 0', [leakShot, leakLive, '{"a":1}', '[1,2]', 'Yes! {"has_issues":true}'].every((x) => !/[\[\]{}"]|has_?issues/i.test(A.sanitizeReply(x))));
+check('safeReplyText: 빈 문구 → 판정별 기본 문구', A.safeReplyText('', 'no', 'ko') === '아닙니다! 다른 특징을 물어보세요.' && A.safeReplyText(leakLive, 'yes', 'en') === 'Yes! Ask me another question.');
+check('safeReplyText: non-correct 에 정답 문구 → 기본 문구 대체', A.safeReplyText('정답입니다!', 'no', 'ko') === '아닙니다! 다른 특징을 물어보세요.' && A.safeReplyText('Correct!', 'maybe', 'en') === 'Maybe… try asking another way.');
+
+// ---------- 4-c) [hotfix] 바다(sea) 회귀 — '집에서 사용하는 거야' 는 반드시 아닙니다 ----------
+const sea = WORD_BY_ID.sea;
+const jSea = (text, lang = 'ko') => A.judgeLocal({ text, word: sea, lang, words: WORDS });
+check('sea: 집에서 사용하는 거야 → no(아닙니다)', jSea('집에서 사용하는 거야').verdict === 'no' && jSea('집에서 사용하는 거야').reply.startsWith('아닙니다'), JSON.stringify(jSea('집에서 사용하는 거야')));
+check('sea: 먹는 거야 → no(아닙니다)', jSea('먹는 거야').verdict === 'no' && jSea('먹는 거야').reply.startsWith('아닙니다'), JSON.stringify(jSea('먹는 거야')));
+check('sea: 바다 → correct', jSea('바다').verdict === 'correct' && jSea('바다').reply.startsWith('정답입니다'));
+check('sea: 바다예요? → correct', jSea('바다예요?').verdict === 'correct');
+check('sea: 바다에 있어요? → correct 아님(부분 문자열 금지)', jSea('바다에 있어요?').verdict !== 'correct', JSON.stringify(jSea('바다에 있어요?')));
+check('sea: Is it the sea? → correct', jSea('Is it the sea?', 'en').verdict === 'correct');
+check('isExactSecretWord: 바다예요? → true / 집에서 사용하는 거야 → false / 바다에 있어요? → false', A.isExactSecretWord('바다예요?', sea) === true && A.isExactSecretWord('집에서 사용하는 거야', sea) === false && A.isExactSecretWord('바다에 있어요?', sea) === false);
+
+const fakeReply = (reply, tip = '') => async () => ({ ok: true, json: async () => ({ ok: true, reply, tip, nextQuestion: '' }) });
+const leakAiSea = await A.askTwentyQAI({ word: sea, lang: 'ko', userText: '집에서 사용하는 거야', words: WORDS, fetchImpl: fakeReply(leakLive), timeoutMs: 500 });
+check('askAI sea: 라이브 JSON 배열 응답 → 아닙니다 로컬 폴백 + 찌꺼기 0', leakAiSea && leakAiSea.verdict === 'no' && leakAiSea.reply.startsWith('아닙니다') && !/[\[\]{}"]|has_?issues/i.test(leakAiSea.reply), JSON.stringify(leakAiSea));
+const corrAiSea = await A.askTwentyQAI({ word: sea, lang: 'ko', userText: '집에서 사용하는 거야', words: WORDS, fetchImpl: fakeReply(leakShot), timeoutMs: 500 });
+check('askAI sea: AI 가 정답입니다! 를 내놔도 → 승리 아님 (아닙니다)', corrAiSea && corrAiSea.verdict === 'no' && corrAiSea.source === 'ai-rejected' && corrAiSea.reply.startsWith('아닙니다') && !/정답|\[|hasissues/i.test(corrAiSea.reply), JSON.stringify(corrAiSea));
+const corrAiGuess = await A.askTwentyQAI({ word: sea, lang: 'ko', userText: '바다예요?', words: WORDS, fetchImpl: fakeReply('정답입니다! 정말 잘했어요!'), timeoutMs: 500 });
+check('askAI sea: "바다예요?" (로컬 정확 매칭) → correct', corrAiGuess && corrAiGuess.verdict === 'correct' && corrAiGuess.reply.startsWith('정답입니다'), JSON.stringify(corrAiGuess));
+const corrAiWord = await A.askTwentyQAI({ word: sea, lang: 'ko', userText: '바다', words: WORDS, fetchImpl: fakeReply('정답입니다!'), timeoutMs: 500 });
+check('askAI sea: "바다" → correct', corrAiWord && corrAiWord.verdict === 'correct');
+const cleanAiSea = await A.askTwentyQAI({ word: sea, lang: 'ko', userText: '집에서 사용하는 거야', words: WORDS, fetchImpl: fakeReply('아닙니다! 다른 특징을 물어보세요.'), timeoutMs: 500 });
+check('askAI sea: 정상 아닙니다 응답 → source ai · no', cleanAiSea && cleanAiSea.verdict === 'no' && cleanAiSea.source === 'ai' && cleanAiSea.reply === '아닙니다! 다른 특징을 물어보세요.', JSON.stringify(cleanAiSea));
 
 // 1글자 정답 단어("해"·"별"·"눈") 오탐 방지
 check('containsSecret: "해" — 애매해요! 는 누설 아님', A.containsSecret('조금 애매해요! 다른 질문으로 물어봐 주세요.', WORD_BY_ID.sun) === false);
@@ -156,6 +199,7 @@ if (txMatch) {
   check('TXT: 힌트 예시에 구체 단어(정답 후보) 없음', [TXT.hint1[0], TXT.hint2[0], TXT.hint3[0], TXT.hint4[0], TXT.hint5[0], TXT.hint6[0]].every((q) => !WORDS.some((w) => q.toLowerCase().includes(w.ko.toLowerCase()))));
 }
 check('screen: /api/tutor 대화형 모듈 연결', src.includes('askTwentyQAI') && src.includes('judgeLocal') && src.includes('detectGuess') && src.includes('twentyq-ai.js'));
+check('screen: [hotfix] sanitizeReply·safeReplyText·isExactSecretWord 로 화면·TTS 전 검열', src.includes('safeReplyText(res.reply') && src.includes('sanitizeReply(res.tip') && src.includes("verdict === 'correct' && !isExactSecretWord(text, word)"));
 check('screen: 음성 인식(SpeechRecognition) 연결', src.includes('SpeechRecognition') && src.includes("'ko-KR'") && src.includes("'en-US'"));
 check('screen: TTS 성우 + speechSynthesis 폴백', src.includes('neuralSpeak') && src.includes('speechSynthesis'));
 check('screen: 힌트 패널은 기본 접힘 (S.hintOpen ? … : \'\')', src.includes("${S.hintOpen ? hintPanelHtml() : ''}") && !/view === 'chat'[\s\S]{0,400}hintPanelHtml\(\)/.test(src));
@@ -169,9 +213,9 @@ check('screen: 결과 카드에 대화 기록 포함', src.includes('data-testid
 
 // ---------- 7) sw.js · app.js ----------
 const sw = read('sw.js');
-check('sw.js: v27 twentyq-ai 캐시 버전', sw.includes("malmun3d-v27-2026-12-22-twentyq-ai"));
+check('sw.js: v28 twentyq-hotfix 캐시 버전', sw.includes("malmun3d-v28-2026-12-22-twentyq-hotfix"));
 check('sw.js: twentyq-ai.js 캐시 목록', sw.includes('twentyq-ai.js'));
-check('app.js: twentyq.js 캐시 버스터', read('js/app.js').includes("screens/twentyq.js?v=20261222-twentyq-ai"));
+check('app.js: twentyq.js 캐시 버스터', read('js/app.js').includes("screens/twentyq.js?v=20261222-twentyq-hotfix"));
 
 // ---------- 결과 ----------
 console.log(`\n📊 대화형 스무고개 AI 감사: PASS ${pass} / FAIL ${fails.length}`);

@@ -8,7 +8,7 @@ import { mountQuizOnly } from './screens/quizonly.js?v=20261222-overlapfix';
 import { mountVerbs } from './screens/verbs.js?v=20261222-overlapfix';
 import { mountSalon } from './screens/salon.js?v=20261222-salon1';
 import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-salon1';
-import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq-ai';
+import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq-hotfix';
 import { mountSpeak } from './screens/speak.js?v=20261222-speak1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';

@@ -3,7 +3,8 @@
 // · 기본 진입 = 🎤 진짜 대화형 AI 스무고개 (혼자 하기)
 //   - 진입 즉시 AI 사회자 인사: "안녕하세요, 스무고개에 온 걸 환영합니다. 저는 저만 답을 알고 있습니다. 질문을 해 주세요!" (말풍선 + 음성)
 //   - 말로 질문(SpeechRecognition ko-KR/en-US) + 직접 입력 + 보내기 + [💡 정답 외치기]
-//   - 자유 질문 → AI 가 "맞습니다 / 아닙니다 / 애매해요 / 정답입니다" 로 짧게 응답 (음성 TTS 0.8x/1.0x)
+//   - 자유 질문 → AI 가 "맞습니다 / 아닙니다 / 애매해요" 로 짧게 응답 (음성 TTS 0.8x/1.0x)
+//   - [2026-12-22 hotfix] AI 는 '정답입니다' 판정 불가 — 정답(승리)은 로컬 정확 단어 매칭만 · 응답의 JSON/괄호 찌꺼기는 표시·TTS 전 sanitize
 //   - 0원 younggo-voice-api /api/tutor (tier:'free' · outputMode:'canonical') + 실패 시 로컬 22속성 폴백
 //   - 남은 질문 20/20 · Q/A 로그(✓ 맞습니다 / ✗ 아닙니다 / △ 애매해요) · 정답 누설 0 (correct/포기/종료 전 비밀 단어 마스킹)
 //   - [? 질문 예시 힌트] 토글은 기본 접힘 — 화면에 완성 질문·정답 목록 미노출
@@ -16,13 +17,14 @@ import { getLang, esc } from '../core/i18n.js';
 import { toast, copyText, siteBase } from '../core/ui.js';
 import * as sfx from '../core/sfx.js';
 import { neuralSpeak, stopNeural, cleanForSpeech } from '../core/neural-tts.js';
-import { ATTRS, ATTR_BY_KEY, WORDS, WORD_BY_ID, CATS, wordName, wordExample, catLabel } from '../data/twentyq.js?v=20261222-twentyq-ai';
-import { filterCandidates, buildGuessOptions, aiDecide } from '../core/twentyq-engine.js?v=20261222-twentyq-ai';
+import { ATTRS, ATTR_BY_KEY, WORDS, WORD_BY_ID, CATS, wordName, wordExample, catLabel } from '../data/twentyq.js?v=20261222-twentyq-hotfix';
+import { filterCandidates, buildGuessOptions, aiDecide } from '../core/twentyq-engine.js?v=20261222-twentyq-hotfix';
 import {
   askTwentyQAI, judgeLocal, detectGuess, buildHistoryMessages,
-} from '../core/twentyq-ai.js?v=20261222-twentyq-ai';
+  sanitizeReply, safeReplyText, localReply, containsSecret, isExactSecretWord,
+} from '../core/twentyq-ai.js?v=20261222-twentyq-hotfix';
 
-const V = '20261222-twentyq-ai';
+const V = '20261222-twentyq-hotfix';
 const KEY_REC = 'mm3d_twentyq_v1';
 const KEY_RATE = 'mm3d_twentyq_rate_v1';
 const SOLO_CHANCES = 3;
@@ -393,20 +395,31 @@ export function mountTwentyQ(root, { rerender, query = {} } = {}) {
     S.pendingQ = '';
     S.qCount += 1;
     S.lastSource = res.source || 'local';
-    const entry = { q: text, verdict: res.verdict, reply: res.reply, tip: res.tip || '', source: S.lastSource, at: Date.now() };
-    S.qa.push(entry);
-
-    if (res.verdict === 'correct') {
+    // [hotfix] 화면·TTS 로 나가기 전 최종 안전 검열:
+    //  · JSON/괄호/따옴표/hasissues 찌꺼기 제거 (빈 문구면 판정별 기본 문구)
+    //  · '정답(승리)'은 오직 로컬 정확 단어 매칭(isExactSecretWord)일 때만 허용 — AI 는 승리를 만들 수 없다
+    const langL = lang === 'en' ? 'en' : 'ko';
+    let verdict = (res.verdict === 'yes' || res.verdict === 'no' || res.verdict === 'maybe' || res.verdict === 'correct') ? res.verdict : 'maybe';
+    if (verdict === 'correct' && !isExactSecretWord(text, word)) verdict = 'maybe';
+    const safeReply = safeReplyText(res.reply, verdict, langL);
+    const safeTip = sanitizeReply(res.tip || '', 140);
+    if (verdict === 'correct') {
+      // 정답일 때도 비밀 단어가 대답에 새어 나오지 않게 한다
+      const cleanCorrect = containsSecret(safeReply, word) ? localReply('correct', langL) : safeReply;
+      S.qa.push({ q: text, verdict, reply: cleanCorrect, tip: '', source: S.lastSource, at: Date.now() });
       S.status = 'won';
       S.winner = 'solo';
       bumpRec(true);
       aiTicket += 1;
       try { sfx.sfxFanfare(); } catch (_) {}
-      tqSpeak(entry.reply, { rate: S.rate });
+      tqSpeak(cleanCorrect, { rate: S.rate });
       S.view = 'result';
       renderAll();
       return;
     }
+    const entry = { q: text, verdict, reply: safeReply, tip: safeTip, source: S.lastSource, at: Date.now() };
+    S.qa.push(entry);
+
     if (S.qCount >= S.limit) {
       S.status = 'lost';
       S.winner = null;
