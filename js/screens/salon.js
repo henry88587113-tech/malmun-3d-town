@@ -515,7 +515,7 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
     if (isBattle) {
       doorTimerEl.hidden = false;
       if (state.atDoor && quiz && !quiz.passed && !quiz.revealed) setTxt(doorTimerEl, st('salon.timerLeft', { s: Math.max(0, Math.ceil(state.doorTimeLeftMs / 1000)) }));
-      else setTxt(doorTimerEl, `⏰ ${BATTLE_SECONDS}s`);
+      else setTxt(doorTimerEl, st('salon.timerLeft', { s: BATTLE_SECONDS }));
     }
   }
   function setTxt(elm, txt) { if (elm && elm.textContent !== txt) elm.textContent = txt; }
