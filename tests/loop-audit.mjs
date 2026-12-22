@@ -143,7 +143,8 @@ const BAD_WORDS = /결제|유료|payment|paid|price|구독|subscription/i;
   check('1번 버튼 동작: startZoneMission → beginSession(zone pack)', src.includes('function startZoneMission(ci)') && src.includes('beginSession(zonePack, { daily: false') && src.includes('openGuestLoginModal(); return false;'));
   check('구역 팩은 virtual+zone, daily 아님', src.includes("id: `zone_${ci.zoneKey}`, virtual: true, daily: false, zone: true, zoneKey: ci.zoneKey"));
   check('finishPack: virtual → daily 만 오늘의 3분 완료, zone 은 renderZoneDone', src.includes("if (pack.daily) {") && src.includes('renderZoneDone(pack);') && src.includes("function renderZoneDone(pack) { renderLoopDone(pack, 'zone'); }"));
-  check('2번 버튼: vb-loop-sentence → korean-click-flow/#/sentence-guide?verbs=…', src.includes('id="vb-loop-sentence"') && src.includes('data-testid="vb-loop-sentence"') && src.includes('#/sentence-guide?verbs=${ids.join(\',\')}&from=malmun3d') && src.includes("target=\"_blank\" rel=\"noopener\""));
+  check('2번 버튼: vb-loop-sentence → 말문 월드 #/scramble?verbs=… (20261222-scramble1)', src.includes('id="vb-loop-sentence"') && src.includes('data-testid="vb-loop-sentence"') && src.includes('href="${esc(scrambleLoopUrl(pack.verbs))}"') && src.includes('return `#/scramble?verbs=${ids.join(\',\')}&from=daily`;'));
+  check('외부 말문클릭 문장 연결 웹진 링크 유지: vb-loop-guide → korean-click-flow/#/sentence-guide?verbs=…', src.includes('id="vb-loop-guide"') && src.includes('href="${esc(sentenceGuideUrl(pack.verbs))}" target="_blank" rel="noopener"') && src.includes('return `${KCF_ORIGIN}#/sentence-guide?verbs=${ids.join(\',\')}&from=malmun3d`;'));
   check('실전 빠른 링크: #/restaurant · #/salon', src.includes('id="vb-loop-restaurant"') && src.includes('href="#/restaurant"') && src.includes('id="vb-loop-salon"') && src.includes('href="#/salon"'));
   check('3번 버튼: vb-loop-speak → #/speak?verbs=…', src.includes('id="vb-loop-speak"') && src.includes('data-testid="vb-loop-speak"') && src.includes('#/speak?verbs=${ids.join(\',\')}&from=daily'));
   check('동사 칩: 버튼 + data-vid + 발음/뜻 힌트', src.includes('function doneVerbsHtml(verbs)') && src.includes('class="vb-done-verb" data-vid=') && src.includes('id="vb-verb-hint"') && src.includes('speak(form, { rate: 0.8 })') && src.includes('bindDoneVerbs(play, pack.verbs || [])'));
@@ -185,10 +186,10 @@ const BAD_WORDS = /결제|유료|payment|paid|price|구독|subscription/i;
 // ---------- 8) 버전 · SW · 캐시 ----------
 {
   const sw = read('sw.js');
-  check("sw.js VERSION = malmun3d-v32-2026-12-22-topik15", sw.includes("'malmun3d-v32-2026-12-22-topik15'"));
+  check("sw.js VERSION = malmun3d-v33-2026-12-22-scramble1", sw.includes("'malmun3d-v33-2026-12-22-scramble1'"));
   check('sw.js CORE: loop-starters.js 캐시', sw.includes('data/loop-starters.js?v=${V}') && sw.includes('core/speak-core.js?v=${V}') && sw.includes('screens/speak.js?v=${V}') && sw.includes('screens/verbs.js?v=${V}'));
   const html = read('index.html');
-  check('index.html: style/app topik15 버전', html.includes('style.css?v=20261222-topik15b') && html.includes('app.js?v=20261222-topik15'));
+  check('index.html: style/app scramble1 버전', html.includes('style.css?v=20261222-scramble1') && html.includes('app.js?v=20261222-scramble1'));
   const app = read('js/app.js');
   check('app.js: verbs/speak/home loop1 버전', app.includes("screens/verbs.js?v=20261222-loop1") && app.includes("screens/speak.js?v=20261222-loop1") && app.includes("screens/home.js?v=20261222-loop1"));
   check('speak.js: 같은 verbs.js 모듈 인스턴스 재사용(loadVerbsData)', read('js/screens/speak.js').includes("from './verbs.js?v=20261222-loop1'"));

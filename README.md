@@ -223,3 +223,25 @@ python3 -m http.server 8890
 - **파일** — `js/data/topik.js` · `js/core/topik-live.js` · `js/core/topik-map.js` · `js/three/topik.js` · `js/screens/topik.js` · `js/screens/topik-broadcast.js` · `assets/topik-hero.svg` · `css/style.css`(`.tp-*`, `.sb-grade`) · `js/app.js` · `js/data/places.js` · `js/data/i18n-dict.js` · `sw.js`(v32 `20261222-topik15`).
 - **자동 감사** — `node tests/topik-audit.mjs` (1390 checks: 30문항 구조 · 실제 문제은행 원문 대조 · 정답 1개 · 7개국어·EN 한글 0·EN 로마자 힌트 · 경로·게이트 · 급수 경계값 · 오답노트 · 라우트/홈 카드/SW 배선).
 - **QA** — `/workspace/.qa-topik15/` (`solo_qa.py` 모바일 KO 67 · `desktop_ko_qa.py` 데스크톱 KO 14 · `en_qa.py` EN 32 · `battle_qa.py` 배틀+홈 카드 24 · `broadcast_qa.py` 중계 32 · `clip_record.py` 실제 플레이 12초 클립) → 결과·스크린샷·클립 `downloads/qa-topik-3d/`.
+
+---
+
+## 🧩 한국어 문장 나열 (`#/scramble` · Lv 1~5+ · 🎤 2회 반복 따라 읽기) — 2026-12-22 `20261222-scramble1`
+
+쌍둥이 `younggo-3d-escape/#/scramble`(영어 문장 나열)의 한국어 버전. 홈 **`🧩 한국어 문장 나열` LIVE + NEW 카드**로 들어가 큰 블록을 순서대로 톡톡 누르면 한국어 문장이 완성되고, 맞히면 **2회 반복 따라 읽기**까지 이어지는 문장 조립 게임입니다. (0원 · 질문·타이핑 0 · 7개국어)
+
+- **데이터** — `js/data/sentence-scramble.json` (schemaVersion 1 · 무한 확장형 · `_docs`에 새 문장·레벨 추가법):
+  - **5레벨 × 6문장 = 30문장** — Lv 1 🌱 기초(3블록) → Lv 2 🌿 기본 문장(4블록) → Lv 3 📍 장소·시간 `에/에서` → Lv 4 🎩 높임말·과거/미래 `-아요/-어요 · -았/었 · -(으)ㄹ 거예요` → Lv 5 🚀 실전 확장(5블록 · 연결 어미 `-고 / -아서·어서 / -면`). Lv 6~10은 JSON에 문장을 추가하면 레벨 카드가 자동 생성됩니다.
+  - 문장마다 **7개국어 뜻(`tr`)·7개국어 힌트(`hint`)·로마자 발음(`roman`)·조사·어미 배지(`badges`: 은/는·이/가·을/를·에·에서·와/과·높임말·-았/었·-(으)ㄹ 거예요·-고·-아서/어서·-면)·방해 블록(`distractors`)·`verbIds`·웹진 key(`wz: sentence-guide`)**.
+  - 한국어 화면의 뜻 프롬프트는 정답 누출을 막기 위해 영어 뜻(`tr[1]`)을, 나머지 언어 화면은 자기 언어 뜻을 보여 줍니다. (`js/core/scramble-core.js` `scrambleMeaning`)
+- **핵심 플레이** — 위/옆에 **밝은 Chibi 3D 아바타 무대**(`js/three/avatar.js` · 얼굴 가림 0, 390px 모바일에서 배너는 무대 밖 위) + 큰 블록 빈칸을 톡톡 탭 조립(드래그·타이핑 0 · 48px+).
+  - **🔊 듣기 / 🐢 0.75x 천천히 듣기** — 말문클릭 성우 TTS(`younggo-voice-api/api/tts` ko-KR-SunHiNeural · 0원), 실패 시 `speechSynthesis` 폴백.
+  - **2회 틀림 규칙** — 1회 틀림 → 힌트 1줄 + 로마자 발음 + 첫 블록 반짝 + 아바타 oops · 2회 틀림 → 정답 공개 + 0.75x 듣기 + `[👉 따라 누르고 다음으로]` + 오답 복습 자동 저장(`mm3d_scramble_progress_v1`).
+  - **🎤 2회 반복 따라 읽기** — 조립 성공(또는 정답 따라 누르기 통과) 직후 큰 문장 + `🔊 듣기 / 🐢 0.75x` + `[🎤 따라 읽기]` 2회. 진행 점 `○ ○ → ● ○ → ● ●`, 1회차 성공 → 아바타 happy `"잘했어요! 한 번 더 읽어 보세요! (1 / 2)"`, 2회차 성공 → 폴짝+폭죽 `"🎉 2번 완주! 정말 잘했어요!"` → 0.8초 뒤(또는 `[다음 문장 →]`) 자동 전환. 틀리면 `speechDiff` 색깔 교정 카드 + `"조금만 더! 다시 읽어 보세요!"` · 2회 실패/마이크 미지원 → `[🐢 0.75x 듣고 넘어가기]` 폴백 · 하단 `[이번엔 건너뛰기 →]`. Web Speech `ko-KR` 관대 매칭(받침·띄어쓰기 여유).
+  - 문장마다 **🧩 말문클릭 문장 연결 웹진 링크** `korean-click-flow/#/sentence-guide?verbs=<문장 verbIds>&from=malmun3d` (힌트·읽기 카드·완료 화면).
+- **🔁 오늘의 3분 완료 → 이어하기** — `#/scramble?verbs=eat,drink,…` (영고 쌍둥이 이름 `?focus=`도 허용). `#/verbs` 완료 화면 **2번 버튼 `🧩 방금 배운 동사로 문장 만들기 →`** 가 앱 안 `#/scramble?verbs=…&from=daily` 로 이동 → 오늘 배운 동사가 들어간 문장만 🎯 배너로 먼저 출제. 모르는 동사뿐이면 조용히 전체 레벨로 폴백 + 안내 토스트. 외부 `말문클릭 문장 연결 웹진` 링크는 루프 안 `vb-loop-guide`로 유지.
+- **완료 화면** — 점수·정확도·첫 시도 정답/힌트 통과/정답 확인 칩 · 다시 볼 문장 · `[📤 친구에게 공유하기]`(`?from=share#/scramble`) · `[▶ Lv N 도전하기]` · `📚 내 공부 이력` · `🧩 말문클릭 문장 연결 웹진`.
+- **7개국어** — `sc.*` 69키 + `place.scramble*` 7개국어 · EN 화면 UI 한글 누출 0(한국어 블록·배지·힌트 속 예문은 `.sc-ko` 학습 콘텐츠로만 표시) · 결제·유료 문구 0.
+- **파일** — `js/data/sentence-scramble.json` · `js/core/scramble-core.js` · `js/screens/scramble.js` · `assets/scramble-hero.svg` · `css/style.css`(`.sc-*`) · `js/app.js`(라우트) · `js/data/places.js`(홈 LIVE+NEW 카드) · `js/screens/home.js` · `js/screens/verbs.js`(2번 버튼) · `js/data/i18n-dict.js` · `js/three/avatar.js`(비니 머리카락 비침 0) · `sw.js` (`malmun3d-v33-2026-12-22-scramble1`).
+- **자동 감사** — `node tests/scramble-audit.mjs` (150 PASS: 30문장 구조·블록 규칙·방해 블록·7개국어·로마자·배지 · ?verbs= 랭킹 · 발화 매칭 · 진행도 · i18n EN 누출 0 · 화면 배선 · 홈 카드 · SW v33).
+- **QA** — `/workspace/qa-malmun-scramble.mjs` + `downloads/qa-mm-scramble/` (모바일 390×844 · 데스크톱 1280×720 · KO/EN · ?verbs= 포커스 · no-mic 폴백 · 홈 카드 · verbs 완료 2번 버튼 클릭 이동 · 12초 실제 플레이 클립 · LIVE 검증).

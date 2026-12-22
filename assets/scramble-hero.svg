@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-label="Korean Sentence Scramble — tap the blocks, listen, read aloud twice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dff1ff"/>
+      <stop offset="0.5" stop-color="#eef6ff"/>
+      <stop offset="1" stop-color="#e6fff4"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbe9ff"/>
+    </linearGradient>
+    <linearGradient id="tileBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6aa7ff"/>
+      <stop offset="1" stop-color="#3b5bdb"/>
+    </linearGradient>
+    <linearGradient id="tileGreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2fd28c"/>
+      <stop offset="1" stop-color="#16a566"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe1c4"/>
+      <stop offset="1" stop-color="#f3c9a2"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8cc4ff"/>
+      <stop offset="1" stop-color="#4a85e8"/>
+    </linearGradient>
+    <linearGradient id="mic" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb347"/>
+      <stop offset="1" stop-color="#f0691a"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#1e3a6e" flood-opacity="0.22"/>
+    </filter>
+    <filter id="softSm" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#1e3a6e" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="620" fill="url(#bg)"/>
+  <circle cx="120" cy="80" r="200" fill="#ffffff" opacity="0.45"/>
+  <circle cx="1090" cy="560" r="260" fill="#9be7c9" opacity="0.28"/>
+  <circle cx="1030" cy="110" r="120" fill="#8cc4ff" opacity="0.28"/>
+  <circle cx="170" cy="560" r="150" fill="#c7b5ff" opacity="0.24"/>
+
+  <!-- left: sentence assembly preview -->
+  <g filter="url(#soft)">
+    <rect x="70" y="96" width="420" height="330" rx="34" fill="#ffffff" opacity="0.94"/>
+    <rect x="70" y="96" width="420" height="18" rx="9" fill="#6aa7ff"/>
+    <text x="104" y="162" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="26" fill="#1d4ed8">🧩 SENTENCE SCRAMBLE</text>
+    <!-- answer slots -->
+    <g filter="url(#softSm)">
+      <rect x="104" y="194" width="100" height="62" rx="16" fill="url(#tileGreen)"/>
+      <rect x="216" y="194" width="100" height="62" rx="16" fill="url(#tileGreen)"/>
+      <rect x="328" y="194" width="128" height="62" rx="16" fill="url(#tileBlue)"/>
+    </g>
+    <text x="154" y="236" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="24" fill="#ffffff">1</text>
+    <text x="266" y="236" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="24" fill="#ffffff">2</text>
+    <text x="392" y="236" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="24" fill="#ffffff">3</text>
+    <text x="104" y="316" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="20" fill="#5b6b8c">Tap the blocks in order</text>
+    <!-- word bank blocks -->
+    <g filter="url(#softSm)">
+      <rect x="104" y="340" width="118" height="56" rx="16" fill="url(#tile)" stroke="#9dbdf5" stroke-width="4"/>
+      <rect x="234" y="340" width="118" height="56" rx="16" fill="url(#tile)" stroke="#9dbdf5" stroke-width="4"/>
+      <rect x="364" y="340" width="118" height="56" rx="16" fill="url(#tile)" stroke="#9dbdf5" stroke-width="4"/>
+    </g>
+    <rect x="128" y="360" width="70" height="14" rx="7" fill="#7fa6e8"/>
+    <rect x="258" y="360" width="70" height="14" rx="7" fill="#7fa6e8"/>
+    <rect x="388" y="360" width="70" height="14" rx="7" fill="#7fa6e8"/>
+  </g>
+
+  <!-- center: chibi avatar with headphones-style round head -->
+  <g filter="url(#soft)">
+    <ellipse cx="600" cy="548" rx="128" ry="22" fill="#2a4d8f" opacity="0.16"/>
+    <!-- body -->
+    <path d="M520 548 Q520 438 600 432 Q680 438 680 548 Z" fill="url(#shirt)"/>
+    <rect x="566" y="470" width="68" height="46" rx="18" fill="#ffffff" opacity="0.9"/>
+    <text x="600" y="502" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="24" fill="#2f5bd6">KR</text>
+    <!-- head -->
+    <circle cx="600" cy="356" r="120" fill="url(#skin)"/>
+    <!-- hair -->
+    <path d="M486 344 Q492 240 600 236 Q708 240 714 344 Q680 292 600 296 Q520 292 486 344 Z" fill="#2f2018"/>
+    <!-- eyes -->
+    <circle cx="560" cy="364" r="13" fill="#2a1a12"/>
+    <circle cx="640" cy="364" r="13" fill="#2a1a12"/>
+    <circle cx="564" cy="359" r="4" fill="#ffffff"/>
+    <circle cx="644" cy="359" r="4" fill="#ffffff"/>
+    <!-- blush + smile -->
+    <ellipse cx="530" cy="398" rx="18" ry="10" fill="#ff9fb2" opacity="0.55"/>
+    <ellipse cx="670" cy="398" rx="18" ry="10" fill="#ff9fb2" opacity="0.55"/>
+    <path d="M580 404 Q600 424 620 404" fill="none" stroke="#8a3b2a" stroke-width="8" stroke-linecap="round"/>
+  </g>
+
+  <!-- top-right: 2x read aloud bubbles -->
+  <g filter="url(#soft)">
+    <rect x="742" y="86" width="388" height="96" rx="26" fill="#ffffff" opacity="0.95"/>
+    <circle cx="802" cy="134" r="32" fill="url(#mic)"/>
+    <rect x="792" y="116" width="20" height="30" rx="10" fill="#ffffff"/>
+    <path d="M780 136 Q780 154 802 154 Q824 154 824 136" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+    <text x="850" y="128" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="24" fill="#17356b">Read aloud 2 times</text>
+    <text x="850" y="160" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="22" fill="#3b82f6">● ●  2 / 2</text>
+  </g>
+
+  <!-- right-lower: 0.75x listen + hint -->
+  <g filter="url(#soft)">
+    <rect x="742" y="212" width="388" height="92" rx="26" fill="#ffffff" opacity="0.95"/>
+    <circle cx="802" cy="258" r="30" fill="#34c7b5"/>
+    <text x="802" y="270" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="26" fill="#ffffff">🐢</text>
+    <text x="848" y="252" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="23" fill="#0c6b60">Listen slowly 0.75x</text>
+    <text x="848" y="282" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="18" fill="#4d7f8a">Hear it, then tap · hint after 1st miss</text>
+  </g>
+
+  <!-- right: level chips -->
+  <g filter="url(#soft)">
+    <rect x="742" y="334" width="388" height="126" rx="26" fill="#ffffff" opacity="0.95"/>
+    <g font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="20" fill="#ffffff" text-anchor="middle">
+      <rect x="770" y="360" width="104" height="48" rx="24" fill="#34c08a"/><text x="822" y="392">Lv 1</text>
+      <rect x="884" y="360" width="104" height="48" rx="24" fill="#38bdf8"/><text x="936" y="392">Lv 2</text>
+      <rect x="998" y="360" width="104" height="48" rx="24" fill="#f59e0b"/><text x="1050" y="392">Lv 3</text>
+      <rect x="816" y="416" width="110" height="34" rx="17" fill="#8b5cf6"/><text x="871" y="440" font-size="17">Lv 4</text>
+      <rect x="938" y="416" width="110" height="34" rx="17" fill="#ec4899"/><text x="993" y="440" font-size="17">Lv 5</text>
+    </g>
+  </g>
+
+  <!-- floating chip badge -->
+  <g filter="url(#softSm)">
+    <rect x="70" y="470" width="330" height="70" rx="24" fill="#17356b"/>
+    <text x="102" y="514" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="24" fill="#ffffff">Lv 1-5 · 30 sentences · 7 languages</text>
+  </g>
+</svg>

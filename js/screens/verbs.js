@@ -993,6 +993,11 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     const ids = safeVerbIds(verbs);
     return `${KCF_ORIGIN}#/sentence-guide?verbs=${ids.join(',')}&from=malmun3d`;
   }
+  // 🧩 20261222-scramble1: 2번 버튼은 말문 월드 안 한국어 문장 나열(#/scramble)로 바로!
+  function scrambleLoopUrl(verbs) {
+    const ids = safeVerbIds(verbs);
+    return `#/scramble?verbs=${ids.join(',')}&from=daily`;
+  }
   function speakLoopUrl(verbs) {
     const ids = safeVerbIds(verbs);
     return `#/speak?verbs=${ids.join(',')}&from=daily`;
@@ -1801,12 +1806,13 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
           <div class="vb-loop-head"><b>${esc(t('vb.loopTitle'))}</b></div>
           <button type="button" class="vb-big-btn vb-glow vb-loop-primary" id="vb-loop-more" data-testid="vb-loop-more">${esc(primaryLabel)}</button>
           ${guestNote}
-          <a class="vb-big-btn vb-loop-secondary vb-loop-sentence" id="vb-loop-sentence" data-testid="vb-loop-sentence" href="${esc(sentenceGuideUrl(pack.verbs))}" target="_blank" rel="noopener">${esc(t('vb.loopSentence'))}</a>
+          <a class="vb-big-btn vb-loop-secondary vb-loop-sentence" id="vb-loop-sentence" data-testid="vb-loop-sentence" href="${esc(scrambleLoopUrl(pack.verbs))}">${esc(t('vb.loopSentence'))}</a>
           <div class="vb-loop-real" data-testid="vb-loop-real">
             <span class="vb-loop-real-label">${esc(t('vb.loopRealLabel'))}</span>
             <div class="vb-loop-real-links">
               <a class="vb-loop-real-link" id="vb-loop-restaurant" data-testid="vb-loop-restaurant" href="#/restaurant">${esc(t('vb.loopRestaurant'))}</a>
               <a class="vb-loop-real-link" id="vb-loop-salon" data-testid="vb-loop-salon" href="#/salon">${esc(t('vb.loopSalon'))}</a>
+              <a class="vb-loop-real-link" id="vb-loop-guide" data-testid="vb-loop-guide" href="${esc(sentenceGuideUrl(pack.verbs))}" target="_blank" rel="noopener">${esc(t('vb.loopGuide'))}</a>
             </div>
           </div>
           <a class="vb-big-btn vb-loop-secondary vb-loop-speak" id="vb-loop-speak" data-testid="vb-loop-speak" href="${esc(speakLoopUrl(pack.verbs))}">${esc(t('vb.loopSpeak', { n: (pack.verbs || []).length }))}</a>

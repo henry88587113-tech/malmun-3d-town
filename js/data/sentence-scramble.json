@@ -1,0 +1,1396 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-22",
+  "title": "말문 월드 — 🧩 한국어 문장 나열 (Korean Sentence Scramble · Lv 1 기초 → 무한 확장형)",
+  "langOrder": [
+    "ko",
+    "en",
+    "ja",
+    "zh",
+    "vi",
+    "id",
+    "es"
+  ],
+  "badgeOrder": [
+    "ko"
+  ],
+  "_docs": {
+    "howToAddSentence": "sentences 배열 끝에 객체 1개만 추가하면 끝! 필수 필드: id(고유 문자열), level(숫자 — 없던 레벨 번호를 쓰면 레벨 카드가 자동으로 생깁니다), ko(완성 한국어 문장 · words를 공백으로 이은 것과 같아야 함), words(블록 배열 · 문장 부호는 마지막 블록에 붙임), distractors(방해 블록 1~2개 · words에 없는 것), roman(로마자 발음 힌트), badges(조사·어미 배지 배열 — 예: 은/는, 을/를, 에, 에서, 높임말, -았/었, -(으)ㄹ 거예요, -고, -아서/어서, -면), verbIds(선택 · 말문 월드 #/verbs 동사 id — ?verbs= 이어하기 매칭용), wz(웹진 링크 key), tr([ko,en,ja,zh,vi,id,es] 7개국어 뜻), hint([ko,en,ja,zh,vi,id,es] 7개국어 힌트 1줄).",
+    "howToAddLevel": "sentences에 새 level 번호(예: 6)의 문장을 추가하고, 원하는 이름·색을 levels 배열에 { level: 6, emoji, color, title:[7개국어], subtitle:[7개국어] } 로 넣으면 됩니다. levels에 없어도 카드가 'Lv 6 · 확장'으로 자동 생성됩니다. 문장이 6개를 넘어도 모두 출제됩니다.",
+    "wordsRule": "words 안에 같은 블록을 두 번 쓰지 마세요(블록이 1개씩 소비됩니다). ko은 words.join(' ')와 정확히 같아야 합니다. distractors는 words와 겹치면 안 되고 서로 달라야 합니다."
+  },
+  "levels": [
+    {
+      "level": 1,
+      "emoji": "🌱",
+      "color": "#34c08a",
+      "title": [
+        "기초",
+        "Basic",
+        "基礎",
+        "基础",
+        "Cơ bản",
+        "Dasar",
+        "Básico"
+      ],
+      "subtitle": [
+        "3블록으로 만드는 첫 문장",
+        "Your first 3-block sentences",
+        "3ブロックで作る最初の文",
+        "用3个词块组成第一句",
+        "Câu đầu tiên với 3 khối từ",
+        "Kalimat pertama dengan 3 kata",
+        "Tus primeras frases de 3 bloques"
+      ]
+    },
+    {
+      "level": 2,
+      "emoji": "🌿",
+      "color": "#38bdf8",
+      "title": [
+        "기본 문장",
+        "Basic Sentences",
+        "基本の文",
+        "基础句子",
+        "Câu cơ bản",
+        "Kalimat Dasar",
+        "Frases básicas"
+      ],
+      "subtitle": [
+        "4블록 · 누가 + 장소·시간 + 무엇을 + 동사",
+        "4 blocks · who + place·time + what + verb",
+        "4ブロック・だれ＋場所・時間＋なにを＋動詞",
+        "4个块 · 谁 + 地点·时间 + 什么 + 动词",
+        "4 khối · ai + nơi·thời gian + cái gì + động từ",
+        "4 kata · siapa + tempat·waktu + apa + kata kerja",
+        "4 bloques · quién + lugar·tiempo + qué + verbo"
+      ]
+    },
+    {
+      "level": 3,
+      "emoji": "📍",
+      "color": "#f59e0b",
+      "title": [
+        "장소·시간",
+        "Place & Time",
+        "場所・時間",
+        "地点·时间",
+        "Nơi chốn · Thời gian",
+        "Tempat · Waktu",
+        "Lugar y tiempo"
+      ],
+      "subtitle": [
+        "에/에서 — 어디에·언제·어디서",
+        "e / eseo — where to, when, where at",
+        "e / eseo — どこへ・いつ・どこで",
+        "e / eseo — 去哪里·什么时候·在哪里",
+        "e / eseo — đi đâu, khi nào, ở đâu",
+        "e / eseo — ke mana, kapan, di mana",
+        "e / eseo — a dónde, cuándo, dónde"
+      ]
+    },
+    {
+      "level": 4,
+      "emoji": "🎩",
+      "color": "#8b5cf6",
+      "title": [
+        "높임말·과거·미래",
+        "Polite · Past · Future",
+        "敬語・過去・未来",
+        "敬语·过去·未来",
+        "Kính ngữ · Quá khứ · Tương lai",
+        "Sopan · Lampau · Masa depan",
+        "Formal · Pasado · Futuro"
+      ],
+      "subtitle": [
+        "-아요/-어요 · -았/었 · -(으)ㄹ 거예요",
+        "-ayo/-eoyo · -at/-eot · -(eu)l geoyeyo",
+        "-ayo/-eoyo・-at/-eot・-(eu)l geoyeyo",
+        "-ayo/-eoyo · -at/-eot · -(eu)l geoyeyo",
+        "-ayo/-eoyo · -at/-eot · -(eu)l geoyeyo",
+        "-ayo/-eoyo · -at/-eot · -(eu)l geoyeyo",
+        "-ayo/-eoyo · -at/-eot · -(eu)l geoyeyo"
+      ]
+    },
+    {
+      "level": 5,
+      "emoji": "🚀",
+      "color": "#ec4899",
+      "title": [
+        "실전 확장",
+        "Real-life Expansion",
+        "実践・拡張",
+        "实战扩展",
+        "Mở rộng thực tế",
+        "Perluasan Nyata",
+        "Ampliación real"
+      ],
+      "subtitle": [
+        "연결 어미 -고 / -아서·어서 / -면",
+        "Connecting endings: -go / -aseo·eoseo / -myeon",
+        "接続語尾：-go / -aseo·eoseo / -myeon",
+        "连接词尾：-go / -aseo·eoseo / -myeon",
+        "Vĩ tố nối: -go / -aseo·eoseo / -myeon",
+        "Akhiran penghubung: -go / -aseo·eoseo / -myeon",
+        "Terminaciones: -go / -aseo·eoseo / -myeon"
+      ]
+    }
+  ],
+  "sentences": [
+    {
+      "id": "k1_01",
+      "level": 1,
+      "ko": "저는 물을 마셔요.",
+      "words": [
+        "저는",
+        "물을",
+        "마셔요."
+      ],
+      "distractors": [
+        "물이",
+        "마셔"
+      ],
+      "roman": "jeoneun mureul masyeoyo.",
+      "badges": [
+        "은/는",
+        "을/를"
+      ],
+      "verbIds": [
+        "drink"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 물을 마셔요.",
+        "I drink water.",
+        "私は水を飲みます。",
+        "我喝水。",
+        "Tôi uống nước.",
+        "Saya minum air.",
+        "Yo bebo agua."
+      ],
+      "hint": [
+        "첫 블록은 '저는' — '물'에는 받침이 있어서 '을'을 붙여 '물을', 마지막은 '마셔요.'",
+        "Start with '저는' — '물' ends in a consonant, so add '을' → '물을'. End with '마셔요.'",
+        "最初は「저는」—「물」はパッチムがあるので「을」を付けて「물을」、最後は「마셔요.」。",
+        "第一个是「저는」——「물」有收音，所以接「을」变成「물을」，最后是「마셔요.」。",
+        "Bắt đầu bằng '저는' — '물' có phụ âm cuối nên thêm '을' thành '물을', cuối cùng là '마셔요.'.",
+        "Mulai dengan '저는' — '물' berakhiran konsonan, jadi pakai '을' → '물을'. Terakhir '마셔요.'.",
+        "Empieza con '저는': '물' termina en consonante, así que lleva '을' → '물을'. Al final, '마셔요.'."
+      ]
+    },
+    {
+      "id": "k1_02",
+      "level": 1,
+      "ko": "친구가 빵을 먹어요.",
+      "words": [
+        "친구가",
+        "빵을",
+        "먹어요."
+      ],
+      "distractors": [
+        "친구를",
+        "먹어"
+      ],
+      "roman": "chinguga ppangeul meogeoyo.",
+      "badges": [
+        "이/가",
+        "을/를"
+      ],
+      "verbIds": [
+        "eat"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "친구가 빵을 먹어요.",
+        "My friend eats bread.",
+        "友だちがパンを食べます。",
+        "朋友吃面包。",
+        "Bạn tôi ăn bánh mì.",
+        "Teman saya makan roti.",
+        "Mi amigo come pan."
+      ],
+      "hint": [
+        "주어는 '친구가' — '빵'에는 받침이 있어 '을'을 붙여 '빵을', 동사는 '먹어요.'",
+        "The subject is '친구가' — '빵' ends in a consonant, so add '을' → '빵을'. The verb is '먹어요.'",
+        "主語は「친구가」—「빵」はパッチムがあるので「을」を付けて「빵을」、動詞は「먹어요.」。",
+        "主语是「친구가」——「빵」有收音，所以接「을」变成「빵을」，动词是「먹어요.」。",
+        "Chủ ngữ là '친구가' — '빵' có phụ âm cuối nên thêm '을' thành '빵을', động từ là '먹어요.'.",
+        "Subjeknya '친구가' — '빵' berakhiran konsonan, jadi pakai '을' → '빵을'. Kata kerjanya '먹어요.'.",
+        "El sujeto es '친구가': '빵' termina en consonante, así que lleva '을' → '빵을'. El verbo es '먹어요.'."
+      ]
+    },
+    {
+      "id": "k1_03",
+      "level": 1,
+      "ko": "저는 커피를 좋아해요.",
+      "words": [
+        "저는",
+        "커피를",
+        "좋아해요."
+      ],
+      "distractors": [
+        "커피가",
+        "좋아해"
+      ],
+      "roman": "jeoneun keopireul joahaeyo.",
+      "badges": [
+        "은/는",
+        "을/를"
+      ],
+      "verbIds": [],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 커피를 좋아해요.",
+        "I like coffee.",
+        "私はコーヒーが好きです。",
+        "我喜欢咖啡。",
+        "Tôi thích cà phê.",
+        "Saya suka kopi.",
+        "Me gusta el café."
+      ],
+      "hint": [
+        "첫 블록은 '저는' — '커피'에는 받침이 없어서 '를'을 붙여 '커피를', 마지막은 '좋아해요.'",
+        "Start with '저는' — '커피' has no final consonant, so add '를' → '커피를'. End with '좋아해요.'",
+        "最初は「저는」—「커피」はパッチムがないので「를」を付けて「커피를」、最後は「좋아해요.」。",
+        "第一个是「저는」——「커피」没有收音，所以接「를」变成「커피를」，最后是「좋아해요.」。",
+        "Bắt đầu bằng '저는' — '커피' không có phụ âm cuối nên thêm '를' thành '커피를', cuối cùng là '좋아해요.'.",
+        "Mulai dengan '저는' — '커피' tidak berakhiran konsonan, jadi pakai '를' → '커피를'. Terakhir '좋아해요.'.",
+        "Empieza con '저는': '커피' no termina en consonante, así que lleva '를' → '커피를'. Al final, '좋아해요.'."
+      ]
+    },
+    {
+      "id": "k1_04",
+      "level": 1,
+      "ko": "동생은 학교에 가요.",
+      "words": [
+        "동생은",
+        "학교에",
+        "가요."
+      ],
+      "distractors": [
+        "학교를",
+        "와요"
+      ],
+      "roman": "dongsaengeun hakgyoe gayo.",
+      "badges": [
+        "은/는",
+        "에"
+      ],
+      "verbIds": [],
+      "wz": "sentence-guide",
+      "tr": [
+        "동생은 학교에 가요.",
+        "My younger sibling goes to school.",
+        "弟（妹）は学校に行きます。",
+        "弟弟（妹妹）去学校。",
+        "Em trai (em gái) tôi đi học.",
+        "Adik saya pergi ke sekolah.",
+        "Mi hermano menor va a la escuela."
+      ],
+      "hint": [
+        "주어는 '동생은' — 장소 '학교'에는 '에'를 붙여 '학교에', 마지막은 '가요.'",
+        "Start with '동생은' — put '에' after the place '학교' → '학교에'. End with '가요.'",
+        "最初は「동생은」— 場所の「학교」に「에」を付けて「학교에」、最後は「가요.」。",
+        "第一个是「동생은」——地点「학교」后加「에」变成「학교에」，最后是「가요.」。",
+        "Bắt đầu bằng '동생은' — thêm '에' sau nơi chốn '학교' thành '학교에', cuối cùng là '가요.'.",
+        "Mulai dengan '동생은' — tambahkan '에' setelah tempat '학교' menjadi '학교에'. Terakhir '가요.'.",
+        "Empieza con '동생은': pon '에' después del lugar '학교' → '학교에'. Al final, '가요.'."
+      ]
+    },
+    {
+      "id": "k1_05",
+      "level": 1,
+      "ko": "오늘은 날씨가 좋아요.",
+      "words": [
+        "오늘은",
+        "날씨가",
+        "좋아요."
+      ],
+      "distractors": [
+        "날씨를",
+        "나빠요"
+      ],
+      "roman": "oneureun nalssiga joayo.",
+      "badges": [
+        "은/는",
+        "이/가"
+      ],
+      "verbIds": [],
+      "wz": "sentence-guide",
+      "tr": [
+        "오늘은 날씨가 좋아요.",
+        "The weather is nice today.",
+        "今日は天気がいいです。",
+        "今天天气很好。",
+        "Hôm nay thời tiết đẹp.",
+        "Hari ini cuacanya bagus.",
+        "Hoy hace buen tiempo."
+      ],
+      "hint": [
+        "첫 블록은 '오늘은' — '날씨'에는 받침이 없어서 '가'를 붙여 '날씨가', 마지막은 '좋아요.'",
+        "Start with '오늘은' — '날씨' has no final consonant, so add '가' → '날씨가'. End with '좋아요.'",
+        "最初は「오늘은」—「날씨」はパッチムがないので「가」を付けて「날씨가」、最後は「좋아요.」。",
+        "第一个是「오늘은」——「날씨」没有收音，所以接「가」变成「날씨가」，最后是「좋아요.」。",
+        "Bắt đầu bằng '오늘은' — '날씨' không có phụ âm cuối nên thêm '가' thành '날씨가', cuối cùng là '좋아요.'.",
+        "Mulai dengan '오늘은' — '날씨' tidak berakhiran konsonan, jadi pakai '가' → '날씨가'. Terakhir '좋아요.'.",
+        "Empieza con '오늘은': '날씨' no termina en consonante, así que lleva '가' → '날씨가'. Al final, '좋아요.'."
+      ]
+    },
+    {
+      "id": "k1_06",
+      "level": 1,
+      "ko": "저는 한국어를 배워요.",
+      "words": [
+        "저는",
+        "한국어를",
+        "배워요."
+      ],
+      "distractors": [
+        "한국어가",
+        "가르쳐요"
+      ],
+      "roman": "jeoneun hangugeoreul baewoyo.",
+      "badges": [
+        "은/는",
+        "을/를"
+      ],
+      "verbIds": [
+        "learn"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 한국어를 배워요.",
+        "I learn Korean.",
+        "私は韓国語を学びます。",
+        "我学韩语。",
+        "Tôi học tiếng Hàn.",
+        "Saya belajar bahasa Korea.",
+        "Yo aprendo coreano."
+      ],
+      "hint": [
+        "첫 블록은 '저는' — '한국어'에는 받침이 없어서 '를'을 붙여 '한국어를', 마지막은 '배워요.'",
+        "Start with '저는' — '한국어' has no final consonant, so add '를' → '한국어를'. End with '배워요.'",
+        "最初は「저는」—「한국어」はパッチムがないので「를」を付けて「한국어를」、最後は「배워요.」。",
+        "第一个是「저는」——「한국어」没有收音，所以接「를」变成「한국어를」，最后是「배워요.」。",
+        "Bắt đầu bằng '저는' — '한국어' không có phụ âm cuối nên thêm '를' thành '한국어를', cuối cùng là '배워요.'.",
+        "Mulai dengan '저는' — '한국어' tidak berakhiran konsonan, jadi pakai '를' → '한국어를'. Terakhir '배워요.'.",
+        "Empieza con '저는': '한국어' no termina en consonante, así que lleva '를' → '한국어를'. Al final, '배워요.'."
+      ]
+    },
+    {
+      "id": "k2_01",
+      "level": 2,
+      "ko": "저는 아침에 커피를 마셔요.",
+      "words": [
+        "저는",
+        "아침에",
+        "커피를",
+        "마셔요."
+      ],
+      "distractors": [
+        "커피가",
+        "저녁에"
+      ],
+      "roman": "jeoneun achime keopireul masyeoyo.",
+      "badges": [
+        "은/는",
+        "에",
+        "을/를"
+      ],
+      "verbIds": [
+        "drink"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 아침에 커피를 마셔요.",
+        "I drink coffee in the morning.",
+        "私は朝にコーヒーを飲みます。",
+        "我早上喝咖啡。",
+        "Tôi uống cà phê vào buổi sáng.",
+        "Saya minum kopi pada pagi hari.",
+        "Tomo café por la mañana."
+      ],
+      "hint": [
+        "순서: 누구('저는') → 언제('아침에') → 무엇을('커피를') → 동사('마셔요.')",
+        "Order: who ('저는') → when ('아침에') → what ('커피를') → verb ('마셔요.')",
+        "順番：だれ（「저는」）→ いつ（「아침에」）→ なにを（「커피를」）→ 動詞（「마셔요.」）",
+        "顺序：谁（「저는」）→ 什么时候（「아침에」）→ 什么（「커피를」）→ 动词（「마셔요.」）",
+        "Thứ tự: ai ('저는') → khi nào ('아침에') → cái gì ('커피를') → động từ ('마셔요.')",
+        "Urutan: siapa ('저는') → kapan ('아침에') → apa ('커피를') → kata kerja ('마셔요.')",
+        "Orden: quién ('저는') → cuándo ('아침에') → qué ('커피를') → verbo ('마셔요.')"
+      ]
+    },
+    {
+      "id": "k2_02",
+      "level": 2,
+      "ko": "친구는 도서관에서 책을 읽어요.",
+      "words": [
+        "친구는",
+        "도서관에서",
+        "책을",
+        "읽어요."
+      ],
+      "distractors": [
+        "도서관에",
+        "읽어"
+      ],
+      "roman": "chinguneun doseogwaneseo chaegeul ilgeoyo.",
+      "badges": [
+        "은/는",
+        "에서",
+        "을/를"
+      ],
+      "verbIds": [
+        "read"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "친구는 도서관에서 책을 읽어요.",
+        "My friend reads a book at the library.",
+        "友だちは図書館で本を読みます。",
+        "朋友在图书馆看书。",
+        "Bạn tôi đọc sách ở thư viện.",
+        "Teman saya membaca buku di perpustakaan.",
+        "Mi amigo lee un libro en la biblioteca."
+      ],
+      "hint": [
+        "행동하는 장소에는 '에서' → '도서관에서', '책'에는 받침이 있어 '을' → '책을'",
+        "A place where the action happens takes '에서' → '도서관에서'. '책' ends in a consonant, so add '을' → '책을'.",
+        "動作をする場所には「에서」→「도서관에서」。「책」はパッチムがあるので「을」を付けて「책을」。",
+        "动作发生的场所用「에서」→「도서관에서」。「책」有收音，接「을」变成「책을」。",
+        "Nơi diễn ra hành động dùng '에서' → '도서관에서'. '책' có phụ âm cuối nên thêm '을' → '책을'.",
+        "Tempat berlangsungnya kegiatan memakai '에서' → '도서관에서'. '책' berakhiran konsonan, jadi pakai '을' → '책을'.",
+        "El lugar donde ocurre la acción lleva '에서' → '도서관에서'. '책' termina en consonante, así que lleva '을' → '책을'."
+      ]
+    },
+    {
+      "id": "k2_03",
+      "level": 2,
+      "ko": "우리는 주말에 공원에서 뛰어요.",
+      "words": [
+        "우리는",
+        "주말에",
+        "공원에서",
+        "뛰어요."
+      ],
+      "distractors": [
+        "영화가",
+        "주말을"
+      ],
+      "roman": "urineun jumare gongwoneseo ttwieoyo.",
+      "badges": [
+        "은/는",
+        "에",
+        "에서"
+      ],
+      "verbIds": [
+        "run"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "우리는 주말에 공원에서 뛰어요.",
+        "We run at the park on weekends.",
+        "私たちは週末に公園で走ります。",
+        "我们周末在公园跑步。",
+        "Chúng tôi chạy bộ ở công viên vào cuối tuần.",
+        "Kami berlari di taman pada akhir pekan.",
+        "Corremos en el parque los fines de semana."
+      ],
+      "hint": [
+        "'우리는' → 시간 '주말'에는 '에' → '주말에' → 장소 '공원'에는 '에서' → '공원에서' → '뛰어요.'",
+        "'우리는' first → time '주말' takes '에' → '주말에' → place '공원' takes '에서' → '공원에서' → '뛰어요.'",
+        "「우리는」→ 時間「주말」に「에」→「주말에」→ 場所「공원」に「에서」→「공원에서」→「뛰어요.」",
+        "「우리는」→ 时间「주말」加「에」→「주말에」→ 地点「공원」加「에서」→「공원에서」→「뛰어요.」",
+        "'우리는' trước → thời gian '주말' thêm '에' → '주말에' → nơi chốn '공원' thêm '에서' → '공원에서' → '뛰어요.'",
+        "'우리는' dulu → waktu '주말' pakai '에' → '주말에' → tempat '공원' pakai '에서' → '공원에서' → '뛰어요.'",
+        "Primero '우리는' → el tiempo '주말' lleva '에' → '주말에' → el lugar '공원' lleva '에서' → '공원에서' → '뛰어요.'"
+      ]
+    },
+    {
+      "id": "k2_04",
+      "level": 2,
+      "ko": "동생은 매일 친구와 놀아요.",
+      "words": [
+        "동생은",
+        "매일",
+        "친구와",
+        "놀아요."
+      ],
+      "distractors": [
+        "친구를",
+        "놀았어요"
+      ],
+      "roman": "dongsaengeun maeil chinguwa norayo.",
+      "badges": [
+        "은/는",
+        "와/과"
+      ],
+      "verbIds": [
+        "play"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "동생은 매일 친구와 놀아요.",
+        "My younger sibling plays with friends every day.",
+        "弟（妹）は毎日友だちと遊びます。",
+        "弟弟（妹妹）每天和朋友玩。",
+        "Em tôi chơi với bạn mỗi ngày.",
+        "Adik saya bermain dengan teman setiap hari.",
+        "Mi hermano menor juega con sus amigos todos los días."
+      ],
+      "hint": [
+        "순서: 누가('동생은') → 얼마나 자주('매일') → 누구와('친구와') → 동사('놀아요.')",
+        "Order: who ('동생은') → how often ('매일') → with whom ('친구와') → verb ('놀아요.')",
+        "順番：だれ（「동생은」）→ 頻度（「매일」）→ だれと（「친구와」）→ 動詞（「놀아요.」）",
+        "顺序：谁（「동생은」）→ 多久一次（「매일」）→ 和谁（「친구와」）→ 动词（「놀아요.」）",
+        "Thứ tự: ai ('동생은') → mức độ thường xuyên ('매일') → với ai ('친구와') → động từ ('놀아요.')",
+        "Urutan: siapa ('동생은') → seberapa sering ('매일') → dengan siapa ('친구와') → kata kerja ('놀아요.')",
+        "Orden: quién ('동생은') → con qué frecuencia ('매일') → con quién ('친구와') → verbo ('놀아요.')"
+      ]
+    },
+    {
+      "id": "k2_05",
+      "level": 2,
+      "ko": "저는 저녁에 밥을 먹어요.",
+      "words": [
+        "저는",
+        "저녁에",
+        "밥을",
+        "먹어요."
+      ],
+      "distractors": [
+        "밥이",
+        "아침에"
+      ],
+      "roman": "jeoneun jeonyeoge babeul meogeoyo.",
+      "badges": [
+        "은/는",
+        "에",
+        "을/를"
+      ],
+      "verbIds": [
+        "eat"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 저녁에 밥을 먹어요.",
+        "I eat a meal in the evening.",
+        "私は夕方にご飯を食べます。",
+        "我晚上吃饭。",
+        "Tôi ăn cơm vào buổi tối.",
+        "Saya makan nasi pada malam hari.",
+        "Como arroz por la noche."
+      ],
+      "hint": [
+        "순서: '저는' → 언제('저녁에') → 무엇을('밥을') → 동사('먹어요.') — '밥'에는 받침이 있어 '을'",
+        "Order: '저는' → when ('저녁에') → what ('밥을') → verb ('먹어요.'). '밥' ends in a consonant, so add '을'.",
+        "順番：「저는」→ いつ（「저녁에」）→ なにを（「밥을」）→ 動詞（「먹어요.」）。「밥」はパッチムがあるので「을」。",
+        "顺序：「저는」→ 什么时候（「저녁에」）→ 什么（「밥을」）→ 动词（「먹어요.」）。「밥」有收音，接「을」。",
+        "Thứ tự: '저는' → khi nào ('저녁에') → cái gì ('밥을') → động từ ('먹어요.'). '밥' có phụ âm cuối nên dùng '을'.",
+        "Urutan: '저는' → kapan ('저녁에') → apa ('밥을') → kata kerja ('먹어요.'). '밥' berakhiran konsonan jadi pakai '을'.",
+        "Orden: '저는' → cuándo ('저녁에') → qué ('밥을') → verbo ('먹어요.'). '밥' termina en consonante, así que lleva '을'."
+      ]
+    },
+    {
+      "id": "k2_06",
+      "level": 2,
+      "ko": "누나는 카페에서 커피를 마셔요.",
+      "words": [
+        "누나는",
+        "카페에서",
+        "커피를",
+        "마셔요."
+      ],
+      "distractors": [
+        "카페에",
+        "커피가"
+      ],
+      "roman": "nunaneun kapeeseo keopireul masyeoyo.",
+      "badges": [
+        "은/는",
+        "에서",
+        "을/를"
+      ],
+      "verbIds": [
+        "drink"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "누나는 카페에서 커피를 마셔요.",
+        "My older sister drinks coffee at a café.",
+        "姉はカフェでコーヒーを飲みます。",
+        "姐姐在咖啡厅喝咖啡。",
+        "Chị tôi uống cà phê ở quán cà phê.",
+        "Kakak perempuan saya minum kopi di kafe.",
+        "Mi hermana mayor toma café en una cafetería."
+      ],
+      "hint": [
+        "행동하는 장소에는 '에서' → '카페에서', '커피'에는 받침이 없어 '를' → '커피를', 마지막은 '마셔요.'",
+        "Where the action happens takes '에서' → '카페에서'. '커피' takes '를' → '커피를'. End with '마셔요.'",
+        "動作をする場所は「에서」→「카페에서」、「커피」は「를」→「커피를」、最後は「마셔요.」。",
+        "动作发生的场所用「에서」→「카페에서」，「커피」用「를」→「커피를」，最后是「마셔요.」。",
+        "Nơi diễn ra hành động dùng '에서' → '카페에서', '커피' dùng '를' → '커피를', cuối cùng là '마셔요.'.",
+        "Tempat berlangsungnya kegiatan memakai '에서' → '카페에서', '커피' memakai '를' → '커피를'. Terakhir '마셔요.'.",
+        "El lugar de la acción lleva '에서' → '카페에서', y '커피' lleva '를' → '커피를'. Al final, '마셔요.'."
+      ]
+    },
+    {
+      "id": "k3_01",
+      "level": 3,
+      "ko": "저는 도서관에서 매일 공부해요.",
+      "words": [
+        "저는",
+        "도서관에서",
+        "매일",
+        "공부해요."
+      ],
+      "distractors": [
+        "도서관에",
+        "공부했어요"
+      ],
+      "roman": "jeoneun doseogwaneseo maeil gongbuhaeyo.",
+      "badges": [
+        "에서"
+      ],
+      "verbIds": [
+        "study"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 도서관에서 매일 공부해요.",
+        "I study at the library every day.",
+        "私は図書館で毎日勉強します。",
+        "我每天在图书馆学习。",
+        "Tôi học ở thư viện mỗi ngày.",
+        "Saya belajar di perpustakaan setiap hari.",
+        "Estudio en la biblioteca todos los días."
+      ],
+      "hint": [
+        "장소 '도서관'에는 '에서' → '도서관에서', 그다음 '매일', 마지막은 '공부해요.'",
+        "Place '도서관' takes '에서' → '도서관에서', then '매일', and end with '공부해요.'",
+        "場所「도서관」には「에서」→「도서관에서」、次に「매일」、最後に「공부해요.」。",
+        "地点「도서관」用「에서」→「도서관에서」，接着「매일」，最后「공부해요.」。",
+        "Nơi chốn '도서관' dùng '에서' → '도서관에서', tiếp theo '매일', cuối cùng là '공부해요.'.",
+        "Tempat '도서관' memakai '에서' → '도서관에서', lalu '매일', terakhir '공부해요.'.",
+        "El lugar '도서관' lleva '에서' → '도서관에서', luego '매일' y al final '공부해요.'."
+      ]
+    },
+    {
+      "id": "k3_02",
+      "level": 3,
+      "ko": "주말마다 가족과 공원에서 걸어요.",
+      "words": [
+        "주말마다",
+        "가족과",
+        "공원에서",
+        "걸어요."
+      ],
+      "distractors": [
+        "공원에",
+        "가족을"
+      ],
+      "roman": "jumalmada gajokgwa gongwoneseo georeoyo.",
+      "badges": [
+        "에서",
+        "와/과"
+      ],
+      "verbIds": [
+        "walk"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "주말마다 가족과 공원에서 걸어요.",
+        "Every weekend I walk in the park with my family.",
+        "週末ごとに家族と公園で歩きます。",
+        "每个周末和家人一起在公园散步。",
+        "Cuối tuần nào tôi cũng đi bộ ở công viên với gia đình.",
+        "Setiap akhir pekan saya berjalan di taman bersama keluarga.",
+        "Cada fin de semana camino por el parque con mi familia."
+      ],
+      "hint": [
+        "시간 '주말마다' → '가족과' → 장소 '공원'에는 '에서' → '공원에서' → '걸어요.'",
+        "Time '주말마다' → '가족과' → place '공원' takes '에서' → '공원에서' → '걸어요.'",
+        "時間「주말마다」→「가족과」→ 場所「공원」に「에서」→「공원에서」→「걸어요.」",
+        "时间「주말마다」→「가족과」→ 地点「공원」加「에서」→「공원에서」→「걸어요.」",
+        "Thời gian '주말마다' → '가족과' → nơi chốn '공원' thêm '에서' → '공원에서' → '걸어요.'",
+        "Waktu '주말마다' → '가족과' → tempat '공원' pakai '에서' → '공원에서' → '걸어요.'",
+        "Tiempo '주말마다' → '가족과' → el lugar '공원' lleva '에서' → '공원에서' → '걸어요.'."
+      ]
+    },
+    {
+      "id": "k3_03",
+      "level": 3,
+      "ko": "저는 학교 앞에서 친구를 만나요.",
+      "words": [
+        "저는",
+        "학교 앞에서",
+        "친구를",
+        "만나요."
+      ],
+      "distractors": [
+        "학교 앞에",
+        "친구가"
+      ],
+      "roman": "jeoneun hakgyo apeseo chingureul mannayo.",
+      "badges": [
+        "에서",
+        "을/를"
+      ],
+      "verbIds": [
+        "meet"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 학교 앞에서 친구를 만나요.",
+        "I meet my friend in front of the school.",
+        "私は学校の前で友だちに会います。",
+        "我在学校前面见朋友。",
+        "Tôi gặp bạn trước trường học.",
+        "Saya bertemu teman di depan sekolah.",
+        "Me reúno con mi amigo frente a la escuela."
+      ],
+      "hint": [
+        "장소 '학교 앞'에는 '에서' → '학교 앞에서', '친구'에는 받침이 없어 '를' → '친구를', 마지막은 '만나요.'",
+        "Place '학교 앞' takes '에서' → '학교 앞에서', '친구' takes '를' → '친구를', and end with '만나요.'",
+        "場所「학교 앞」には「에서」→「학교 앞에서」、「친구」は「를」→「친구를」、最後は「만나요.」。",
+        "地点「학교 앞」用「에서」→「학교 앞에서」，「친구」用「를」→「친구를」，最后是「만나요.」。",
+        "Nơi chốn '학교 앞' dùng '에서' → '학교 앞에서', '친구' dùng '를' → '친구를', cuối cùng là '만나요.'.",
+        "Tempat '학교 앞' memakai '에서' → '학교 앞에서', '친구' memakai '를' → '친구를'. Terakhir '만나요.'.",
+        "El lugar '학교 앞' lleva '에서' → '학교 앞에서', '친구' lleva '를' → '친구를'. Al final, '만나요.'."
+      ]
+    },
+    {
+      "id": "k3_04",
+      "level": 3,
+      "ko": "저는 매일 아침 일곱 시에 일어나요.",
+      "words": [
+        "저는",
+        "매일",
+        "아침 일곱 시에",
+        "일어나요."
+      ],
+      "distractors": [
+        "아침 일곱 시를",
+        "일어났어요"
+      ],
+      "roman": "jeoneun maeil achim ilgop sie ireonayo.",
+      "badges": [
+        "에"
+      ],
+      "verbIds": [
+        "wake_up"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 매일 아침 일곱 시에 일어나요.",
+        "I get up at seven every morning.",
+        "私は毎朝7時に起きます。",
+        "我每天早上七点起床。",
+        "Tôi thức dậy lúc bảy giờ mỗi sáng.",
+        "Saya bangun pukul tujuh setiap pagi.",
+        "Me levanto a las siete todas las mañanas."
+      ],
+      "hint": [
+        "시간 '아침 일곱 시'에는 '에' → '아침 일곱 시에', 순서: 저는 → 매일 → 아침 일곱 시에 → 일어나요.",
+        "Time '아침 일곱 시' takes '에' → '아침 일곱 시에'. Order: 저는 → 매일 → 아침 일곱 시에 → 일어나요.",
+        "時間「아침 일곱 시」には「에」→「아침 일곱 시에」。順番：저는 → 매일 → 아침 일곱 시에 → 일어나요.",
+        "时间「아침 일곱 시」加「에」→「아침 일곱 시에」。顺序：저는 → 매일 → 아침 일곱 시에 → 일어나요.",
+        "Thời gian '아침 일곱 시' thêm '에' → '아침 일곱 시에'. Thứ tự: 저는 → 매일 → 아침 일곱 시에 → 일어나요.",
+        "Waktu '아침 일곱 시' pakai '에' → '아침 일곱 시에'. Urutan: 저는 → 매일 → 아침 일곱 시에 → 일어나요.",
+        "El tiempo '아침 일곱 시' lleva '에' → '아침 일곱 시에'. Orden: 저는 → 매일 → 아침 일곱 시에 → 일어나요."
+      ]
+    },
+    {
+      "id": "k3_05",
+      "level": 3,
+      "ko": "저는 지하철역에서 버스를 타요.",
+      "words": [
+        "저는",
+        "지하철역에서",
+        "버스를",
+        "타요."
+      ],
+      "distractors": [
+        "지하철역에",
+        "버스가"
+      ],
+      "roman": "jeoneun jihacheollyeogeseo beoseureul tayo.",
+      "badges": [
+        "에서",
+        "을/를"
+      ],
+      "verbIds": [
+        "ride"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 지하철역에서 버스를 타요.",
+        "I take the bus at the subway station.",
+        "私は地下鉄の駅でバスに乗ります。",
+        "我在地铁站坐公交车。",
+        "Tôi bắt xe buýt ở ga tàu điện ngầm.",
+        "Saya naik bus di stasiun subway.",
+        "Tomo el autobús en la estación de metro."
+      ],
+      "hint": [
+        "장소 '지하철역'에는 '에서' → '지하철역에서', '버스'에는 받침이 없어 '를' → '버스를', 마지막은 '타요.'",
+        "Place '지하철역' takes '에서' → '지하철역에서', '버스' takes '를' → '버스를'. End with '타요.'",
+        "場所「지하철역」には「에서」→「지하철역에서」、「버스」は「를」→「버스를」、最後は「타요.」。",
+        "地点「지하철역」用「에서」→「지하철역에서」，「버스」用「를」→「버스를」，最后是「타요.」。",
+        "Nơi chốn '지하철역' dùng '에서' → '지하철역에서', '버스' dùng '를' → '버스를', cuối cùng là '타요.'.",
+        "Tempat '지하철역' memakai '에서' → '지하철역에서', '버스' memakai '를' → '버스를'. Terakhir '타요.'.",
+        "El lugar '지하철역' lleva '에서' → '지하철역에서', '버스' lleva '를' → '버스를'. Al final, '타요.'."
+      ]
+    },
+    {
+      "id": "k3_06",
+      "level": 3,
+      "ko": "저는 저녁 여섯 시에 집에 도착해요.",
+      "words": [
+        "저는",
+        "저녁 여섯 시에",
+        "집에",
+        "도착해요."
+      ],
+      "distractors": [
+        "집에서",
+        "도착했어요"
+      ],
+      "roman": "jeoneun jeonyeok yeoseot sie jibe dochakhaeyo.",
+      "badges": [
+        "에"
+      ],
+      "verbIds": [
+        "arrive"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 저녁 여섯 시에 집에 도착해요.",
+        "I arrive home at six in the evening.",
+        "私は夕方6時に家に着きます。",
+        "我晚上六点到家。",
+        "Tôi về đến nhà lúc sáu giờ tối.",
+        "Saya tiba di rumah pukul enam sore.",
+        "Llego a casa a las seis de la tarde."
+      ],
+      "hint": [
+        "시간 '저녁 여섯 시'에는 '에' → '저녁 여섯 시에', 도착하는 장소 '집'에도 '에' → '집에', 마지막은 '도착해요.'",
+        "Time '저녁 여섯 시' takes '에' → '저녁 여섯 시에', and the destination '집' also takes '에' → '집에'. End with '도착해요.'",
+        "時間「저녁 여섯 시」には「에」→「저녁 여섯 시에」、着く場所「집」にも「에」→「집에」、最後は「도착해요.」。",
+        "时间「저녁 여섯 시」加「에」→「저녁 여섯 시에」，到达的地点「집」也加「에」→「집에」，最后是「도착해요.」。",
+        "Thời gian '저녁 여섯 시' thêm '에' → '저녁 여섯 시에', nơi đến '집' cũng thêm '에' → '집에', cuối cùng là '도착해요.'.",
+        "Waktu '저녁 여섯 시' pakai '에' → '저녁 여섯 시에', dan tempat tujuan '집' juga pakai '에' → '집에'. Terakhir '도착해요.'.",
+        "El tiempo '저녁 여섯 시' lleva '에' → '저녁 여섯 시에', y el destino '집' también lleva '에' → '집에'. Al final, '도착해요.'."
+      ]
+    },
+    {
+      "id": "k4_01",
+      "level": 4,
+      "ko": "선생님은 오늘 교실에 계세요.",
+      "words": [
+        "선생님은",
+        "오늘",
+        "교실에",
+        "계세요."
+      ],
+      "distractors": [
+        "교실에서",
+        "있어요"
+      ],
+      "roman": "seonsaengnimeun oneul gyosire gyeseyo.",
+      "badges": [
+        "높임말"
+      ],
+      "verbIds": [],
+      "wz": "sentence-guide",
+      "tr": [
+        "선생님은 오늘 교실에 계세요.",
+        "The teacher is in the classroom today.",
+        "先生は今日教室にいらっしゃいます。",
+        "老师今天在教室。",
+        "Hôm nay thầy giáo ở trong lớp học.",
+        "Guru ada di ruang kelas hari ini.",
+        "El profesor está hoy en el aula."
+      ],
+      "hint": [
+        "높임말: 선생님 → '교실에' → '계세요.', 순서: 선생님은 → 오늘 → 교실에 → 계세요.",
+        "Honorific: teacher → '교실에' → '계세요.'. Order: 선생님은 → 오늘 → 교실에 → 계세요.",
+        "敬語：先生 →「교실에」→「계세요.」。順番：선생님은 → 오늘 → 교실에 → 계세요.",
+        "敬语：老师 →「교실에」→「계세요.」。顺序：선생님은 → 오늘 → 교실에 → 계세요.",
+        "Kính ngữ: thầy giáo → '교실에' → '계세요.'. Thứ tự: 선생님은 → 오늘 → 교실에 → 계세요.",
+        "Bentuk sopan: guru → '교실에' → '계세요.'. Urutan: 선생님은 → 오늘 → 교실에 → 계세요.",
+        "Forma de respeto: el profesor → '교실에' → '계세요.'. Orden: 선생님은 → 오늘 → 교실에 → 계세요."
+      ]
+    },
+    {
+      "id": "k4_02",
+      "level": 4,
+      "ko": "어머니는 오늘 저녁을 요리하세요.",
+      "words": [
+        "어머니는",
+        "오늘",
+        "저녁을",
+        "요리하세요."
+      ],
+      "distractors": [
+        "저녁이",
+        "요리해요"
+      ],
+      "roman": "eomeonineun oneul jeonyeogeul yorihaseyo.",
+      "badges": [
+        "높임말"
+      ],
+      "verbIds": [
+        "cook"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "어머니는 오늘 저녁을 요리하세요.",
+        "My mother cooks dinner today.",
+        "母は今日夕食を作ります。",
+        "妈妈今天做晚饭。",
+        "Hôm nay mẹ nấu bữa tối.",
+        "Ibu memasak makan malam hari ini.",
+        "Mi madre cocina la cena hoy."
+      ],
+      "hint": [
+        "높임말: 어머니가 하는 일은 '-세요' → '요리하세요.', 순서: 어머니는 → 오늘 → 저녁을 → 요리하세요.",
+        "Honorific: for what mother does, use '-세요' → '요리하세요.'. Order: 어머니는 → 오늘 → 저녁을 → 요리하세요.",
+        "敬語：「어머니」の動作は「-세요」→「요리하세요.」。順番：어머니는 → 오늘 → 저녁을 → 요리하세요.",
+        "敬语：「어머니」的动作加「-세요」→「요리하세요.」。顺序：어머니는 → 오늘 → 저녁을 → 요리하세요.",
+        "Kính ngữ: việc mẹ làm dùng '-세요' → '요리하세요.'. Thứ tự: 어머니는 → 오늘 → 저녁을 → 요리하세요.",
+        "Bentuk sopan: perbuatan ibu memakai '-세요' → '요리하세요.'. Urutan: 어머니는 → 오늘 → 저녁을 → 요리하세요.",
+        "Forma de respeto: lo que hace la madre lleva '-세요' → '요리하세요.'. Orden: 어머니는 → 오늘 → 저녁을 → 요리하세요."
+      ]
+    },
+    {
+      "id": "k4_03",
+      "level": 4,
+      "ko": "어제 친구와 카페에서 커피를 마셨어요.",
+      "words": [
+        "어제",
+        "친구와",
+        "카페에서",
+        "커피를",
+        "마셨어요."
+      ],
+      "distractors": [
+        "카페에",
+        "마셔요"
+      ],
+      "roman": "eoje chinguwa kapeeseo keopireul masyeosseoyo.",
+      "badges": [
+        "-았/었",
+        "에서",
+        "을/를"
+      ],
+      "verbIds": [
+        "drink"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "어제 친구와 카페에서 커피를 마셨어요.",
+        "Yesterday I drank coffee at a café with my friend.",
+        "昨日友だちとカフェでコーヒーを飲みました。",
+        "昨天我和朋友在咖啡厅喝了咖啡。",
+        "Hôm qua tôi đã uống cà phê ở quán với bạn.",
+        "Kemarin saya minum kopi di kafe bersama teman.",
+        "Ayer tomé café en una cafetería con mi amigo."
+      ],
+      "hint": [
+        "과거 '-았/었': 마시다 → '마셨어요.', 장소는 '카페에서', 순서: 어제 → 친구와 → 카페에서 → 커피를 → 마셨어요.",
+        "Past '-았/었': 마시다 → '마셨어요.'. The place takes '에서' → '카페에서'. Order: 어제 → 친구와 → 카페에서 → 커피를 → 마셨어요.",
+        "過去「-았/었」：飲む →「마셨어요.」。場所は「카페에서」。順番：어제 → 친구와 → 카페에서 → 커피를 → 마셨어요.",
+        "过去「-았/었」：喝 →「마셨어요.」。地点用「카페에서」。顺序：어제 → 친구와 → 카페에서 → 커피를 → 마셨어요.",
+        "Quá khứ '-았/었': uống → '마셨어요.'. Nơi chốn dùng '카페에서'. Thứ tự: 어제 → 친구와 → 카페에서 → 커피를 → 마셨어요.",
+        "Bentuk lampau '-았/었': minum → '마셨어요.'. Tempat memakai '카페에서'. Urutan: 어제 → 친구와 → 카페에서 → 커피를 → 마셨어요.",
+        "Pasado '-았/었': beber → '마셨어요.'. El lugar lleva '카페에서'. Orden: 어제 → 친구와 → 카페에서 → 커피를 → 마셨어요."
+      ]
+    },
+    {
+      "id": "k4_04",
+      "level": 4,
+      "ko": "저는 아침에 빵을 먹었어요.",
+      "words": [
+        "저는",
+        "아침에",
+        "빵을",
+        "먹었어요."
+      ],
+      "distractors": [
+        "빵이",
+        "먹어요"
+      ],
+      "roman": "jeoneun achime ppangeul meogeosseoyo.",
+      "badges": [
+        "-았/었",
+        "을/를"
+      ],
+      "verbIds": [
+        "eat"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 아침에 빵을 먹었어요.",
+        "I ate bread in the morning.",
+        "私は朝にパンを食べました。",
+        "我早上吃了面包。",
+        "Tôi đã ăn bánh mì vào buổi sáng.",
+        "Saya makan roti pada pagi hari.",
+        "Comí pan por la mañana."
+      ],
+      "hint": [
+        "과거 '-았/었': 먹다 → '먹었어요.', '빵'에는 받침이 있어 '을' → '빵을', 순서: 저는 → 아침에 → 빵을 → 먹었어요.",
+        "Past '-았/었': 먹다 → '먹었어요.'. '빵' ends in a consonant, so add '을' → '빵을'. Order: 저는 → 아침에 → 빵을 → 먹었어요.",
+        "過去「-았/었」：食べる →「먹었어요.」。「빵」はパッチムがあるので「을」→「빵을」。順番：저는 → 아침에 → 빵을 → 먹었어요.",
+        "过去「-았/었」：吃 →「먹었어요.」。「빵」有收音，接「을」→「빵을」。顺序：저는 → 아침에 → 빵을 → 먹었어요.",
+        "Quá khứ '-았/었': ăn → '먹었어요.'. '빵' có phụ âm cuối nên thêm '을' → '빵을'. Thứ tự: 저는 → 아침에 → 빵을 → 먹었어요.",
+        "Bentuk lampau '-았/었': makan → '먹었어요.'. '빵' berakhiran konsonan jadi pakai '을' → '빵을'. Urutan: 저는 → 아침에 → 빵을 → 먹었어요.",
+        "Pasado '-았/었': comer → '먹었어요.'. '빵' termina en consonante, así que lleva '을' → '빵을'. Orden: 저는 → 아침에 → 빵을 → 먹었어요."
+      ]
+    },
+    {
+      "id": "k4_05",
+      "level": 4,
+      "ko": "저는 이번 주말에 친구를 만날 거예요.",
+      "words": [
+        "저는",
+        "이번 주말에",
+        "친구를",
+        "만날 거예요."
+      ],
+      "distractors": [
+        "친구가",
+        "만났어요"
+      ],
+      "roman": "jeoneun ibeon jumare chingureul mannal geoyeyo.",
+      "badges": [
+        "-(으)ㄹ 거예요",
+        "을/를"
+      ],
+      "verbIds": [
+        "meet"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 이번 주말에 친구를 만날 거예요.",
+        "I am going to meet my friend this weekend.",
+        "私は今週末に友だちに会う予定です。",
+        "这个周末我要见朋友。",
+        "Cuối tuần này tôi sẽ gặp bạn.",
+        "Akhir pekan ini saya akan bertemu teman.",
+        "Este fin de semana voy a ver a mi amigo."
+      ],
+      "hint": [
+        "미래 '-(으)ㄹ 거예요': 만나다 → '만날 거예요.', 순서: 저는 → 이번 주말에 → 친구를 → 만날 거예요.",
+        "Future '-(으)ㄹ 거예요': 만나다 → '만날 거예요.'. Order: 저는 → 이번 주말에 → 친구를 → 만날 거예요.",
+        "未来「-(으)ㄹ 거예요」：会う →「만날 거예요.」。順番：저는 → 이번 주말에 → 친구를 → 만날 거예요.",
+        "将来「-(으)ㄹ 거예요」：见 →「만날 거예요.」。顺序：저는 → 이번 주말에 → 친구를 → 만날 거예요.",
+        "Tương lai '-(으)ㄹ 거예요': gặp → '만날 거예요.'. Thứ tự: 저는 → 이번 주말에 → 친구를 → 만날 거예요.",
+        "Masa depan '-(으)ㄹ 거예요': bertemu → '만날 거예요.'. Urutan: 저는 → 이번 주말에 → 친구를 → 만날 거예요.",
+        "Futuro '-(으)ㄹ 거예요': ver → '만날 거예요.'. Orden: 저는 → 이번 주말에 → 친구를 → 만날 거예요."
+      ]
+    },
+    {
+      "id": "k4_06",
+      "level": 4,
+      "ko": "저는 다음 주에 할머니 댁에 갈 거예요.",
+      "words": [
+        "저는",
+        "다음 주에",
+        "할머니 댁에",
+        "갈 거예요."
+      ],
+      "distractors": [
+        "할머니 댁에서",
+        "갔어요"
+      ],
+      "roman": "jeoneun daeum jue halmeoni daege gal geoyeyo.",
+      "badges": [
+        "-(으)ㄹ 거예요",
+        "에"
+      ],
+      "verbIds": [],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 다음 주에 할머니 댁에 갈 거예요.",
+        "I am going to visit my grandmother next week.",
+        "私は来週おばあちゃんの家に行く予定です。",
+        "下周我要去奶奶家。",
+        "Tuần sau tôi sẽ đến nhà bà.",
+        "Minggu depan saya akan pergi ke rumah nenek.",
+        "La próxima semana iré a casa de mi abuela."
+      ],
+      "hint": [
+        "미래 '-(으)ㄹ 거예요': 가다 → '갈 거예요.', 순서: 저는 → 다음 주에 → 할머니 댁에 → 갈 거예요.",
+        "Future '-(으)ㄹ 거예요': 가다 → '갈 거예요.'. Order: 저는 → 다음 주에 → 할머니 댁에 → 갈 거예요.",
+        "未来「-(으)ㄹ 거예요」：行く →「갈 거예요.」。順番：저는 → 다음 주에 → 할머니 댁에 → 갈 거예요.",
+        "将来「-(으)ㄹ 거예요」：去 →「갈 거예요.」。顺序：저는 → 다음 주에 → 할머니 댁에 → 갈 거예요.",
+        "Tương lai '-(으)ㄹ 거예요': đi → '갈 거예요.'. Thứ tự: 저는 → 다음 주에 → 할머니 댁에 → 갈 거예요.",
+        "Masa depan '-(으)ㄹ 거예요': pergi → '갈 거예요.'. Urutan: 저는 → 다음 주에 → 할머니 댁에 → 갈 거예요.",
+        "Futuro '-(으)ㄹ 거예요': ir → '갈 거예요.'. Orden: 저는 → 다음 주에 → 할머니 댁에 → 갈 거예요."
+      ]
+    },
+    {
+      "id": "k5_01",
+      "level": 5,
+      "ko": "저는 저녁을 먹고 공원에서 산책해요.",
+      "words": [
+        "저는",
+        "저녁을",
+        "먹고",
+        "공원에서",
+        "산책해요."
+      ],
+      "distractors": [
+        "먹어서",
+        "공원에"
+      ],
+      "roman": "jeoneun jeonyeogeul meokgo gongwoneseo sanchaekhaeyo.",
+      "badges": [
+        "-고",
+        "에서",
+        "을/를"
+      ],
+      "verbIds": [
+        "eat"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 저녁을 먹고 공원에서 산책해요.",
+        "I eat dinner and then walk in the park.",
+        "私は夕食を食べてから公園を散歩します。",
+        "我吃完晚饭后在公园散步。",
+        "Tôi ăn tối rồi đi dạo ở công viên.",
+        "Saya makan malam lalu berjalan-jalan di taman.",
+        "Ceno y luego paseo por el parque."
+      ],
+      "hint": [
+        "연결 '-고': 먹다 → '먹고' 뒤에 다음 행동이 와요. 순서: 저는 → 저녁을 → 먹고 → 공원에서 → 산책해요.",
+        "Connecting '-고': 먹다 → '먹고', then the next action comes. Order: 저는 → 저녁을 → 먹고 → 공원에서 → 산책해요.",
+        "接続「-고」：食べる →「먹고」の後に次の行動。順番：저는 → 저녁을 → 먹고 → 공원에서 → 산책해요.",
+        "连接「-고」：吃 →「먹고」后面接下一个动作。顺序：저는 → 저녁을 → 먹고 → 공원에서 → 산책해요.",
+        "Nối '-고': ăn → '먹고', sau đó là hành động tiếp theo. Thứ tự: 저는 → 저녁을 → 먹고 → 공원에서 → 산책해요.",
+        "Penghubung '-고': makan → '먹고', lalu kegiatan berikutnya. Urutan: 저는 → 저녁을 → 먹고 → 공원에서 → 산책해요.",
+        "Conector '-고': comer → '먹고', y luego la siguiente acción. Orden: 저는 → 저녁을 → 먹고 → 공원에서 → 산책해요."
+      ]
+    },
+    {
+      "id": "k5_02",
+      "level": 5,
+      "ko": "주말에는 친구를 만나고 영화를 봐요.",
+      "words": [
+        "주말에는",
+        "친구를",
+        "만나고",
+        "영화를",
+        "봐요."
+      ],
+      "distractors": [
+        "만나서",
+        "영화가"
+      ],
+      "roman": "jumareneun chingureul mannago yeonghwareul bwayo.",
+      "badges": [
+        "-고",
+        "을/를"
+      ],
+      "verbIds": [
+        "meet"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "주말에는 친구를 만나고 영화를 봐요.",
+        "On weekends I meet my friend and watch a movie.",
+        "週末は友だちに会って映画を見ます。",
+        "周末见朋友、看电影。",
+        "Cuối tuần tôi gặp bạn rồi xem phim.",
+        "Akhir pekan saya bertemu teman lalu menonton film.",
+        "Los fines de semana veo a mi amigo y vemos una película."
+      ],
+      "hint": [
+        "연결 '-고': 만나다 → '만나고', 순서: 주말에는 → 친구를 → 만나고 → 영화를 → 봐요.",
+        "Connecting '-고': 만나다 → '만나고'. Order: 주말에는 → 친구를 → 만나고 → 영화를 → 봐요.",
+        "接続「-고」：会う →「만나고」。順番：주말에는 → 친구를 → 만나고 → 영화를 → 봐요.",
+        "连接「-고」：见 →「만나고」。顺序：주말에는 → 친구를 → 만나고 → 영화를 → 봐요.",
+        "Nối '-고': gặp → '만나고'. Thứ tự: 주말에는 → 친구를 → 만나고 → 영화를 → 봐요.",
+        "Penghubung '-고': bertemu → '만나고'. Urutan: 주말에는 → 친구를 → 만나고 → 영화를 → 봐요.",
+        "Conector '-고': ver → '만나고'. Orden: 주말에는 → 친구를 → 만나고 → 영화를 → 봐요."
+      ]
+    },
+    {
+      "id": "k5_03",
+      "level": 5,
+      "ko": "비가 와서 우산을 가지고 나갔어요.",
+      "words": [
+        "비가",
+        "와서",
+        "우산을",
+        "가지고",
+        "나갔어요."
+      ],
+      "distractors": [
+        "와요",
+        "나가요"
+      ],
+      "roman": "biga waseo usaneul gajigo nagasseoyo.",
+      "badges": [
+        "-아서/어서",
+        "-았/었",
+        "을/를"
+      ],
+      "verbIds": [],
+      "wz": "sentence-guide",
+      "tr": [
+        "비가 와서 우산을 가지고 나갔어요.",
+        "It was raining, so I took an umbrella and went out.",
+        "雨が降ったので傘を持って出かけました。",
+        "因为下雨了，我带着伞出门了。",
+        "Vì trời mưa nên tôi cầm ô đi ra ngoài.",
+        "Karena hujan, saya membawa payung lalu keluar.",
+        "Como llovía, salí con un paraguas."
+      ],
+      "hint": [
+        "이유 '-아서/어서': 오다 → '와서', 순서: 비가 → 와서 → 우산을 → 가지고 → 나갔어요.",
+        "Reason '-아서/어서': 오다 → '와서'. Order: 비가 → 와서 → 우산을 → 가지고 → 나갔어요.",
+        "理由「-아서/어서」：来る →「와서」。順番：비가 → 와서 → 우산을 → 가지고 → 나갔어요.",
+        "原因「-아서/어서」：来 →「와서」。顺序：비가 → 와서 → 우산을 → 가지고 → 나갔어요.",
+        "Lý do '-아서/어서': đến → '와서'. Thứ tự: 비가 → 와서 → 우산을 → 가지고 → 나갔어요.",
+        "Alasan '-아서/어서': datang → '와서'. Urutan: 비가 → 와서 → 우산을 → 가지고 → 나갔어요.",
+        "Causa '-아서/어서': venir → '와서'. Orden: 비가 → 와서 → 우산을 → 가지고 → 나갔어요."
+      ]
+    },
+    {
+      "id": "k5_04",
+      "level": 5,
+      "ko": "저는 배가 아파서 약을 먹었어요.",
+      "words": [
+        "저는",
+        "배가",
+        "아파서",
+        "약을",
+        "먹었어요."
+      ],
+      "distractors": [
+        "약이",
+        "먹어서"
+      ],
+      "roman": "jeoneun baega apaseo yageul meogeosseoyo.",
+      "badges": [
+        "-아서/어서",
+        "-았/었",
+        "을/를"
+      ],
+      "verbIds": [
+        "sick",
+        "take_medicine"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "저는 배가 아파서 약을 먹었어요.",
+        "My stomach hurt, so I took medicine.",
+        "お腹が痛かったので薬を飲みました。",
+        "我肚子疼，所以吃了药。",
+        "Vì đau bụng nên tôi đã uống thuốc.",
+        "Karena perut sakit, saya minum obat.",
+        "Me dolía el estómago, así que tomé medicina."
+      ],
+      "hint": [
+        "이유 '-아서/어서': 아프다 → '아파서', 순서: 저는 → 배가 → 아파서 → 약을 → 먹었어요.",
+        "Reason '-아서/어서': 아프다 → '아파서'. Order: 저는 → 배가 → 아파서 → 약을 → 먹었어요.",
+        "理由「-아서/어서」：痛い →「아파서」。順番：저는 → 배가 → 아파서 → 약을 → 먹었어요.",
+        "原因「-아서/어서」：疼 →「아파서」。顺序：저는 → 배가 → 아파서 → 약을 → 먹었어요.",
+        "Lý do '-아서/어서': đau → '아파서'. Thứ tự: 저는 → 배가 → 아파서 → 약을 → 먹었어요.",
+        "Alasan '-아서/어서': sakit → '아파서'. Urutan: 저는 → 배가 → 아파서 → 약을 → 먹었어요.",
+        "Causa '-아서/어서': doler → '아파서'. Orden: 저는 → 배가 → 아파서 → 약을 → 먹었어요."
+      ]
+    },
+    {
+      "id": "k5_05",
+      "level": 5,
+      "ko": "시간이 있으면 같이 커피를 마셔요.",
+      "words": [
+        "시간이",
+        "있으면",
+        "같이",
+        "커피를",
+        "마셔요."
+      ],
+      "distractors": [
+        "있어서",
+        "커피가"
+      ],
+      "roman": "sigani isseumyeon gachi keopireul masyeoyo.",
+      "badges": [
+        "-면",
+        "을/를"
+      ],
+      "verbIds": [
+        "drink"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "시간이 있으면 같이 커피를 마셔요.",
+        "If you have time, let us drink coffee together.",
+        "時間があれば一緒にコーヒーを飲みましょう。",
+        "有时间的话一起喝杯咖啡吧。",
+        "Nếu có thời gian thì cùng nhau uống cà phê nhé.",
+        "Kalau ada waktu, ayo minum kopi bersama.",
+        "Si tienes tiempo, tomemos un café juntos."
+      ],
+      "hint": [
+        "조건 '-면': 있다 → '있으면', 순서: 시간이 → 있으면 → 같이 → 커피를 → 마셔요.",
+        "Condition '-면': 있다 → '있으면'. Order: 시간이 → 있으면 → 같이 → 커피를 → 마셔요.",
+        "条件「-면」：ある →「있으면」。順番：시간이 → 있으면 → 같이 → 커피를 → 마셔요.",
+        "条件「-면」：有 →「있으면」。顺序：시간이 → 있으면 → 같이 → 커피를 → 마셔요.",
+        "Điều kiện '-면': có → '있으면'. Thứ tự: 시간이 → 있으면 → 같이 → 커피를 → 마셔요.",
+        "Syarat '-면': ada → '있으면'. Urutan: 시간이 → 있으면 → 같이 → 커피를 → 마셔요.",
+        "Condición '-면': haber → '있으면'. Orden: 시간이 → 있으면 → 같이 → 커피를 → 마셔요."
+      ]
+    },
+    {
+      "id": "k5_06",
+      "level": 5,
+      "ko": "시간이 있으면 같이 점심을 먹을 거예요.",
+      "words": [
+        "시간이",
+        "있으면",
+        "같이",
+        "점심을",
+        "먹을 거예요."
+      ],
+      "distractors": [
+        "있어서",
+        "먹었어요"
+      ],
+      "roman": "sigani isseumyeon gachi jeomsimeul meogeul geoyeyo.",
+      "badges": [
+        "-면",
+        "-(으)ㄹ 거예요",
+        "을/를"
+      ],
+      "verbIds": [
+        "eat"
+      ],
+      "wz": "sentence-guide",
+      "tr": [
+        "시간이 있으면 같이 점심을 먹을 거예요.",
+        "If we have time, we will have lunch together.",
+        "時間があれば一緒に昼食を食べる予定です。",
+        "如果有时间，我们会一起吃午饭。",
+        "Nếu có thời gian, chúng ta sẽ cùng ăn trưa.",
+        "Kalau ada waktu, kita akan makan siang bersama.",
+        "Si hay tiempo, almorzaremos juntos."
+      ],
+      "hint": [
+        "조건 '-면' + 미래: 있으면 → '먹을 거예요.', 순서: 시간이 → 있으면 → 같이 → 점심을 → 먹을 거예요.",
+        "Condition '-면' + future: 있으면 → '먹을 거예요.'. Order: 시간이 → 있으면 → 같이 → 점심을 → 먹을 거예요.",
+        "条件「-면」＋未来：있으면 →「먹을 거예요.」。順番：시간이 → 있으면 → 같이 → 점심을 → 먹을 거예요.",
+        "条件「-면」+ 将来：있으면 →「먹을 거예요.」。顺序：시간이 → 있으면 → 같이 → 점심을 → 먹을 거예요.",
+        "Điều kiện '-면' + tương lai: 있으면 → '먹을 거예요.'. Thứ tự: 시간이 → 있으면 → 같이 → 점심을 → 먹을 거예요.",
+        "Syarat '-면' + masa depan: 있으면 → '먹을 거예요.'. Urutan: 시간이 → 있으면 → 같이 → 점심을 → 먹을 거예요.",
+        "Condición '-면' + futuro: 있으면 → '먹을 거예요.'. Orden: 시간이 → 있으면 → 같이 → 점심을 → 먹을 거예요."
+      ]
+    }
+  ]
+}

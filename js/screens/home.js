@@ -43,7 +43,7 @@ export function mountHome(root, { rerender }) {
         </div>
       </div>
       <div class="hero-scene-tags">
-        <span>${esc(t('place.topik'))}</span><span>${esc(t('place.restaurant'))}</span><span>${esc(t('place.salon'))}</span><span>${esc(t('place.cafe'))}</span><span>${esc(t('place.convenience'))}</span><span>${esc(t('place.hospital'))}</span><span>${esc(t('place.subway'))}</span>
+        <span>${esc(t('place.scramble'))}</span><span>${esc(t('place.topik'))}</span><span>${esc(t('place.restaurant'))}</span><span>${esc(t('place.salon'))}</span><span>${esc(t('place.cafe'))}</span><span>${esc(t('place.convenience'))}</span><span>${esc(t('place.hospital'))}</span><span>${esc(t('place.subway'))}</span>
       </div>
     </section>
 

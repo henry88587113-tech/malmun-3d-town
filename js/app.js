@@ -14,6 +14,7 @@ import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq-hotfix';
 import { mountSpeak } from './screens/speak.js?v=20261222-loop1';
 import { mountTopik } from './screens/topik.js?v=20261222-topik15';
 import { mountTopikBroadcast } from './screens/topik-broadcast.js?v=20261222-topik15';
+import { mountScramble } from './screens/scramble.js?v=20261222-scramble1';
 import { closeModal } from './core/ui.js';
 import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261222-rest15';
 import { getLang, t, esc } from './core/i18n.js';
@@ -40,6 +41,7 @@ function parseHash() {
   if (path.match(/^\/admin\/?$/)) return { name: 'admin', query };
   if (path.match(/^\/quiz\/?$/)) return { name: 'quiz', query };
   if (path.match(/^\/verbs\/?$/)) return { name: 'verbs', query };
+  if (path.match(/^\/scramble\/?$/)) return { name: 'scramble', query };
   if (path.match(/^\/topik-broadcast\/?$/)) return { name: 'topik-broadcast', query };
   if (path.match(/^\/topik\/?$/)) return { name: 'topik', query };
   if (path.match(/^\/salon-broadcast\/?$/)) return { name: 'salon-broadcast', query };
@@ -90,6 +92,12 @@ function render() {
     else if (route.name === 'admin') { mountAdmin(root, { rerender }); cleanup = null; }
     else if (route.name === 'quiz') { document.body.classList.remove('play-mode'); cleanup = mountQuizOnly(root, { rerender, query: route.query }); return; }
     else if (route.name === 'verbs') { document.body.classList.remove('play-mode'); cleanup = mountVerbs(root, { rerender, query: route.query }); return; }
+    else if (route.name === 'scramble') {
+      // 🧩 한국어 문장 나열 (#/scramble · ?verbs=eat,drink 이어하기 · ?level=1)
+      document.body.classList.remove('play-mode');
+      cleanup = mountScramble(root, { rerender, query: route.query });
+      return;
+    }
     else if (route.name === 'topik') {
       // 🏛️ TOPIK 실전 시험장 3D (#/topik · ?mode=battle · ?tournament=1)
       document.body.classList.add('play-mode');

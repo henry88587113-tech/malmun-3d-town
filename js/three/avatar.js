@@ -236,11 +236,16 @@ export function createAvatar(opts = {}) {
   head.add(hatCap);
 
   const hatBeanie = new THREE.Group();
-  hatBeanie.add(mesh(new THREE.SphereGeometry(0.345, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), mHat, 0, 0.085, 0));
-  const beanieBand = mesh(new THREE.TorusGeometry(0.33, 0.045, 10, 26), mHood, 0, 0.11, 0);
+  // 🧢 비니 끝단이 눈 위까지 내려오지 않게 0.48π · y 0.116 (눈웃음 ^ ^ 이 모자에 가리지 않음 — 영고학원 3D 쌍둥이와 동일).
+  // 🧹 2026-12-22 scramble1: 노란 비니 위로 앞머리 3점이 비치던 현상 — 반경 0.345→0.360(+0.015) · 높이 0.112→0.116(+0.004) · z 1.05 여유
+  const beanieDome = mesh(new THREE.SphereGeometry(0.36, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.48), mHat, 0, 0.116, 0);
+  beanieDome.scale.set(1, 1, 1.05);
+  hatBeanie.add(beanieDome);
+  const beanieBand = mesh(new THREE.TorusGeometry(0.342, 0.045, 10, 30), mHood, 0, 0.146, 0);
   beanieBand.rotation.x = Math.PI / 2;
+  beanieBand.scale.set(1, 1.05, 1);
   hatBeanie.add(beanieBand);
-  hatBeanie.add(mesh(new THREE.SphereGeometry(0.07, 14, 10), mWhite, 0, 0.45, 0));
+  hatBeanie.add(mesh(new THREE.SphereGeometry(0.07, 14, 10), mWhite, 0, 0.495, 0));
   hatBeanie.visible = false;
   head.add(hatBeanie);
 
