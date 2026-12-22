@@ -15,6 +15,7 @@ export function header(active = 'home') {
     ['quiz', '#/quiz', `📝 ${t('nav.quizOnly')}`],
   ];
   const cur = langInfo();
+  const altCode = cur.code === 'ko' ? 'EN' : 'KO';
   return `
   <header class="topbar notranslate" translate="no">
     <a class="brand" href="#/">
@@ -28,7 +29,7 @@ export function header(active = 'home') {
     <span class="spacer"></span>
     <div class="lang-dd" id="lang-dd">
       <button type="button" class="lang-dd-btn" id="lang-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(t('lang.select'))}">
-        <span class="lang-dd-globe" aria-hidden="true">🌐</span><span class="lang-dd-cur">${esc(cur.name)}</span><span class="lang-dd-caret" aria-hidden="true">▾</span>
+        <span class="lang-dd-globe" aria-hidden="true">🌐</span><span class="lang-dd-label">${esc(t('lang.label'))}</span><span class="lang-dd-cur">${esc(cur.name)}</span><span class="lang-dd-alt" data-testid="lang-alt">${esc(altCode)}</span><span class="lang-dd-caret" aria-hidden="true">▾</span>
       </button>
       <div class="lang-dd-menu" id="lang-dd-menu" role="listbox" aria-label="${esc(t('lang.select'))}" hidden>
         ${LANGS.map((l) => `<button type="button" role="option" aria-selected="${getLang() === l.code ? 'true' : 'false'}" data-lang="${l.code}" class="lang-dd-item ${getLang() === l.code ? 'on' : ''}"><span class="lang-dd-name">${esc(l.name)}</span><span class="lang-dd-code">${esc(l.label)}</span>${getLang() === l.code ? '<span class="lang-dd-check" aria-hidden="true">✓</span>' : ''}</button>`).join('')}

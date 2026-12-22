@@ -1,5 +1,6 @@
 // 말문클릭 3D 한국어 타운 — 7개국어(i18n) 엔진 (KO · EN · JA · ZH · VI · ID · ES)
-import { DICT, LANGS } from '../data/i18n-dict.js?v=20261222-tense2';
+import { DICT, LANGS } from '../data/i18n-dict.js?v=20261222-duo1';
+import { pickDefaultLangFromNavigator } from './lang-default.js?v=20261222-duo1';
 
 const IDX = { en: 1, ja: 2, zh: 3, vi: 4, id: 5, es: 6 };
 const LS_KEY = 'mm3d_lang_v1';
@@ -12,8 +13,10 @@ function detectLang() {
     const saved = localStorage.getItem(LS_KEY);
     if (saved && LANGS.some((l) => l.code === saved)) return saved;
   } catch (_) {}
-  // 최초 접속 시 저장된 언어가 없으면 무조건 한국어(ko)로 시작
-  return 'ko';
+  // 🌐 2026-12-22: 사용자가 직접 고른 언어가 없으면 브라우저 언어로 자동 감지
+  //   — 한국어 브라우저면 ko, 지원 언어(ja/zh/vi/id/es)면 그 언어, 그 밖의 모든 외국어는 en(영어)!
+  try { return pickDefaultLangFromNavigator(typeof navigator !== 'undefined' ? navigator : null); } catch (_) {}
+  return 'en';
 }
 let lang = detectLang();
 

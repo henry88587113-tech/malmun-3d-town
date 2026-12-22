@@ -9,16 +9,17 @@ import { createActionRunner } from '../three/action-queue.js';
 import { t, pick, getLang, esc, numUnit } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, generateThemeRound } from '../data/quiz.js';
+import { buildActionQuiz } from '../data/action-quiz.js?v=20261222-duo1';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261222-tense2';
+import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261222-duo1';
 import { CATEGORY_KEYS } from '../data/quiz.js';
 import { THEMES, getTheme, themeActions, themeDestMap, themeSpotOf } from '../data/themes.js';
 import { normalizePlace, placeTitleKey } from '../data/places.js';
 import { DICT } from '../data/i18n-dict.js';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261222-tense2';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261222-tense2';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261222-duo1';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261222-duo1';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-tense2';
+import { speak, stopSpeak } from '../core/tts.js?v=20261222-duo1';
 import * as store from '../core/store.js';
 import { pwaButton, HUB_URL } from './common.js';
 import { getActiveClassroomContext, saveClassroomStamp, bumpShadowPractice } from '../core/classroom-bridge.js';
@@ -1694,10 +1695,14 @@ export function mountPlay(root, { room, onExit }) {
   function renderQuiz() {
     state.phase = 'quiz';
     panel.scrollTop = 0;
-    const q = round[state.idx % round.length];
+    // 🎯 미션 직후 확인 문제는 "방금 한 미션과 같은 맥락" 문제를 먼저 고릅니다 (예: 일어나 → '일어서요' 뜻).
+    //    (예전에는 랜덤 문제은행에서 뽑아 '일어서기' 직후 '요일: 토요일'처럼 엉뚱한 문제가 나왔습니다.)
+    const curAct = actions[state.idx] || null;
+    const actionQ = curAct ? buildActionQuiz(curAct, { theme, level, lang: getLang(), seed: `${params.seed ?? ''}:${state.idx}:${curAct.id}:${getLang()}` }) : null;
+    const q = actionQ || round[state.idx % round.length];
     currentQ = q || null;
     if (!q) { nextMission(); return; }
-    const catName = CATEGORY_KEYS[q.cat] ? t(CATEGORY_KEYS[q.cat]) : q.cat;
+    const catName = CATEGORY_KEYS[q.cat] ? t(CATEGORY_KEYS[q.cat]) : (String(q.cat || '').startsWith('play.') ? t(q.cat) : q.cat);
     const isCmdQ = q.promptKey === 'play.quizMeaningPrompt' && q.show.type === 'text' && !String(q.show.value).includes('___') && !/[?？]$/.test(String(q.show.value)) && !String(q.show.value).includes(':');
     const promptTxt = isCmdQ ? t('play.quizCommandPrompt') : (q.promptText || t(q.promptKey));
     const shownVal = isCmdQ ? `“${q.show.value}”` : q.show.value;

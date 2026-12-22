@@ -3,8 +3,24 @@ import { THREE, canvasTex } from './engine.js';
 
 const SKIN = '#f3c9a2';
 const HAIR = '#2f2018';
-const PANTS = '#33405c';
-const SHOE = '#221a14';
+const PANTS = '#3b5fa8';
+const SHOE = '#2b2622';
+
+// ---------- 🧸 귀여운 2등신(Chibi) 비율 상수 (2026-12-22 두올링고 업그레이드) ----------
+// · 57개 모션 템플릿은 "관절 회전 + hipY"만 바꾸므로, 뼈대 고정 높이만 맞추면 100% 그대로 호환됩니다.
+const HIP_Y = 0.56;            // 서 있을 때 허리(hips) 높이 — 짧은 다리 2등신 비율 (발바닥 y=0)
+const SIT_DROP = 0.12;         // 앉을 때 내려앉는 높이
+const SIT_HIP_OFFSET = 0.085;  // 의자 좌판 위 허리 높이(허벅지 두께)
+const HEAD_Y = 0.60;           // 몸통 위 머리 높이
+
+// 🎨 캐릭터 컬러·모자 1탭 변경 프리셋 (말문 월드 · 영고학원 3D 쌍둥이 공통)
+export const AVATAR_LOOKS = [
+  { id: 'coral', emoji: '🧡', shirt: '#e2624a', hood: '#c9482f', pants: '#3b5fa8', hair: '#2f2018', hat: 'none', hatColor: '#ffd34d' },
+  { id: 'mint', emoji: '💚', shirt: '#3bbd8c', hood: '#2a9a70', pants: '#35507e', hair: '#3a2417', hat: 'cap', hatColor: '#f4c542' },
+  { id: 'sky', emoji: '💙', shirt: '#4aa3ef', hood: '#2f83c8', pants: '#5a4a8a', hair: '#1c1815', hat: 'beanie', hatColor: '#ffe066' },
+  { id: 'berry', emoji: '💜', shirt: '#a273e6', hood: '#8354c8', pants: '#35527a', hair: '#4a2c1a', hat: 'ears', hatColor: '#ffb3cf' },
+];
+export function lookById(id) { return AVATAR_LOOKS.find((l) => l.id === id) || AVATAR_LOOKS[0]; }
 
 function mesh(geo, mat, x = 0, y = 0, z = 0) {
   const m = new THREE.Mesh(geo, mat);
@@ -19,15 +35,21 @@ const mat = (color, opts = {}) => {
 };
 
 export function createAvatar(opts = {}) {
+  const look0 = lookById(opts.look || 'coral');
   const skin = opts.skin || SKIN;
-  const shirt = opts.shirt || '#e2624a';
-  const hairColor = opts.hair || HAIR;
+  const shirt = opts.shirt || look0.shirt;
+  const hairColor = opts.hair || look0.hair;
 
   const mSkin = mat(skin, { rough: 0.85 });
   const mHair = mat(hairColor, { rough: 0.75 });
   const mShirt = mat(shirt, { rough: 0.8 });
-  const mPants = mat(PANTS, { rough: 0.85 });
-  const mShoe = mat(SHOE, { rough: 0.75 });
+  const mHood = mat(look0.hood || '#c9482f', { rough: 0.85 });
+  const mPants = mat(look0.pants || PANTS, { rough: 0.85 });
+  const mShoe = mat(SHOE, { rough: 0.7 });
+  const mSole = mat('#fffaf0', { rough: 0.6 });
+  const mGold = mat('#ffd34d', { rough: 0.4, metal: 0.35 });
+  const mHat = mat(look0.hatColor || '#ffd34d', { rough: 0.8 });
+  const mBlush = mat('#ff9fb2', { rough: 1, emissive: '#ff7d9a', emissiveIntensity: 0.22 });
   const mDark = mat('#241c16', { rough: 0.6 });
   const mWhite = mat('#ffffff', { rough: 0.5 });
   const mCup = mat('#ffffff', { rough: 0.35 });
@@ -42,81 +64,209 @@ export function createAvatar(opts = {}) {
   const bob = new THREE.Group();       // 전체 상하 흔들림
   root.add(bob);
   const hips = new THREE.Group();
-  hips.position.y = 0.88;
+  hips.position.y = HIP_Y;
   bob.add(hips);
 
-  // 몸통
+  // ---------- 몸통: 둥근 후드티 + 멜빵바지 (2등신 실루엣) ----------
   const torso = new THREE.Group();
   hips.add(torso);
-  torso.add(mesh(new THREE.CapsuleGeometry(0.21, 0.34, 6, 12), mShirt, 0, 0.30, 0));
-  torso.add(mesh(new THREE.CapsuleGeometry(0.215, 0.1, 4, 12), mShirt, 0, 0.1, 0));
+  // 후드티 몸통 (배가 살짝 나온 둥근 실루엣)
+  const body = mesh(new THREE.CapsuleGeometry(0.238, 0.13, 8, 20), mShirt, 0, 0.235, 0);
+  body.scale.set(1.05, 1, 0.95);
+  torso.add(body);
+  // 멜빵바지 배 부분
+  const belly = mesh(new THREE.CylinderGeometry(0.242, 0.236, 0.15, 26), mPants, 0, 0.105, 0);
+  belly.scale.set(1.03, 1, 0.94);
+  torso.add(belly);
+  // 멜빵 가슴판 + 노란 단추 2개
+  torso.add(mesh(new THREE.BoxGeometry(0.28, 0.18, 0.06), mPants, 0, 0.265, 0.175));
+  [-0.095, 0.095].forEach((x) => {
+    const btn = mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.018, 14), mGold, x, 0.345, 0.208);
+    btn.rotation.x = Math.PI / 2;
+    torso.add(btn);
+  });
+  // 멜빵 끈 2개 (어깨 위로)
+  [-0.1, 0.1].forEach((x) => {
+    const strap = mesh(new THREE.BoxGeometry(0.05, 0.24, 0.034), mPants, x, 0.41, 0.115);
+    strap.rotation.x = -0.45;
+    torso.add(strap);
+  });
+  // 후드 (목 뒤 주머니)
+  const hood = mesh(new THREE.SphereGeometry(0.165, 16, 12), mHood, 0, 0.43, -0.135);
+  hood.scale.set(1.28, 0.8, 0.82);
+  torso.add(hood);
   // 목
-  torso.add(mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.09, 10), mSkin, 0, 0.56, 0));
-  // 옷깃
-  torso.add(mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.06, 14), mWhite, 0, 0.5, 0));
+  torso.add(mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.12, 12), mSkin, 0, 0.52, 0));
 
-  // 머리
+  // ---------- 머리: 큰 2등신 머리 ----------
   const head = new THREE.Group();
-  head.position.set(0, 0.66, 0);
+  head.position.set(0, HEAD_Y, 0);
   torso.add(head);
-  const skull = mesh(new THREE.SphereGeometry(0.185, 22, 18), mSkin, 0, 0.02, 0);
-  skull.scale.set(1, 1.05, 0.98);
+  const skull = mesh(new THREE.SphereGeometry(0.315, 28, 22), mSkin, 0, 0.055, 0);
+  skull.scale.set(1, 0.96, 0.94);
   head.add(skull);
-  // 머리카락
-  const hairCap = mesh(new THREE.SphereGeometry(0.194, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), mHair, 0, 0.04, -0.012);
-  hairCap.scale.set(1, 1.02, 1.02);
-  head.add(hairCap);
-  head.add(mesh(new THREE.SphereGeometry(0.075, 12, 10), mHair, 0, 0.06, -0.165));
-  // 앞머리
-  const bangs = mesh(new THREE.SphereGeometry(0.12, 14, 10), mHair, 0, 0.135, 0.09);
-  bangs.scale.set(1.05, 0.42, 0.75);
-  head.add(bangs);
-  // 코
-  head.add(mesh(new THREE.ConeGeometry(0.022, 0.05, 8), mSkin, 0, -0.005, 0.185)).rotation.x = Math.PI / 2;
-  // 눈
-  head.add(mesh(new THREE.SphereGeometry(0.028, 10, 8), mDark, -0.068, 0.03, 0.168));
-  head.add(mesh(new THREE.SphereGeometry(0.028, 10, 8), mDark, 0.068, 0.03, 0.168));
-  // 볼
-  const blushL = mesh(new THREE.SphereGeometry(0.032, 8, 6), mat('#f0998f', { rough: 1 }), -0.12, -0.03, 0.14);
-  const blushR = mesh(new THREE.SphereGeometry(0.032, 8, 6), mat('#f0998f', { rough: 1 }), 0.12, -0.03, 0.14);
-  blushL.scale.set(1, 0.7, 0.4); blushR.scale.set(1, 0.7, 0.4);
-  head.add(blushL, blushR);
-  // 입
-  const mouth = mesh(new THREE.SphereGeometry(0.026, 8, 6), mat('#a4402f', { rough: 1 }), 0, -0.055, 0.172);
-  mouth.scale.set(1.5, 0.7, 0.5);
-  head.add(mouth);
+  // 귀
+  const earL = mesh(new THREE.SphereGeometry(0.078, 14, 10), mSkin, -0.30, 0.035, 0);
+  earL.scale.set(0.5, 1, 0.72);
+  const earR = mesh(new THREE.SphereGeometry(0.078, 14, 10), mSkin, 0.30, 0.035, 0);
+  earR.scale.set(0.5, 1, 0.72);
+  head.add(earL, earR);
 
-  // 팔 (어깨 → 팔꿈치)
+  // 머리카락: 뒤통수 · 윗덮개 · 볼륨 앞머리(5갈래)
+  const backHair = mesh(new THREE.SphereGeometry(0.326, 24, 16), mHair, 0, 0.10, -0.05);
+  backHair.scale.set(1.02, 0.86, 0.9);
+  head.add(backHair);
+  const hairCap = mesh(new THREE.SphereGeometry(0.336, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), mHair, 0, 0.06, -0.012);
+  hairCap.scale.set(1, 1, 0.99);
+  hairCap.rotation.x = -0.1;
+  head.add(hairCap);
+  const bangGeo = new THREE.SphereGeometry(0.115, 16, 12);
+  [[-0.145, 0.195, 0.205, 0.95, 0.8, 0.72], [0.0, 0.228, 0.245, 1.0, 0.84, 0.72], [0.145, 0.195, 0.205, 0.95, 0.8, 0.72],
+    [-0.255, 0.09, 0.115, 0.7, 0.95, 0.78], [0.255, 0.09, 0.115, 0.7, 0.95, 0.78]].forEach(([x, y, z, sx, sy, sz]) => {
+    const b = mesh(bangGeo, mHair, x, y, z);
+    b.scale.set(sx, sy, sz);
+    head.add(b);
+  });
+  // 코
+  const nose = mesh(new THREE.ConeGeometry(0.022, 0.05, 10), mSkin, 0, -0.025, 0.292);
+  nose.rotation.x = Math.PI / 2;
+  head.add(nose);
+
+  // 볼터치 (분홍)
+  const blushL = mesh(new THREE.SphereGeometry(0.06, 12, 8), mBlush, -0.19, -0.06, 0.205);
+  const blushR = mesh(new THREE.SphereGeometry(0.06, 12, 8), mBlush, 0.19, -0.06, 0.205);
+  blushL.scale.set(1, 0.62, 0.3); blushR.scale.set(1, 0.62, 0.3);
+  head.add(blushL, blushR);
+
+  // 눈 — ① 평소(반짝 하이라이트) ② 정답 ^ ^ ③ 오답 • •
+  const hiMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  function makeNormalEye(side) {
+    const g = new THREE.Group();
+    g.position.set(0.113 * side, 0.02, 0.252);
+    const ball = mesh(new THREE.SphereGeometry(0.056, 16, 12), mDark, 0, 0, 0);
+    ball.scale.set(0.92, 1.16, 0.55);
+    g.add(ball);
+    const hi1 = new THREE.Mesh(new THREE.SphereGeometry(0.019, 10, 8), hiMat);
+    hi1.position.set(-0.018, 0.03, 0.024);
+    const hi2 = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), hiMat);
+    hi2.position.set(0.014, -0.026, 0.028);
+    g.add(hi1, hi2);
+    head.add(g);
+    return g;
+  }
+  const eyeNormL = makeNormalEye(-1);
+  const eyeNormR = makeNormalEye(1);
+  // 정답: ^ ^ 눈웃음 (위로 볼록한 둥근 호)
+  function makeHappyEye(side) {
+    const arc = mesh(new THREE.TorusGeometry(0.05, 0.014, 8, 18, Math.PI), mDark, 0.113 * side, 0.005, 0.272);
+    arc.scale.set(1, 0.95, 1);
+    arc.visible = false;
+    head.add(arc);
+    return arc;
+  }
+  const eyeHappyL = makeHappyEye(-1), eyeHappyR = makeHappyEye(1);
+  // 오답: • • 어리둥절 (점눈 + 올라간 눈썹)
+  function makeOopsEye(side) {
+    const g = new THREE.Group();
+    g.position.set(0.113 * side, 0.02, 0.262);
+    const dot = mesh(new THREE.SphereGeometry(0.026, 12, 8), mDark, 0, 0, 0);
+    dot.scale.set(1, 1, 0.6);
+    g.add(dot);
+    const brow = mesh(new THREE.BoxGeometry(0.085, 0.016, 0.016), mDark, 0, 0.078, 0);
+    brow.rotation.z = -0.35 * side;
+    g.add(brow);
+    g.visible = false;
+    head.add(g);
+    return g;
+  }
+  const eyeOopsL = makeOopsEye(-1), eyeOopsR = makeOopsEye(1);
+
+  // 입 — 평소(미소) / 정답(활짝) / 오답(동그란 입)
+  const mouthNormal = mesh(new THREE.TorusGeometry(0.042, 0.011, 8, 18, Math.PI), mat('#a4402f', { rough: 1 }), 0, -0.062, 0.272);
+  mouthNormal.rotation.z = Math.PI;
+  mouthNormal.scale.set(1, 0.9, 1);
+  head.add(mouthNormal);
+  const mouthHappy = mesh(new THREE.SphereGeometry(0.052, 16, 12), mat('#b4463a', { rough: 1 }), 0, -0.095, 0.262);
+  mouthHappy.scale.set(1.15, 0.9, 0.42);
+  mouthHappy.visible = false;
+  head.add(mouthHappy);
+  const mouthOops = mesh(new THREE.SphereGeometry(0.03, 12, 10), mat('#a4402f', { rough: 1 }), 0, -0.1, 0.272);
+  mouthOops.scale.set(0.95, 1, 0.45);
+  mouthOops.visible = false;
+  head.add(mouthOops);
+
+  // ---------- 모자 3종 (캐릭터 컬러 1탭 변경) ----------
+  const hatCap = new THREE.Group();
+  hatCap.add(mesh(new THREE.SphereGeometry(0.342, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.46), mHat, 0, 0.075, 0));
+  const capBrim = mesh(new THREE.SphereGeometry(0.2, 18, 10), mHat, 0, 0.185, 0.24);
+  capBrim.scale.set(1.05, 0.14, 0.78);
+  hatCap.add(capBrim);
+  hatCap.add(mesh(new THREE.SphereGeometry(0.028, 10, 8), mHood, 0, 0.42, 0));
+  hatCap.visible = false;
+  head.add(hatCap);
+
+  const hatBeanie = new THREE.Group();
+  hatBeanie.add(mesh(new THREE.SphereGeometry(0.345, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), mHat, 0, 0.085, 0));
+  const beanieBand = mesh(new THREE.TorusGeometry(0.33, 0.045, 10, 26), mHood, 0, 0.11, 0);
+  beanieBand.rotation.x = Math.PI / 2;
+  hatBeanie.add(beanieBand);
+  hatBeanie.add(mesh(new THREE.SphereGeometry(0.07, 14, 10), mWhite, 0, 0.45, 0));
+  hatBeanie.visible = false;
+  head.add(hatBeanie);
+
+  const hatEars = new THREE.Group();
+  [-0.215, 0.215].forEach((x) => {
+    const ear = mesh(new THREE.SphereGeometry(0.105, 16, 12), mHat, x, 0.3, 0.01);
+    ear.scale.set(1, 1, 0.62);
+    hatEars.add(ear);
+    const inner = mesh(new THREE.SphereGeometry(0.062, 14, 10), mat('#ffd6e4', { rough: 0.9 }), x, 0.3, 0.055);
+    inner.scale.set(1, 1, 0.4);
+    hatEars.add(inner);
+  });
+  hatEars.visible = false;
+  head.add(hatEars);
+  const HATS = { cap: hatCap, beanie: hatBeanie, ears: hatEars };
+
+  // 팔 (짧고 통통한 소매 + 손) — 어깨 → 팔꿈치
   function makeArm(side) {
     const sh = new THREE.Group();
-    sh.position.set(0.245 * side, 0.47, 0);
+    sh.position.set(0.245 * side, 0.4, 0);
     torso.add(sh);
-    sh.add(mesh(new THREE.CapsuleGeometry(0.062, 0.2, 5, 10), mShirt, 0, -0.12, 0));
+    sh.add(mesh(new THREE.CapsuleGeometry(0.078, 0.12, 6, 12), mShirt, 0, -0.095, 0));
     const el = new THREE.Group();
-    el.position.set(0, -0.25, 0);
+    el.position.set(0, -0.2, 0);
     sh.add(el);
-    el.add(mesh(new THREE.CapsuleGeometry(0.052, 0.19, 5, 10), mSkin, 0, -0.11, 0));
+    el.add(mesh(new THREE.CapsuleGeometry(0.068, 0.08, 6, 12), mShirt, 0, -0.07, 0));
     const hand = new THREE.Group();
-    hand.position.set(0, -0.24, 0);
+    hand.position.set(0, -0.17, 0);
     el.add(hand);
-    hand.add(mesh(new THREE.SphereGeometry(0.062, 12, 10), mSkin, 0, 0, 0));
+    hand.add(mesh(new THREE.SphereGeometry(0.078, 14, 12), mSkin, 0, 0, 0));
     return { sh, el, hand };
   }
   const armR = makeArm(1);
   const armL = makeArm(-1);
 
-  // 다리
+  // 다리 (짧고 통통 + 라운드 스니커즈) — 발바닥이 바닥(y=0)에 딱 닿습니다
   function makeLeg(side) {
     const hip = new THREE.Group();
-    hip.position.set(0.095 * side, -0.02, 0);
+    hip.position.set(0.105 * side, -0.02, 0);
     hips.add(hip);
-    hip.add(mesh(new THREE.CapsuleGeometry(0.075, 0.2, 5, 10), mPants, 0, -0.14, 0));
+    hip.add(mesh(new THREE.CapsuleGeometry(0.092, 0.1, 6, 12), mPants, 0, -0.125, 0));
     const knee = new THREE.Group();
-    knee.position.set(0, -0.3, 0);
+    knee.position.set(0, -0.25, 0);
     hip.add(knee);
-    knee.add(mesh(new THREE.CapsuleGeometry(0.062, 0.2, 5, 10), mPants, 0, -0.13, 0));
-    const foot = mesh(new THREE.BoxGeometry(0.11, 0.07, 0.2), mShoe, 0, -0.27, 0.035);
+    knee.add(mesh(new THREE.CapsuleGeometry(0.082, 0.02, 6, 12), mPants, 0, -0.085, 0));
+    const foot = new THREE.Group();
+    foot.position.set(0, -0.205, 0);
     knee.add(foot);
+    const upper = mesh(new THREE.CapsuleGeometry(0.074, 0.085, 8, 14), mShoe, 0, 0.012, 0.035);
+    upper.rotation.x = Math.PI / 2;
+    upper.scale.set(1.05, 1, 1);
+    foot.add(upper);
+    const toe = mesh(new THREE.SphereGeometry(0.075, 14, 10), mWhite, 0, 0.006, 0.105);
+    toe.scale.set(1.05, 0.78, 0.82);
+    foot.add(toe);
+    foot.add(mesh(new THREE.BoxGeometry(0.158, 0.04, 0.255), mSole, 0, -0.062, 0.035));
     return { hip, knee };
   }
   const legR = makeLeg(1);
@@ -407,17 +557,17 @@ export function createAvatar(opts = {}) {
 
   // 🪑 의자 — 앉아요(SIT_DOWN) 때 아바타 뒤에 놓이는 바닥 소품
   const chairProp = new THREE.Group();
-  chairProp.add(mesh(new THREE.BoxGeometry(0.44, 0.05, 0.38), mat('#c98b52', { rough: 0.75 }), 0, 0.42, -0.06));
+  chairProp.add(mesh(new THREE.BoxGeometry(0.44, 0.05, 0.38), mat('#c98b52', { rough: 0.75 }), 0, 0.335, -0.06));
   [[-0.18, -0.2], [0.18, -0.2], [-0.18, 0.08], [0.18, 0.08]].forEach(([x, z]) => {
-    chairProp.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.42, 8), mat('#8a5428', { rough: 0.8 }), x, 0.21, z));
+    chairProp.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.335, 8), mat('#8a5428', { rough: 0.8 }), x, 0.1675, z));
   });
-  chairProp.add(mesh(new THREE.BoxGeometry(0.44, 0.34, 0.05), mat('#c98b52', { rough: 0.75 }), 0, 0.66, -0.27));
+  chairProp.add(mesh(new THREE.BoxGeometry(0.44, 0.30, 0.05), mat('#c98b52', { rough: 0.75 }), 0, 0.51, -0.27));
   chairProp.visible = false;
   root.add(chairProp);
 
   // ---------- 포즈 정의 ----------
   const IDLE = {
-    hipY: 0.88, torsoX: 0.02, torsoY: 0, headX: 0, headY: 0, headZ: 0,
+    hipY: HIP_Y, torsoX: 0.02, torsoY: 0, headX: 0, headY: 0, headZ: 0,
     shRX: 0.06, shRZ: 0.12, shLX: 0.06, shLZ: -0.12, elRX: -0.22, elLX: -0.22,
     thighRX: 0.02, thighLX: -0.02, kneeRX: 0.05, kneeLX: 0.05, rootY: 0, rootRotY: 0,
   };
@@ -450,7 +600,7 @@ export function createAvatar(opts = {}) {
     },
     sit: (p, ph) => {
       const k = Math.min(1, ph * 2.4);
-      p.hipY = 0.88 - 0.34 * k + sitLift * k;
+      p.hipY = HIP_Y - SIT_DROP * k + sitLift * k;
       p.thighRX = 1.45 * k; p.thighLX = 1.45 * k;
       p.kneeRX = -1.45 * k; p.kneeLX = -1.45 * k;
       p.torsoX = 0.06 + 0.04 * k;
@@ -459,7 +609,7 @@ export function createAvatar(opts = {}) {
       p.shRZ = 0.22; p.shLZ = -0.22;
     },
     sitHold: (p, ph, t) => {
-      p.hipY = 0.88 - 0.34 + sitLift;
+      p.hipY = HIP_Y - SIT_DROP + sitLift;
       p.thighRX = 1.45; p.thighLX = 1.45; p.kneeRX = -1.45; p.kneeLX = -1.45;
       p.torsoX = 0.10 + Math.sin(t * 1.25) * 0.012;
       p.shRX = 0.5; p.shLX = 0.5; p.elRX = -0.7; p.elLX = -0.7;
@@ -469,7 +619,7 @@ export function createAvatar(opts = {}) {
     },
     stand: (p, ph) => {
       const k = 1 - Math.min(1, ph * 2.2);
-      p.hipY = 0.88 - 0.34 * k + sitLift * k;
+      p.hipY = HIP_Y - SIT_DROP * k + sitLift * k;
       p.thighRX = 1.45 * k; p.thighLX = 1.45 * k;
       p.kneeRX = -1.45 * k; p.kneeLX = -1.45 * k;
       p.torsoX = 0.04 + 0.06 * k;
@@ -479,7 +629,7 @@ export function createAvatar(opts = {}) {
       const up = Math.sin(e * Math.PI);
       const crouch = Math.min(1, Math.max(0, 1 - ph / 0.15) + Math.max(0, (ph - 0.85) / 0.15));
       p.rootY = up * 0.46;
-      p.hipY = 0.88 - 0.2 * crouch;
+      p.hipY = HIP_Y - 0.12 * crouch;
       p.thighRX = 0.7 * crouch + 0.35 * up; p.thighLX = 0.7 * crouch + 0.35 * up;
       p.kneeRX = -0.9 * crouch - 0.7 * up; p.kneeLX = -0.9 * crouch - 0.7 * up;
       p.shRX = -2.7 * up - 0.4 * crouch; p.shLX = -2.7 * up - 0.4 * crouch;
@@ -513,7 +663,7 @@ export function createAvatar(opts = {}) {
       const bow = Math.max(0, Math.sin(Math.min(1, ph * 1.12) * Math.PI));
       p.torsoX = 0.05 + 0.72 * bow;
       p.headX = 0.12 + 0.35 * bow;
-      p.hipY = 0.88 - 0.04 * bow;
+      p.hipY = HIP_Y - 0.025 * bow;
       p.shRX = 0.25 * bow; p.shLX = 0.25 * bow; p.elRX = -0.3; p.elLX = -0.3;
       p.thighRX = -0.12 * bow; p.thighLX = -0.12 * bow;
     },
@@ -551,7 +701,7 @@ export function createAvatar(opts = {}) {
       p.headX = 0.14; p.torsoX = 0.05;
       p.rootY = Math.abs(Math.sin(t * 2.4)) * 0.02;
       p.headY = Math.sin(t * 1.1) * 0.25;
-      p.hipY = 0.88 + Math.sin(t * 2.4) * 0.008;
+      p.hipY = HIP_Y + Math.sin(t * 2.4) * 0.008;
     },
     pay: (p, ph) => {
       const k = Math.min(1, ph * 3);
@@ -607,13 +757,13 @@ export function createAvatar(opts = {}) {
       const k = Math.min(1, ph * 3);
       p.shRX = -1.1 * k; p.shRZ = 0.28; p.elRX = -1.15;
       p.headX = 0.3;
-      p.hipY = 0.88 + Math.abs(Math.sin(ph * Math.PI * 4)) * 0.018;
+      p.hipY = HIP_Y + Math.abs(Math.sin(ph * Math.PI * 4)) * 0.018;
     },
     tidyTray: (p, ph) => {
       const k = Math.min(1, ph * 2.6);
       const bow = Math.max(0, Math.sin(ph * Math.PI * 2));
       p.torsoX = 0.08 + 0.55 * bow * k;
-      p.hipY = 0.88 - 0.08 * bow * k;
+      p.hipY = HIP_Y - 0.05 * bow * k;
       p.shLX = -0.9 * k; p.shRX = -0.9 * k; p.elLX = -0.9; p.elRX = -0.9;
       p.thighRX = 0.28 * bow; p.kneeRX = -0.35 * bow;
     },
@@ -734,7 +884,7 @@ export function createAvatar(opts = {}) {
     },
     SLEEP_REST: (p, ph, t) => {
       const k = Math.min(1, ph * 2.4);
-      p.hipY = 0.88 - 0.3 * k;
+      p.hipY = HIP_Y - 0.17 * k;
       p.thighRX = 1.35 * k; p.thighLX = 1.35 * k; p.kneeRX = -1.35 * k; p.kneeLX = -1.35 * k;
       p.torsoX = 0.16 * k; p.headX = 0.26 * k; p.headZ = 0.38 * k;
       p.shRX = -1.25 * k; p.shRZ = 0.55; p.elRX = -1.9 * k;
@@ -758,7 +908,7 @@ export function createAvatar(opts = {}) {
     },
     SIT_DOWN: (p, ph, t) => {
       const down = Math.min(1, ph * 3);
-      p.hipY = 0.88 - 0.34 * down;
+      p.hipY = HIP_Y - SIT_DROP * down;
       p.thighRX = 1.45 * down; p.thighLX = 1.45 * down; p.kneeRX = -1.45 * down; p.kneeLX = -1.45 * down;
       p.torsoX = 0.06 + 0.05 * down;
       p.shRX = 0.45 * down; p.shLX = 0.45 * down; p.elRX = -0.65 * down; p.elLX = -0.65 * down;
@@ -767,7 +917,7 @@ export function createAvatar(opts = {}) {
     },
     STAND_WAVE: (p, ph) => {
       const rise = Math.min(1, ph * 2.6);
-      p.hipY = 0.88 - 0.26 * (1 - rise);
+      p.hipY = HIP_Y - 0.15 * (1 - rise);
       p.thighRX = 0.9 * (1 - rise); p.thighLX = 0.9 * (1 - rise);
       p.kneeRX = -0.9 * (1 - rise); p.kneeLX = -0.9 * (1 - rise);
       const w = Math.sin(ph * Math.PI * 5);
@@ -806,7 +956,7 @@ export function createAvatar(opts = {}) {
       const j = Math.abs(Math.sin(ph * Math.PI * 5));
       p.rootY = j * 0.07; p.torsoX = 0.08 - j * 0.12; p.headX = -0.15 * j;
       p.shRX = -0.9; p.shLX = -0.9; p.shRZ = 0.55 + j * 0.15; p.shLZ = -0.55 - j * 0.15;
-      p.elRX = -1.55; p.elLX = -1.55; p.hipY = 0.88 - 0.03 * (1 - j);
+      p.elRX = -1.55; p.elLX = -1.55; p.hipY = HIP_Y - 0.018 * (1 - j);
     },
     SPLASH_WASH: (p, ph) => {
       const k = Math.min(1, ph * 3);
@@ -923,7 +1073,7 @@ export function createAvatar(opts = {}) {
     TRY_SHOE: (p, ph) => { // 👟 신어 봐요 — 몸을 굽혀 발에 신발을 끼워 보고 흔들어 보기
       const k = Math.min(1, ph * 3);
       const wig = Math.sin(ph * Math.PI * 8);
-      p.hipY = 0.88 - 0.3 * k;
+      p.hipY = HIP_Y - 0.17 * k;
       p.torsoX = 0.62 * k; p.headX = 0.22 * k;
       p.thighRX = 1.05 * k; p.kneeRX = -1.15 * k - wig * 0.08;
       p.shRX = -0.55 * k + wig * 0.05; p.shRZ = 0.15; p.elRX = -0.55 * k;
@@ -959,7 +1109,7 @@ export function createAvatar(opts = {}) {
     STUDY_DESK: (p, ph) => { // 📚 공부해요 — 의자에 앉아 책(왼손) 보며 연필(오른손)로 쓰기
       const k = Math.min(1, ph * 3);
       const write = Math.sin(ph * Math.PI * 12);
-      p.hipY = 0.88 - 0.3 * k;
+      p.hipY = HIP_Y - 0.17 * k;
       p.thighRX = 1.35 * k; p.thighLX = 1.35 * k; p.kneeRX = -1.35 * k; p.kneeLX = -1.35 * k;
       p.torsoX = 0.16 * k; p.headX = 0.24 * k;
       p.shLX = -0.95 * k; p.shLZ = -0.3; p.elLX = -1.25 * k;
@@ -982,7 +1132,7 @@ export function createAvatar(opts = {}) {
       p.headX = -0.06 - Math.max(0, Math.sin((ph - 0.35) * Math.PI * 3)) * 0.1;
       p.torsoX = -0.03;
       p.rootY = Math.abs(Math.sin(ph * Math.PI * 5)) * 0.04 * k;
-      p.hipY = 0.88 + Math.abs(wave) * 0.02 * k;
+      p.hipY = HIP_Y + Math.abs(wave) * 0.02 * k;
     },
     MEMORIZE_TAP: (p, ph, t) => { // 🧠 외워요 — 관자놀이를 톡톡 두드리며 좌우로 흔들어 외우기
       const k = Math.min(1, ph * 3);
@@ -1031,7 +1181,7 @@ export function createAvatar(opts = {}) {
       p.shRX = -1.25 * k; p.shRZ = 0.22 + rub * 0.16; p.elRX = -0.75 * k + rub2 * 0.12;
       p.shLX = 0.3; p.elLX = -0.5;
       p.torsoX = 0.22 * k; p.headX = 0.22 * k; p.headY = rub * 0.1;
-      p.kneeRX = 0.18 * k; p.kneeLX = 0.18 * k; p.hipY = 0.88 - 0.08 * k;
+      p.kneeRX = 0.18 * k; p.kneeLX = 0.18 * k; p.hipY = HIP_Y - 0.05 * k;
       p.rootY = Math.abs(rub) * 0.01;
     },
     WASH_DISH: (p, ph) => { // 🍽️ 설거지해요 — 접시(왼손) + 수세미(오른손)로 문지르기
@@ -1056,7 +1206,7 @@ export function createAvatar(opts = {}) {
       const k = Math.min(1, ph * 3);
       const up = Math.min(1, Math.max(0, (ph - 0.15) / 0.25));
       const toss = Math.max(0, Math.sin((ph - 0.4) * Math.PI * 2.5));
-      p.hipY = 0.88 - 0.16 * Math.min(1, ph * 4);
+      p.hipY = HIP_Y - 0.09 * Math.min(1, ph * 4);
       p.torsoX = 0.3 + 0.12 * Math.min(1, ph * 3);
       p.shRX = -0.55 - up * 1.2 + toss * 0.7; p.shRZ = 0.2; p.elRX = -0.5 - up * 0.9 + toss * 0.6;
       p.shLX = 0.2; p.elLX = -0.4;
@@ -1070,7 +1220,7 @@ export function createAvatar(opts = {}) {
       p.shRX = -1.05 * k - bend * 0.3; p.shRZ = 0.3; p.elRX = -1.2 * k - bend * 0.2;
       p.torsoX = 0.12 * k + bend * 0.26;
       p.headX = 0.14 * k + bend * 0.16;
-      p.hipY = 0.88 - bend * 0.1;
+      p.hipY = HIP_Y - bend * 0.06;
       p.rootY = Math.abs(bend) * 0.008;
     },
     CRY_SOB: (p, ph, t) => { // 😢 울어요 — 두 주먹으로 눈을 비비며 오열
@@ -1080,7 +1230,7 @@ export function createAvatar(opts = {}) {
       p.shLX = -1.75 * k; p.shLZ = -0.52 - sob * 0.05; p.elLX = -2.05 * k;
       p.headX = 0.2 * k + sob * 0.05; p.torsoX = 0.08 * k;
       p.rootY = Math.abs(sob) * 0.012 * k;
-      p.hipY = 0.88 - 0.02 * Math.abs(sob) * k;
+      p.hipY = HIP_Y - 0.012 * Math.abs(sob) * k;
     },
     ANGRY_STOMP: (p, ph) => { // 😠 화나요 — 주먹 쥐고 발 구르며 고개 흔들기
       const k = Math.min(1, ph * 3);
@@ -1092,7 +1242,7 @@ export function createAvatar(opts = {}) {
       p.torsoX = -0.04 + stomp * 0.05;
       p.thighRX = Math.max(0, alt) * 0.5; p.kneeRX = -Math.max(0, alt) * 0.6;
       p.rootY = stomp * 0.03;
-      p.hipY = 0.88 - stomp * 0.03;
+      p.hipY = HIP_Y - stomp * 0.018;
     },
     HURT_HOLD: (p, ph, t) => { // 🤒 아파요 — 배를 두 손으로 감싸고 앓기
       const k = Math.min(1, ph * 3);
@@ -1100,12 +1250,12 @@ export function createAvatar(opts = {}) {
       p.shRX = -0.8 * k; p.shRZ = 0.62; p.elRX = -1.75 * k;
       p.shLX = -0.8 * k; p.shLZ = -0.62; p.elLX = -1.75 * k;
       p.headX = 0.24 * k; p.torsoX = 0.2 * k; p.headZ = ow * 0.1; p.torsoY = ow * 0.08;
-      p.kneeRX = 0.2 * k; p.kneeLX = 0.2 * k; p.hipY = 0.88 - 0.1 * k;
+      p.kneeRX = 0.2 * k; p.kneeLX = 0.2 * k; p.hipY = HIP_Y - 0.06 * k;
     },
     REST_FAN: (p, ph) => { // 😌 쉬어요 — 의자에 앉아 수건(오른손)으로 땀 닦고 부채질
       const k = Math.min(1, ph * 3);
       const fan = Math.sin(ph * Math.PI * 8);
-      p.hipY = 0.88 - 0.3 * k;
+      p.hipY = HIP_Y - 0.17 * k;
       p.thighRX = 1.35 * k; p.thighLX = 1.35 * k; p.kneeRX = -1.35 * k; p.kneeLX = -1.35 * k;
       p.torsoX = 0.1 * k;
       p.shRX = -1.2 * k; p.shRZ = 0.35 + fan * 0.18; p.elRX = -1.5 * k + fan * 0.2;
@@ -1131,7 +1281,7 @@ export function createAvatar(opts = {}) {
       p.headX = 0.16 * k + cough * 0.16;
       p.torsoX = 0.12 * k + cough * 0.14;
       p.rootY = 0;
-      p.hipY = 0.88 - cough * 0.03;
+      p.hipY = HIP_Y - cough * 0.018;
     },
     SING_MIC: (p, ph) => { // 🎤 노래해요 — 마이크(오른손) 잡고 한 손 뻗어 노래
       const k = Math.min(1, ph * 3);
@@ -1147,7 +1297,7 @@ export function createAvatar(opts = {}) {
       const k = Math.min(1, ph * 3);
       const sw = Math.sin(ph * Math.PI * 6);
       const b = Math.abs(Math.sin(ph * Math.PI * 6));
-      p.hipY = 0.88 - 0.08 * b * k;
+      p.hipY = HIP_Y - 0.05 * b * k;
       p.torsoY = sw * 0.35; p.torsoX = 0.04;
       p.shRX = -2.2 * k + sw * 0.7; p.shRZ = 0.35 + sw * 0.3; p.elRX = -0.7;
       p.shLX = -2.2 * k - sw * 0.7; p.shLZ = -0.35 + sw * 0.3; p.elLX = -0.7;
@@ -1196,7 +1346,7 @@ export function createAvatar(opts = {}) {
       p.headX = -0.18 * toss; p.torsoX = -0.04 * toss;
       p.rootY = Math.abs(Math.sin(ph * Math.PI * 3)) * 0.16;
       p.kneeRX = bounce * 0.25; p.kneeLX = bounce * 0.25;
-      p.hipY = 0.88 - bounce * 0.06;
+      p.hipY = HIP_Y - bounce * 0.035;
     },
     BOARD_RIDE: (p, ph) => { // 🚌 타요 — 손잡이를 잡고 발을 올려 탄 뒤 좌우로 흔들
       const k = Math.min(1, ph * 3);
@@ -1212,7 +1362,7 @@ export function createAvatar(opts = {}) {
     STEP_DOWN: (p, ph) => { // 🚏 내려요 — 발을 내딛고 균형 잡으며 내려오기
       const k = Math.min(1, ph * 3);
       const down = Math.max(0, Math.sin(ph * Math.PI * 2));
-      p.hipY = 0.88 - 0.14 * down * k;
+      p.hipY = HIP_Y - 0.085 * down * k;
       p.thighRX = 0.45 * k; p.kneeRX = -0.5 * k;
       p.shRX = -1.3 * k + down * 0.4; p.shRZ = 0.6; p.elRX = -0.4;
       p.shLX = 0.25; p.elLX = -0.5;
@@ -1230,7 +1380,7 @@ export function createAvatar(opts = {}) {
       p.torsoY = scan * 0.12;
       p.thighLX = tap * 0.12; p.kneeLX = -tap * 0.16;
       p.rootY = Math.abs(Math.sin(ph * Math.PI * 5)) * 0.008;
-      p.hipY = 0.88 + tap * 0.006;
+      p.hipY = HIP_Y + tap * 0.006;
     },
     HURRY_RUN: (p, ph) => { // ⏰ 늦어요 — 전화(왼손)를 귀에 대고 허겁지겁 뛰기
       const k = Math.min(1, ph * 3);
@@ -1254,7 +1404,7 @@ export function createAvatar(opts = {}) {
       p.headX = 0.08 + Math.sin(ph * Math.PI * 6) * 0.04;
       p.torsoX = 0.14 * k - phew * 0.1;
       p.rootY = Math.abs(Math.sin(ph * Math.PI * 5)) * 0.02 * jog;
-      p.hipY = 0.88 - phew * 0.04;
+      p.hipY = HIP_Y - phew * 0.024;
     },
     DEPART_SIGNAL: (p, ph) => { // 🚦 출발해요 — 손을 앞으로 뻗어 "출발!" 하고 발 내딛기
       const k = Math.min(1, ph * 3);
@@ -1324,7 +1474,10 @@ export function createAvatar(opts = {}) {
   }
   // 의자 좌판 높이(seatY)에 맞춰 정확히 앉기 → 앉은 자세 유지 (sitHold)
   function sit(seatY = 0.485, { onEnd = null } = {}) {
-    sitLift = Math.max(-0.04, Math.min(0.42, (Number(seatY) || 0.485) - 0.46));
+    const sy = Number(seatY);
+    const baseSeat = Number.isFinite(sy) ? sy : 0.485;
+    // 앉은 허리 높이 = 좌판 높이 + 허벅지 두께(SIT_HIP_OFFSET)
+    sitLift = Math.max(-0.3, Math.min(0.55, (baseSeat + SIT_HIP_OFFSET) - (HIP_Y - SIT_DROP)));
     seated = true;
     anim = {
       name: 'sit', t: 0, dur: ANIM_META.sit.dur, loop: false, startT: null,
@@ -1407,7 +1560,50 @@ export function createAvatar(opts = {}) {
   function clearFace() { faceTargetY = null; }
   let faceTargetY = null;
 
+  // ---------- 🎭 표정 상태 (idle | happy | oops) · 🎨 컬러/모자 1탭 변경 ----------
+  let mood = 'idle';
+  let moodAt = 0;
+  let clockT = 0;
+  let nextBlinkAt = 0;
+  let blinkUntil = 0;
+  let currentLookId = look0.id;
+  function applyMood() {
+    const happy = mood === 'happy';
+    const oops = mood === 'oops';
+    eyeNormL.visible = !happy && !oops;
+    eyeNormR.visible = !happy && !oops;
+    eyeHappyL.visible = happy;
+    eyeHappyR.visible = happy;
+    eyeOopsL.visible = oops;
+    eyeOopsR.visible = oops;
+    mouthNormal.visible = !happy && !oops;
+    mouthHappy.visible = happy;
+    mouthOops.visible = oops;
+    try { mBlush.emissiveIntensity = happy ? 0.65 : (oops ? 0.1 : 0.22); } catch (_) {}
+  }
+  function setMood(m) {
+    mood = (m === 'happy' || m === 'oops') ? m : 'idle';
+    moodAt = clockT;
+    applyMood();
+    return mood;
+  }
+  function setLook(idOrLook) {
+    const lk = typeof idOrLook === 'string' ? lookById(idOrLook) : (idOrLook || lookById(currentLookId));
+    if (!lk || !lk.id) return currentLookId;
+    currentLookId = lk.id;
+    try { mShirt.color.set(lk.shirt); } catch (_) {}
+    try { mHood.color.set(lk.hood || lk.shirt); } catch (_) {}
+    try { mPants.color.set(lk.pants); } catch (_) {}
+    try { mHair.color.set(lk.hair); } catch (_) {}
+    try { mHat.color.set(lk.hatColor || '#ffd34d'); } catch (_) {}
+    Object.entries(HATS).forEach(([k, g]) => { g.visible = (lk.hat === k); });
+    return currentLookId;
+  }
+  applyMood();
+  Object.entries(HATS).forEach(([k, g]) => { g.visible = (look0.hat === k); });
+
   function update(dt, t) {
+    clockT = t;
     // 이동 (실제 경과 시간 기준 → 느린 기기에서도 같은 속도)
     if (move.active) {
       if (move.startT == null) move.startT = t;
@@ -1452,7 +1648,28 @@ export function createAvatar(opts = {}) {
     armL.el.rotation.x = pose.elLX;
     legR.hip.rotation.x = pose.thighRX; legL.hip.rotation.x = pose.thighLX;
     legR.knee.rotation.x = pose.kneeRX; legL.knee.rotation.x = pose.kneeLX;
-    bob.position.y = pose.rootY;
+    // 🌬️ 숨쉬기 + 😉 눈 깜빡임 + 🎭 표정 (idle | happy | oops)
+    const br = Math.sin(t * 2.1);
+    torso.scale.set(1 - br * 0.008, 1 + br * 0.014, 1 - br * 0.008);
+    torso.position.y = br * 0.004;
+    head.position.y = HEAD_Y + br * 0.006;
+    if (t > nextBlinkAt) { nextBlinkAt = t + 2.4 + Math.random() * 2.6; blinkUntil = t + 0.13; }
+    const blinkK = (t < blinkUntil) ? 0.12 : 1;
+    eyeNormL.scale.y = blinkK; eyeNormR.scale.y = blinkK;
+    let extraJump = 0, moodTilt = 0;
+    if (mood !== 'idle') {
+      const u = Math.max(0, t - moodAt);
+      const dur = mood === 'happy' ? 1.5 : 1.9;
+      if (u > dur) { mood = 'idle'; applyMood(); }
+      else if (mood === 'happy') {
+        if (u < 0.62) extraJump = Math.sin((u / 0.62) * Math.PI) * 0.17; // 폴짝 점프
+        moodTilt = Math.sin(u * 8) * 0.045;
+      } else if (mood === 'oops') {
+        moodTilt = 0.24 * Math.min(1, u * 7);                            // 고개 갸웃
+      }
+    }
+    bob.position.y = pose.rootY + extraJump;
+    head.rotation.z = pose.headZ + moodTilt;
     if (faceTargetY != null && !move.active) {
       root.rotation.y = lerpAngle(root.rotation.y, faceTargetY, Math.min(1, dt * 6));
     }
@@ -1480,6 +1697,8 @@ export function createAvatar(opts = {}) {
 
   return {
     root, play, playTemplate, stop, walkTo, faceTo, faceAngle, clearFace, faceDir, cancelMove, setWalking, sit, standUp, standInstant, update, props,
+    setMood, setLook, looks: AVATAR_LOOKS,
+    get mood() { return mood; }, get look() { return currentLookId; },
     get animName() { return anim.name; }, get activeProp() { return activeProp; }, get animT() { return anim.t; }, get animDur() { return anim.dur; }, get moveActive() { return move.active; },
     get seated() { return seated; }, get sitLift() { return sitLift; }, get hipsY() { return hips.position.y; },
     setShirtColor(c) { mShirt.color.set(c); },

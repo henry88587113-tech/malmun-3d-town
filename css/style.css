@@ -1174,3 +1174,136 @@ table.data tr:hover td { background: #fffaf2; }
   .vb-save-title { font-size: 17px; }
   .vb-login-modal h3 { font-size: 19px; }
 }
+
+/* ================= 🌐 20261222-duo1: 언어 선택 시인성 (외국인도 바로 찾게) ================= */
+.lang-dd-label { font-weight: 900; }
+.lang-dd-cur { font-weight: 900; }
+.lang-dd-alt { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 7px; border-radius: 999px; background: linear-gradient(135deg, #ffb347, #f0691a); color: #fff; font-size: 11.5px; font-weight: 900; letter-spacing: .3px; }
+.lang-dd-btn { border-color: #ffcf8a; background: linear-gradient(180deg, #fffdf8, #fff3df); }
+
+/* ================= 🧸 20261222-duo1: 3단계 온보딩 · ▶ 오늘 3분 · 습관 엔진 · 색깔 교정 카드 · 공유 ================= */
+.vb-from-share { font-size: 13.5px; font-weight: 900; color: #0c7a4b; background: #eefbf4; border: 1.5px solid #b7ecd0; border-radius: 999px; padding: 6px 14px; word-break: keep-all; }
+
+/* 3단계 온보딩 ("한국어 얼마나 해요?") */
+.vb-onboard { width: 100%; max-width: 720px; margin-top: 8px; padding: 20px 16px 16px; border-radius: 26px; border: 2.5px solid #ffcf8a; background: linear-gradient(180deg, #fffaf0, #fff0d4); box-shadow: 0 12px 28px rgba(240,105,26,.16); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.vb-onboard-title { font-size: 26px; color: var(--brown); letter-spacing: -.6px; }
+.vb-onboard-sub { font-size: 14px; font-weight: 800; color: var(--ink2); word-break: keep-all; }
+.vb-level-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: 6px; }
+.vb-level-btn { min-height: 110px; padding: 14px 10px; border-radius: 22px; border: 2.5px solid #ffd28a; background: #fffdf8; color: var(--brown); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 5px 0 #eec98f; cursor: pointer; transition: transform .1s; }
+.vb-level-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #eec98f; }
+.vb-level-btn b { font-size: 20px; font-weight: 900; }
+.vb-level-btn span { font-size: 13px; font-weight: 800; color: var(--ink2); word-break: keep-all; }
+.vb-level-btn.on { border-color: #ff9a3c; background: linear-gradient(180deg, #fff3df, #ffe2b8); }
+.vb-level-btn.lv-1 { border-color: #a9df97; }
+.vb-level-btn.lv-3 { border-color: #93cdeb; }
+
+/* 🔥 스트릭 + ▶ 오늘 3분 시작 카드 */
+.vb-today { width: 100%; max-width: 680px; margin-top: 8px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.vb-streak-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.vb-streak { display: inline-flex; align-items: center; gap: 4px; padding: 7px 16px; border-radius: 999px; font-weight: 900; font-size: 19px; color: #8a4b00; background: #fff3df; border: 2px solid #ffd28a; }
+.vb-streak.on { background: linear-gradient(135deg, #ffe066, #ff9a3c); color: #fff; border-color: #ff9a3c; box-shadow: 0 6px 16px rgba(240,105,26,.35); animation: vbStreakGlow 2s ease-in-out infinite; }
+.vb-streak-hint { font-size: 13px; font-weight: 800; color: #7a4a26; }
+.vb-today-chip { padding: 5px 12px; border-radius: 999px; background: #eefbf4; border: 1.5px solid #b7ecd0; color: #0c7a4b; font-weight: 900; font-size: 12.5px; }
+.vb-cta-today { width: 100%; min-height: 78px; border: 0; border-radius: 24px; padding: 12px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: linear-gradient(135deg, #ff9a3c, #f0691a); color: #fff; box-shadow: 0 12px 26px rgba(240,105,26,.4); cursor: pointer; animation: vbGlow 1.9s ease-in-out infinite; }
+.vb-cta-today:active { transform: scale(.98); }
+.vb-cta-main { font-size: 26px; font-weight: 900; letter-spacing: -.5px; line-height: 1.15; }
+.vb-cta-sub { font-size: 13.5px; font-weight: 800; opacity: .95; }
+.vb-srs-ready { font-size: 13.5px; font-weight: 900; color: #8a4b00; background: #fff3df; border: 1.5px dashed #ffb347; border-radius: 14px; padding: 7px 12px; word-break: keep-all; }
+.vb-level-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.vb-level-chip { font-size: 12.5px; font-weight: 900; color: #7a4a26; background: #fff6e6; border: 1.5px solid #ffd9a6; border-radius: 999px; padding: 5px 12px; }
+.vb-link-btn { min-height: 36px; padding: 0 10px; border: 0; background: transparent; color: #2563eb; font-weight: 900; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+
+/* 🗺️ 동네 지도 4곳 색칠 */
+.vb-map { width: 100%; margin-top: 4px; padding: 12px; border-radius: 20px; border: 2px solid #ffd9a6; background: #fffdf8; display: flex; flex-direction: column; gap: 8px; }
+.vb-map-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 8px; }
+.vb-map-head b { font-size: 15px; color: var(--brown); }
+.vb-map-head span { font-size: 12px; font-weight: 800; color: var(--ink2); }
+.vb-map-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.vb-map-place { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 4px 7px; border-radius: 16px; border: 2px solid #e6d6bd; background: #f4efe6; filter: grayscale(1); opacity: .72; transition: all .35s; }
+.vb-map-place.lit { filter: grayscale(.35); opacity: .95; background: #fff6e2; border-color: #ffd28a; }
+.vb-map-place.full { filter: grayscale(0); opacity: 1; background: linear-gradient(180deg, #fff3d6, #ffe0b0); border-color: #ff9a3c; box-shadow: 0 6px 16px rgba(240,105,26,.3); }
+.vb-map-em { font-size: 26px; line-height: 1.1; }
+.vb-map-name { font-size: 12.5px; font-weight: 900; color: var(--brown); }
+.vb-map-bar { width: 100%; height: 6px; border-radius: 999px; background: #eadbc4; overflow: hidden; }
+.vb-map-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffcf5a, #ff8a2a); border-radius: 999px; }
+.vb-map-count { font-size: 10.5px; font-weight: 800; color: var(--ink2); }
+
+/* 🎨 캐릭터 꾸미기 칩 (1탭 컬러·모자 변경) */
+.vb-looks-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.vb-looks-label { font-size: 12.5px; font-weight: 900; color: #7a4a26; }
+.vb-looks { display: flex; gap: 6px; }
+.vb-look-chip { width: 46px; height: 46px; border-radius: 50%; border: 2.5px solid #ffd28a; background: #fffdf8; font-size: 22px; display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 0 #eec98f; }
+.vb-look-chip.on { border-color: #ff9a3c; background: #fff1dc; transform: translateY(-2px); box-shadow: 0 5px 12px rgba(240,105,26,.35); }
+
+/* 📚 10팩 전체 보기 (접힘 — 첫 화면 선택지 과부하 제거) */
+.vb-more-packs { margin-top: 16px; border-radius: 22px; border: 2px solid #ffd9a6; background: #fffdf8; padding: 4px 12px 12px; }
+.vb-more-packs summary { cursor: pointer; list-style: none; min-height: 52px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; color: var(--brown); word-break: keep-all; text-align: center; }
+.vb-more-packs summary::-webkit-details-marker { display: none; }
+.vb-more-packs summary::after { content: '▾'; margin-left: 6px; font-size: 12px; }
+.vb-more-packs[open] summary::after { transform: rotate(180deg); }
+
+/* 🎤 색깔 교정 카드 (초1 기준 큰 글씨) */
+.vb-corr { display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 10px; border-radius: 18px; border: 2px solid #ffd28a; background: #fffaf0; text-align: center; }
+.vb-corr-row { display: flex; flex-direction: column; gap: 2px; }
+.vb-corr-label { font-size: 11.5px; font-weight: 900; color: #9a6a3a; letter-spacing: .2px; }
+.vb-corr-heard, .vb-corr-target { font-size: 28px; font-weight: 900; line-height: 1.25; letter-spacing: -.5px; word-break: keep-all; }
+.vb-corr-word { display: inline-block; white-space: nowrap; }
+.vb-corr-none { color: #b9a184; }
+.vb-ch { padding: 0 1px; }
+.vb-ch-ok { color: #0c8a55; }
+.vb-ch-miss { color: #d97706; text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 4px; text-decoration-color: #f59e0b; }
+.vb-ch-sub { color: #dc2626; text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 4px; text-decoration-color: #ef4444; }
+.vb-ch-extra { color: #b91c1c; text-decoration: line-through; text-decoration-thickness: 3px; opacity: .8; }
+.vb-corr-coach { font-size: 16.5px; font-weight: 900; color: var(--brown); background: #fff; border: 1.5px solid #ffd9a6; border-radius: 14px; padding: 7px 10px; word-break: keep-all; }
+.vb-corr-actions { display: flex; flex-direction: column; gap: 8px; }
+.vb-slow-btn { background: linear-gradient(135deg, #34c7b5, #0e9c8e) !important; box-shadow: 0 10px 22px rgba(14,156,142,.32) !important; }
+
+/* 🔥 어제 틀린 거 오늘 맞혔어요! · 성장 카드 · 실력 게이지 */
+.vb-review-win { margin: -4px 0 8px; padding: 12px 14px; border-radius: 18px; text-align: center; font-size: 20px; font-weight: 900; color: #7a3c00; background: linear-gradient(135deg, #fff1c2, #ffd27a); border: 2.5px solid #ff9a3c; box-shadow: 0 8px 20px rgba(240,105,26,.3); }
+.vb-review-win[hidden] { display: none; }
+.vb-review-win.pop { animation: vbPop .45s ease-out; }
+.vb-srs-badge { top: 56px !important; background: linear-gradient(135deg, #cfe8ff, #8cc4ff) !important; color: #0b3b70 !important; }
+.vb-grow-card { margin-top: 12px; padding: 14px 12px 12px; border-radius: 22px; border: 2.5px solid #ffd28a; background: linear-gradient(180deg, #fffdf8, #fff3df); display: flex; flex-direction: column; gap: 10px; }
+.vb-grow-line { font-size: 21px; font-weight: 900; color: #0c7a4b; letter-spacing: -.5px; word-break: keep-all; }
+.vb-review-win-inline { font-size: 17px; font-weight: 900; color: #b25d00; word-break: keep-all; }
+.vb-gauge-wrap { display: flex; flex-direction: column; gap: 4px; }
+.vb-gauge-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 900; color: var(--brown); }
+.vb-gauge-streak { color: #b25d00; }
+.vb-gauge { width: 100%; height: 16px; border-radius: 999px; background: #f0e2cc; overflow: hidden; box-shadow: inset 0 2px 4px rgba(90,52,24,.12); }
+.vb-gauge i { display: block; height: 100%; width: var(--vb-pct, 0%); background: linear-gradient(90deg, #ffd34d, #ff9a3c 55%, #2fd28c); border-radius: 999px; animation: vbGrow 1.1s cubic-bezier(.2,.9,.2,1) both; }
+
+/* 📤 공유 버튼 · 🔓 열린 자물쇠 강조 */
+.vb-big-btn.vb-share-btn { background: linear-gradient(135deg, #58b0ff, #2563eb); box-shadow: 0 10px 22px rgba(37,99,235,.32); }
+.vb-unlock-ico { display: inline-block; font-size: 1.4em; line-height: 1; vertical-align: -.14em; }
+
+/* 🌐 동사 카드: 뜻은 지금 언어로 크게 + 한국어 UI에선 작은 영어 힌트 1줄 */
+.vb-word-mean { font-size: 19px; }
+.vb-word-mean.is-ko { font-size: 16px; }
+.vb-word-en { margin-top: 4px; align-self: flex-start; min-height: 30px; padding: 3px 10px; border-radius: 999px; border: 1.5px solid #b7ecd0; background: #eefbf4; color: #0c7a4b; font-size: 13.5px; font-weight: 900; cursor: pointer; pointer-events: auto; }
+.vb-word-en[hidden] { display: none; }
+
+@keyframes vbStreakGlow { 0%, 100% { box-shadow: 0 6px 16px rgba(240,105,26,.35), 0 0 0 0 rgba(255,154,60,.5); } 50% { box-shadow: 0 8px 20px rgba(240,105,26,.45), 0 0 0 9px rgba(255,154,60,0); } }
+@keyframes vbGrow { from { width: 0%; } to { width: var(--vb-pct, 0%); } }
+
+@media (max-width: 720px) {
+  .vb-onboard-title { font-size: 22px; }
+  .vb-level-grid { grid-template-columns: 1fr; }
+  .vb-level-btn { min-height: 72px; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 12px 16px; }
+  .vb-level-btn b { font-size: 19px; white-space: nowrap; }
+  .vb-level-btn span { text-align: left; }
+  .vb-cta-today { min-height: 74px; }
+  .vb-cta-main { font-size: 23px; }
+  .vb-map-grid { gap: 6px; }
+  .vb-map-em { font-size: 22px; }
+  .vb-map-count { font-size: 10px; }
+  .vb-corr-heard, .vb-corr-target { font-size: 24px; }
+  .vb-grow-line { font-size: 18px; }
+  .lang-dd-alt { margin-left: auto; }
+  .lang-dd-btn .lang-dd-caret { margin-left: 0; }
+}
+@media (max-width: 430px) {
+  .vb-corr-heard, .vb-corr-target { font-size: 21px; }
+  .vb-map-name { font-size: 11px; }
+  .vb-streak { font-size: 17px; }
+  .vb-cta-main { font-size: 21px; }
+}

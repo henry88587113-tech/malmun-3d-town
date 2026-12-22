@@ -331,3 +331,12 @@ export function allQuestions(lang = 'ko') {
   INTER_QUESTIONS.forEach((q) => out.push({ id: q.id, level: 'inter', cat: q.cat, show: q.show, answer: q.options[q.answer] }));
   return out;
 }
+
+// ---------- 🎯 20261222-duo1: 미션 직후 "그 미션과 같은 맥락" 확인 문제를 만들기 위한 공개 래퍼 ----------
+// (action-quiz.js 가 테마 items/questions · 카페 문장 문제를 같은 모양의 문제로 만들 때 사용)
+export function buildActionPick(item, cat, lang, rng, poolItems) {
+  return buildPickQuestion(item, cat, lang, rng, poolItems);
+}
+export function buildActionChoice(q, level, rng) {
+  return buildChoiceQuestion(q, level, rng);
+}

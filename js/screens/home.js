@@ -7,9 +7,15 @@ import { BEGINNER_ACTIONS, INTER_ACTIONS } from '../data/actions.js';
 import { openModal, closeModal, copyText, toast, siteBase } from '../core/ui.js';
 import { pick } from '../core/i18n.js';
 import * as store from '../core/store.js';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261222-duo1';
+
+const HOME_LEVEL_KEY = { 1: 'vb.level1Title', 2: 'vb.level2Title', 3: 'vb.level3Title' };
 
 export function mountHome(root, { rerender }) {
   const saved = localStorage.getItem('mm3d_level') === 'inter' ? 'inter' : 'beginner';
+  // 🎬 동사 챌린지 홈 연동: 난이도를 골랐으면 [▶ 오늘 3분 시작]으로 바로 오늘의 미션으로, 🔥 스트릭도 보여 줍니다
+  const vLv = readLevel();
+  const vStreak = streakInfo(readHabit(), dayStr());
 
   root.innerHTML = `
   ${header('home')}
@@ -51,10 +57,12 @@ export function mountHome(root, { rerender }) {
         <div class="verb-entry-meta">
           <span class="verb-entry-flow" aria-hidden="true">👀👂 → 👆 → 🧩 → 🎤</span>
           <span>${esc(t('vb.homeMeta'))}</span>
+          <span id="home-verbs-streak" data-testid="vb-home-streak">${vStreak.streak > 0 ? esc(t('vb.streakN', { n: vStreak.streak })) : ''}</span>
+          <span id="home-verbs-level" data-testid="vb-home-level">${vLv ? esc(t(HOME_LEVEL_KEY[vLv])) : ''}</span>
           <span id="home-verbs-progress"></span>
         </div>
       </div>
-      <a class="btn btn-amber btn-big verb-entry-cta" id="home-verbs" href="#/verbs" data-testid="vb-entry-btn">${esc(t('vb.homeCta'))}</a>
+      <a class="btn btn-amber btn-big verb-entry-cta" id="home-verbs" href="${vLv ? '#/verbs?start=1' : '#/verbs'}" data-testid="vb-entry-btn">${esc(vLv ? t('vb.ctaToday') : t('vb.homeCta'))}</a>
     </section>
 
     <section class="section">
