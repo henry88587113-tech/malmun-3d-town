@@ -1,17 +1,17 @@
 // 말문클릭 3D 한국어 타운 — 📺 미용실 미로 16:9 실시간 중계화면 (#/salon-broadcast)
 // · 같은 브라우저 0.1초 실시간 연동(BroadcastChannel + localStorage) ← #/salon
-// · 단독으로 열어도 [▶ AI 관전 데모] 1탭으로 아바타가 미로 1→5문을 통과하는 모습을 실시간 시연
-// · 16:9 고정 스코어보드(다크 골드/네온): 좌측 3D 미로 탑다운 맵 · 우측 DOOR/미니게임/점수/시간/진행률/자동·수동/이벤트 로그 · 완주 배너
+// · 단독으로 열어도 [▶ AI 관전 데모] 1탭으로 아바타가 미로 1→5문을 통과하며 15문제(구역마다 3문제)를 푸는 모습을 실시간 시연
+// · 16:9 고정 스코어보드(다크 골드/네온): 좌측 3D 미로 탑다운 맵 · 우측 QUESTION n/15 · 구역 X/5 · 문제 Y/3 · 미니게임 · 점수/시간/진행률/자동·수동/이벤트 로그 · 완주 배너
 import {
-  MAZE, DOORS, DOOR_OPENING, START_CELL, QUIZZES, quizForDoor, doorByN, cellCenter,
-  routeToDoor, st, fmtClock, SCORE_RULES,
-} from '../data/salon.js?v=20261222-salon1';
+  MAZE, DOORS, DOOR_OPENING, START_CELL, QUESTIONS, quizForDoor, questionsForDoor, questionAt, doorByN, cellCenter,
+  routeToDoor, st, fmtClock, SCORE_RULES, ZONE_NO, Q_PER_ZONE, Q_TOTAL,
+} from '../data/salon.js?v=20261222-salon15';
 import { t, esc, getLang } from '../core/i18n.js?v=20261222-overlapfix';
-import { readLive, subscribeLive } from '../core/salon-live.js?v=20261222-salon1';
-import { drawSalonMap } from '../core/salon-map.js?v=20261222-salon1';
+import { readLive, subscribeLive } from '../core/salon-live.js?v=20261222-salon15';
+import { drawSalonMap } from '../core/salon-map.js?v=20261222-salon15';
 import { HUB_URL } from './common.js';
 
-const DEMO_PTS = [100, 100, 60, 100, 100]; // 관전 데모 점수 (문 3에서 힌트 사용 → +60)
+const DEMO_HINT_Q = 5; // 관전 데모: 문제 5에서 한 번 틀려 힌트 → +60점 (나머지 14문제 ×100 = 1460점)
 
 export function mountSalonBroadcast(root, { rerender, query = {} } = {}) {
   let cancelled = false;
@@ -26,8 +26,10 @@ export function mountSalonBroadcast(root, { rerender, query = {} } = {}) {
 
   function idleModel() {
     const s = cellCenter(START_CELL[0], START_CELL[1]);
+    const q0 = questionAt(1, 1);
     return {
-      phase: 'idle', door: 1, doorIdx: 0, game: DOORS[0].game, zone: DOORS[0].zone,
+      phase: 'idle', door: 1, doorIdx: 0, game: q0 ? q0.game : 'meaning', zone: DOORS[0].zone, zoneNo: 1,
+      qGlobal: 1, qInDoor: 1, qDone: 0, totalQ: Q_TOTAL,
       doorsOpen: [], score: 0, elapsedMs: 0, autoUsed: false, autoOn: false,
       atDoor: false, wrongCount: 0, hintsUsed: 0, reviewLater: 0,
       avatar: { x: s.x, z: s.z, yaw: Math.PI }, log: [],
@@ -120,14 +122,20 @@ export function mountSalonBroadcast(root, { rerender, query = {} } = {}) {
     model = m;
     const done = m.phase === 'done';
     const doorN = done ? 5 : Math.max(1, Math.min(5, m.door || 1));
-    const doorTxt = done ? st('b.doorDone') : st('b.door', { n: doorN });
+    const zoneKey = m.zone && m.zone !== 'EXIT' ? m.zone : DOORS[doorN - 1].zone;
+    const zno = m.zoneNo || ZONE_NO[zoneKey] || doorN;
+    const qInDoor = Math.max(1, Math.min(Q_PER_ZONE, m.qInDoor || 1));
+    const qG = done ? Q_TOTAL : Math.max(1, Math.min(Q_TOTAL, m.qGlobal || ((doorN - 1) * Q_PER_ZONE + qInDoor)));
+    const gameKey = m.game || (questionAt(doorN, qInDoor) || {}).game || 'meaning';
+    const qDone = done ? Q_TOTAL : Math.max(0, Math.min(Q_TOTAL, m.qDone != null ? m.qDone : ((m.doorsOpen || []).length * Q_PER_ZONE)));
+    const doorTxt = done ? st('b.doorDone') : st('b.door', { n: qG });
     setText($('sb-door'), doorTxt);
-    setText($('sb-game'), done ? '🏆 EXIT' : st('game.' + (m.game || DOORS[doorN - 1].game)));
-    setText($('sb-zone'), `${ZONE_EMOJI_FOR(m)} ${zoneName(m.zone || DOORS[doorN - 1].zone)} · ${st('b.quiz')}: ${done ? 'EXIT' : st('game.' + (m.game || DOORS[doorN - 1].game))}`);
+    setText($('sb-game'), done ? '🏆 EXIT' : st('game.' + gameKey));
+    setText($('sb-zone'), `${ZONE_EMOJI_FOR(m)} ${zoneName(zoneKey)} · ${st('salon.zoneQ', { z: zno, q: qInDoor })}`);
     setText($('sb-score'), String(m.score || 0));
     setText($('sb-time'), fmtClock(m.elapsedMs || 0));
-    const pct = Math.round(((m.doorsOpen || []).length / 5) * 100);
-    setText($('sb-prog-pct'), `${pct}%`);
+    const pct = Math.round((qDone / Q_TOTAL) * 100);
+    setText($('sb-prog-pct'), `${pct}% · ${qDone}/${Q_TOTAL}`);
     const fill = $('sb-prog-fill'); if (fill) fill.style.width = `${pct}%`;
     // 자동/수동 배지
     const autoEl = $('sb-auto');
@@ -257,9 +265,10 @@ export function mountSalonBroadcast(root, { rerender, query = {} } = {}) {
       active: true, track, idx: 1, pos: { x: start.x, z: start.z, yaw: Math.PI },
       t0, lastTs: t0, segStart: 0,
       score: 0, doorsOpen: [], door: 1, doorIdx: 0, atDoor: false,
-      hintsUsed: 0, wrongCount: 0, reviewLater: 0, game: DOORS[0].game, zone: DOORS[0].zone,
+      hintsUsed: 0, wrongCount: 0, reviewLater: 0, game: questionAt(1, 1).game, zone: DOORS[0].zone, zoneNo: 1,
+      qInDoor: 1, qGlobal: 1, qDone: 0, totalQ: Q_TOTAL,
       log: [{ code: 'log.demo', params: {}, t: Date.now() }, { code: 'log.start', params: {}, t: Date.now() + 1 }],
-      paused: false, pauseUntil: 0, pauseDoor: 0, passAfter: false,
+      paused: false, pauseUntil: 0, pauseDoor: 0,
       elapsedMs: 0, phase: 'play', SPEED: 2.75,
     };
     demo = d;
@@ -268,7 +277,8 @@ export function mountSalonBroadcast(root, { rerender, query = {} } = {}) {
   }
   function demoSnapshot(d) {
     return {
-      phase: d.phase, door: d.door, doorIdx: d.doorIdx, game: d.game, zone: d.zone,
+      phase: d.phase, door: d.door, doorIdx: d.doorIdx, game: d.game, zone: d.zone, zoneNo: d.zoneNo,
+      qGlobal: d.qGlobal, qInDoor: d.qInDoor, qDone: d.qDone, totalQ: Q_TOTAL,
       doorsOpen: d.doorsOpen.slice(), score: d.score, elapsedMs: d.elapsedMs,
       autoUsed: true, autoOn: d.phase !== 'done', atDoor: d.atDoor, wrongCount: d.wrongCount,
       hintsUsed: d.hintsUsed, reviewLater: d.reviewLater,
@@ -288,29 +298,42 @@ export function mountSalonBroadcast(root, { rerender, query = {} } = {}) {
     if (d.paused) {
       if (now < d.pauseUntil) { renderDemoSnapshot(); return; }
       d.paused = false;
-      // 문 통과 처리
+      // 문 앞에서 그 구역의 문제 1/3 → 2/3 → 3/3을 차례로 통과 (관전 데모)
       const n = d.pauseDoor;
-      const door = doorByN(n);
-      if (n === 3 && d.wrongCount === 0) {
+      const qi = Math.max(1, Math.min(Q_PER_ZONE, d.qInDoor || 1));
+      const qg = (n - 1) * Q_PER_ZONE + qi;
+      let pts = SCORE_RULES.first;
+      if (qg === DEMO_HINT_Q) {
         d.wrongCount = 1; d.hintsUsed = 1;
-        pushDemoLog(d, 'log.hint', { n });
+        pushDemoLog(d, 'log.hint', { n: qg });
+        pts = SCORE_RULES.oneWrong;
       }
-      const pts = DEMO_PTS[n - 1];
       d.score += pts;
+      d.qDone = qg; d.qGlobal = qg;
+      pushDemoLog(d, 'log.pass', { n: qg, pts });
+      if (qi < Q_PER_ZONE) {
+        d.qInDoor = qi + 1;
+        d.qGlobal = (n - 1) * Q_PER_ZONE + d.qInDoor;
+        d.game = questionsForDoor(n)[d.qInDoor - 1].game;
+        d.wrongCount = 0;
+        d.paused = true; d.pauseUntil = now + 760;
+        renderDemoSnapshot();
+        return;
+      }
+      // 3문제 모두 통과 → 문 열림
       d.doorsOpen.push(n);
-      if (n === 3) { pushDemoLog(d, 'log.review', { n, pts }); d.reviewLater += 1; }
-      else pushDemoLog(d, 'log.pass', { n, pts });
-      if (n === 5) {
+      pushDemoLog(d, 'log.open', { n });
+      if (n >= 5) {
         d.phase = 'done'; d.atDoor = false; d.door = 5; d.doorIdx = 5; d.game = 'exit'; d.zone = 'EXIT';
-        d.autoOn = false;
-        pushDemoLog(d, 'log.open', { n: 5 });
+        d.autoOn = false; d.qDone = Q_TOTAL; d.qGlobal = Q_TOTAL; d.qInDoor = Q_PER_ZONE;
         pushDemoLog(d, 'log.done', { score: d.score, time: fmtClock(d.elapsedMs) });
         pushDemoLog(d, 'log.autoBadge', {});
         renderDemoSnapshot();
         return;
       }
       d.doorIdx = n; d.door = n + 1; d.atDoor = false;
-      d.game = DOORS[n].game; d.zone = DOORS[n].zone;
+      d.qInDoor = 1; d.qGlobal = n * Q_PER_ZONE + 1; d.qDone = n * Q_PER_ZONE;
+      d.game = questionsForDoor(n + 1)[0].game; d.zone = DOORS[n].zone; d.zoneNo = ZONE_NO[DOORS[n].zone];
       d.wrongCount = 0;
       renderDemoSnapshot();
       return;
@@ -329,8 +352,10 @@ export function mountSalonBroadcast(root, { rerender, query = {} } = {}) {
         if (target.doorEnd) {
           const n = target.doorEnd;
           d.atDoor = true; d.paused = true; d.pauseDoor = n;
-          d.pauseUntil = now + (n === 3 ? 1400 : 1000);
-          pushDemoLog(d, 'log.arrive', { n, game: (n <= 5 ? st('game.' + doorByN(n).game) : 'EXIT') });
+          d.qInDoor = 1; d.qGlobal = (n - 1) * Q_PER_ZONE + 1;
+          d.game = questionsForDoor(n)[0].game;
+          d.pauseUntil = now + 820;
+          pushDemoLog(d, 'log.arrive', { n, zone: zoneName(DOORS[n - 1].zone), q: d.qGlobal });
           break;
         }
       } else {
@@ -370,7 +395,7 @@ export function mountSalonBroadcast(root, { rerender, query = {} } = {}) {
       get model() { return model; },
       get source() { return source; },
       get live() { return live; },
-      get demo() { return demo ? { active: demo.active, idx: demo.idx, trackLen: demo.track ? demo.track.length : 0, phase: demo.phase, score: demo.score, doorsOpen: demo.doorsOpen.slice(), elapsedMs: demo.elapsedMs } : null; },
+      get demo() { return demo ? { active: demo.active, idx: demo.idx, trackLen: demo.track ? demo.track.length : 0, phase: demo.phase, score: demo.score, doorsOpen: demo.doorsOpen.slice(), elapsedMs: demo.elapsedMs, qGlobal: demo.qGlobal, qInDoor: demo.qInDoor, qDone: demo.qDone } : null; },
       startDemo, stopDemo() { stopDemo(false); },
       get frameRect() { const r = frame.getBoundingClientRect(); return { w: r.width, h: r.height, ratio: r.width / r.height }; },
     },

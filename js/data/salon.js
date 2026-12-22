@@ -1,6 +1,6 @@
-// 말문클릭 3D 한국어 타운 — 💇 미용실 3D 미로형 방탈출 데이터 (미로 · 5개 문 · 5종 미니게임 · 7개국어)
-// · 미로: 8 × 6 칸(칸 2m = 16m × 12m) · 구역 5개(A 입구 리셉션 → B 샴푸실 → C 커트 존 → D 드라이/스타일링 → E 계산대/EXIT)
-// · 문 5개가 구역 경계를 막고 있음: 문 1~4는 내부 경계(잠김), 문 5는 동쪽 벽 EXIT 문
+// 말문클릭 3D 한국어 타운 — 💇 미용실 3D 미로형 방탈출 데이터 (미로 · 5개 구역 × 3문제 = 15문제 · 5종 미니게임 · 7개국어)
+// · 미로: 8 × 6 칸(칸 2m = 16m × 12m) · 구역 5개(A 예약·접수 → B 커트 상담 → C 샴푸실 → D 염색·파마 → E 드라이·계산)
+// · 문 5개가 구역 경계를 막고 있음: 문 1~4는 내부 경계(잠김), 문 5는 동쪽 벽 EXIT 문 · 문마다 (그 문 앞 구역의) 3문제를 풀면 문이 열림
 // · 훈련 모드 ? 없음 / 배틀 모드 ?mode=battle · ?tournament=1
 import { getLang } from '../core/i18n.js';
 
@@ -13,37 +13,39 @@ export const SALON_I18N = {
   'salon.title': R('미용실 미로 방탈출', 'Salon Maze Escape', '美容室ミステリー脱出', '美发店迷宫逃脱', 'Thoát hiểm mê cung tiệm tóc', 'Escape Labirin Salon', 'Escape del laberinto de peluquería'),
   'salon.broadcastOpen': R('📺 중계화면 열기', '📺 Open broadcast', '📺 中継画面を開く', '📺 打开直播画面', '📺 Mở màn hình truyền hình', '📺 Buka siaran', '📺 Abrir transmisión'),
   'salon.progressDoor': R('문 {n}/5', 'Door {n}/5', 'ドア {n}/5', '门 {n}/5', 'Cửa {n}/5', 'Pintu {n}/5', 'Puerta {n}/5'),
-  'salon.battle': R('⚔️ 배틀 모드 · 문당 20초', '⚔️ Battle mode · 20s per door', '⚔️ バトルモード・ドアごと20秒', '⚔️ 对战模式 · 每扇门20秒', '⚔️ Chế độ đấu · 20 giây mỗi cửa', '⚔️ Mode duel · 20 dtk per pintu', '⚔️ Modo batalla · 20 s por puerta'),
+  'salon.qProgress': R('문제 {n}/15', 'Question {n}/15', '問題 {n}/15', '第 {n}/15 题', 'Câu {n}/15', 'Soal {n}/15', 'Pregunta {n}/15'),
+  'salon.zoneQ': R('구역 {z}/5 · 문제 {q}/3', 'Zone {z}/5 · Question {q}/3', 'エリア {z}/5・問題 {q}/3', '区域 {z}/5 · 第 {q}/3 题', 'Khu {z}/5 · Câu {q}/3', 'Area {z}/5 · Soal {q}/3', 'Zona {z}/5 · Pregunta {q}/3'),
+  'salon.battle': R('⚔️ 배틀 모드 · 문제당 20초', '⚔️ Battle mode · 20s per question', '⚔️ バトルモード・問題ごと20秒', '⚔️ 对战模式 · 每题20秒', '⚔️ Chế độ đấu · 20 giây mỗi câu', '⚔️ Mode duel · 20 dtk per soal', '⚔️ Modo batalla · 20 s por pregunta'),
   'salon.solo': R('🌱 혼자 연습 모드', '🌱 Solo practice', '🌱 ひとり練習モード', '🌱 单人练习模式', '🌱 Luyện tập một mình', '🌱 Latihan sendiri', '🌱 Práctica en solitario'),
   'salon.soloShort': R('🌱 연습', '🌱 Solo', '🌱 練習', '🌱 练习', '🌱 Luyện', '🌱 Latihan', '🌱 Práctica'),
   'salon.battleShort': R('⚔️ 배틀', '⚔️ Battle', '⚔️ バトル', '⚔️ 对战', '⚔️ Đấu', '⚔️ Duel', '⚔️ Batalla'),
   'salon.distTop': R('🧭 {n}번 문({zone})까지 {dist}m', '🧭 Door {n} ({zone}) · {dist}m', '🧭 {n}番ドア（{zone}）まで {dist}m', '🧭 距{n}号门（{zone}）{dist}m', '🧭 Cửa {n} ({zone}) · {dist}m', '🧭 Pintu {n} ({zone}) · {dist}m', '🧭 Puerta {n} ({zone}) · {dist}m'),
-  'salon.arrivedTop': R('🚪 {n}번 문 도착! 문제를 풀어 주세요', '🚪 Door {n} reached! Solve the quiz', '🚪 {n}番ドアに到着！問題を解こう', '🚪 到达{n}号门！请答题', '🚪 Đã đến cửa {n}! Hãy giải câu đố', '🚪 Sampai di pintu {n}! Jawab soalnya', '🚪 ¡Llegaste a la puerta {n}! Resuelve el reto'),
+  'salon.arrivedTop': R('🚪 {n}번 문 도착! · 구역 {z}/5 · 문제 {q}/3', '🚪 Door {n} reached! · Zone {z}/5 · Q {q}/3', '🚪 {n}番ドアに到着！・エリア {z}/5・問題 {q}/3', '🚪 到达{n}号门！· 区域 {z}/5 · 第 {q}/3 题', '🚪 Đã đến cửa {n}! · Khu {z}/5 · Câu {q}/3', '🚪 Sampai di pintu {n}! · Area {z}/5 · Soal {q}/3', '🚪 ¡Llegaste a la puerta {n}! · Zona {z}/5 · Pregunta {q}/3'),
   'salon.nextZoneExit': R('EXIT 밖', 'Outside EXIT', 'EXITの外', 'EXIT 外面', 'Ngoài EXIT', 'Luar EXIT', 'Fuera del EXIT'),
   'salon.buffAuto': R('🚶 자동 안내', '🚶 Auto-guided', '🚶 自動案内', '🚶 自动引导', '🚶 Dẫn đường tự động', '🚶 Pemandu otomatis', '🚶 Guía automática'),
   'salon.timerLeft': R('⏰ {s}초', '⏰ {s}s', '⏰ {s}秒', '⏰ {s}秒', '⏰ {s} giây', '⏰ {s} dtk', '⏰ {s} s'),
   'salon.hintOn': R('⏰ 20초 경과 · 힌트 ON', '⏰ 20s passed · hint ON', '⏰ 20秒経過・ヒントON', '⏰ 过了20秒 · 提示 ON', '⏰ Quá 20 giây · bật gợi ý', '⏰ Lewat 20 dtk · petunjuk ON', '⏰ Pasaron 20 s · pista ON'),
-  'salon.timeout': R('⏰ 시간 초과! 0점 · 다음 문으로', '⏰ Time up! 0 pts · next door', '⏰ 時間切れ！0点・次のドアへ', '⏰ 超时！0分 · 下一扇门', '⏰ Hết giờ! 0 điểm · cửa tiếp theo', '⏰ Waktu habis! 0 poin · pintu berikutnya', '⏰ ¡Tiempo agotado! 0 pts · siguiente puerta'),
+  'salon.timeout': R('⏰ 시간 초과! 0점 · 다음 문제로', '⏰ Time up! 0 pts · next question', '⏰ 時間切れ！0点・次の問題へ', '⏰ 超时！0分 · 下一题', '⏰ Hết giờ! 0 điểm · câu tiếp theo', '⏰ Waktu habis! 0 poin · soal berikutnya', '⏰ ¡Tiempo agotado! 0 pts · siguiente pregunta'),
 
   // 구역
-  'zone.A': R('입구 리셉션', 'Entrance Reception', '入口受付', '入口接待处', 'Lễ tân cửa vào', 'Resepsionis Masuk', 'Recepción de entrada'),
-  'zone.B': R('샴푸실', 'Shampoo Room', 'シャンプー室', '洗头区', 'Phòng gội đầu', 'Ruang Keramas', 'Sala de lavado'),
-  'zone.C': R('커트 존', 'Cut Zone', 'カットゾーン', '剪发区', 'Khu cắt tóc', 'Area Potong', 'Zona de corte'),
-  'zone.D': R('드라이 · 스타일링 존', 'Dry & Styling Zone', 'ドライ・スタイリングゾーン', '吹风造型区', 'Khu sấy & tạo kiểu', 'Area Pengeringan & Styling', 'Zona de secado y peinado'),
-  'zone.E': R('계산대 · EXIT', 'Counter · EXIT', '会計・EXIT', '收银台 · EXIT', 'Thu ngân · EXIT', 'Kasir · EXIT', 'Caja · EXIT'),
+  'zone.A': R('예약 · 접수', 'Booking & Reception', '予約・受付', '预约 · 接待', 'Đặt lịch · Tiếp đón', 'Reservasi & Resepsionis', 'Reserva y recepción'),
+  'zone.B': R('커트 상담', 'Haircut Consultation', 'カット相談', '剪发咨询', 'Tư vấn cắt tóc', 'Konsultasi Potong', 'Consulta de corte'),
+  'zone.C': R('샴푸실', 'Shampoo Room', 'シャンプー室', '洗头区', 'Phòng gội đầu', 'Ruang Keramas', 'Sala de lavado'),
+  'zone.D': R('염색 · 파마', 'Color & Perm', 'カラー・パーマ', '染发 · 烫发', 'Nhuộm · Uốn', 'Sewarna & Keriting', 'Tinte y permanente'),
+  'zone.E': R('드라이 · 계산', 'Dry & Checkout', 'ドライ・会計', '吹风 · 结账', 'Sấy · Thanh toán', 'Pengeringan & Bayar', 'Secado y pago'),
 
   'door.n': R('{n}번 문', 'Door {n}', '{n}番ドア', '{n}号门', 'Cửa {n}', 'Pintu {n}', 'Puerta {n}'),
 
   // 미니게임 종류
-  'game.meaning': R('뜻 고르기', 'Meaning', '意味を選ぶ', '选择意思', 'Chọn nghĩa', 'Pilih arti', 'Elegir significado'),
+  'game.meaning': R('객관식 · 뜻 고르기', 'Multiple choice', '選択式・意味を選ぶ', '选择意思（选择题）', 'Trắc nghiệm · Chọn nghĩa', 'Pilihan ganda · Arti', 'Opción múltiple · Significado'),
   'game.blank': R('빈칸 채우기', 'Fill the blank', '空欄うめ', '填空', 'Điền vào chỗ trống', 'Isi rumpang', 'Completar el espacio'),
   'game.order': R('문장 나열', 'Sentence order', '文の並べ替え', '句子排序', 'Sắp xếp câu', 'Susun kalimat', 'Ordenar la frase'),
-  'game.listen': R('듣기 고르기', 'Listening', '聞いて選ぶ', '听音选择', 'Nghe chọn đáp án', 'Dengar lalu pilih', 'Escuchar y elegir'),
+  'game.listen': R('듣기 · 말하기 선택', 'Listen & choose', '聞いて選ぶ（音声）', '听音选择', 'Nghe · Chọn cách nói', 'Dengar · Pilih', 'Escuchar · Elegir'),
   'game.type': R('타이핑', 'Typing', 'タイピング', '打字', 'Gõ chữ', 'Mengetik', 'Escribir'),
 
   // 이동 안내 카드
   'guide.title': R('다음 목표: {n}번 문 · {zone}', 'Next goal: Door {n} · {zone}', '次の目標：{n}番ドア・{zone}', '下一目标：{n}号门 · {zone}', 'Mục tiêu tiếp theo: Cửa {n} · {zone}', 'Tujuan berikutnya: Pintu {n} · {zone}', 'Siguiente meta: Puerta {n} · {zone}'),
-  'guide.sub': R('바닥 화살표를 따라 미로를 지나가요. 문 앞에서 문제를 풀면 문이 열려요!', 'Follow the floor arrows through the maze. Solve the quiz at the door to open it!', '床の矢印に沿って迷路を進み、ドアの前で問題を解くとドアが開きます！', '沿着地面箭头穿过迷宫，在门前答题就能开门！', 'Đi theo mũi tên trên sàn qua mê cung. Giải câu đố ở cửa để mở cửa!', 'Ikuti panah di lantai melewati labirin. Jawab soal di pintu untuk membukanya!', 'Sigue las flechas del suelo por el laberinto. ¡Resuelve el reto en la puerta para abrirla!'),
+  'guide.sub': R('바닥 화살표를 따라 미로를 지나가요. 문 앞에서 3문제를 풀면 문이 열려요!', 'Follow the floor arrows through the maze. Solve 3 questions at each door to open it!', '床の矢印に沿って迷路を進み、ドアの前で3問解くとドアが開きます！', '沿着地面箭头穿过迷宫，在门前答对3题就能开门！', 'Đi theo mũi tên trên sàn qua mê cung. Giải 3 câu ở mỗi cửa để mở cửa!', 'Ikuti panah di lantai melewati labirin. Jawab 3 soal di setiap pintu untuk membukanya!', 'Sigue las flechas del suelo por el laberinto. ¡Resuelve 3 preguntas en cada puerta para abrirla!'),
   'guide.go': R('🧭 바로 안내 (걸어가기)', '🧭 Guide me (walk)', '🧭 案内する（歩く）', '🧭 带我去（走路）', '🧭 Dẫn đường (đi bộ)', '🧭 Antar saya (jalan)', '🧭 Guiarme (caminar)'),
   'guide.auto': R('🚶 자동 이동', '🚶 Auto move', '🚶 自動移動', '🚶 自动移动', '🚶 Tự động đi', '🚶 Jalan otomatis', '🚶 Avance automático'),
   'guide.autoOn': R('🚶 자동 이동 ON', '🚶 Auto move ON', '🚶 自動移動 ON', '🚶 自动移动 ON', '🚶 Tự động đi ON', '🚶 Jalan otomatis ON', '🚶 Avance automático ON'),
@@ -67,6 +69,7 @@ export const SALON_I18N = {
   'quiz.chipsLabel': R('글자 버튼을 눌러도 돼요', 'You can tap the letter buttons too', '文字ボタンを押してもOK', '也可以点字块按钮', 'Bạn cũng có thể bấm nút chữ cái', 'Kamu juga bisa mengetuk tombol huruf', 'También puedes tocar los botones de letras'),
   'quiz.meaningLabel': R('뜻', 'Meaning', '意味', '意思', 'Nghĩa', 'Arti', 'Significado'),
   'quiz.correct': R('정답! 🎉 문이 열려요!', 'Correct! 🎉 The door opens!', '正解！🎉 ドアが開きます！', '答对了！🎉 门开了！', 'Chính xác! 🎉 Cửa mở rồi!', 'Benar! 🎉 Pintunya terbuka!', '¡Correcto! 🎉 ¡La puerta se abre!'),
+  'quiz.correctNext': R('정답! 🎉 다음 문제로!', 'Correct! 🎉 Next question!', '正解！🎉 次の問題へ！', '答对了！🎉 下一题！', 'Chính xác! 🎉 Câu tiếp theo!', 'Benar! 🎉 Soal berikutnya!', '¡Correcto! 🎉 ¡Siguiente pregunta!'),
   'quiz.wrong1': R('아쉬워요! 힌트를 볼까요?', 'Not quite! Here is a hint', 'おしい！ヒントを見よう', '差一点！看看提示吧', 'Suýt đúng rồi! Xem gợi ý nhé', 'Hampir benar! Lihat petunjuknya', '¡Casi! Mira la pista'),
   'quiz.wrong2': R('괜찮아요! 정답을 알려 줄게요', 'It is okay! Here is the answer', '大丈夫！正解を教えるね', '没关系！告诉你正确答案', 'Không sao! Đây là đáp án', 'Tidak apa-apa! Ini jawabannya', '¡No pasa nada! Esta es la respuesta'),
   'quiz.hint': R('💡 힌트', '💡 Hint', '💡 ヒント', '💡 提示', '💡 Gợi ý', '💡 Petunjuk', '💡 Pista'),
@@ -81,13 +84,14 @@ export const SALON_I18N = {
 
   // 이벤트 로그
   'log.start': R('미용실 미로 입장! 1번 문에 도전', 'Entered the salon maze! Door 1 challenge', '美容室の迷路に入場！1番ドアに挑戦', '进入美发店迷宫！挑战1号门', 'Đã vào mê cung tiệm tóc! Thử thách cửa 1', 'Masuk labirin salon! Tantangan pintu 1', '¡Entraste al laberinto del salón! Reto de la puerta 1'),
-  'log.arrive': R('문 {n} 도착 · {game}', 'Door {n} reached · {game}', '{n}番ドアに到着・{game}', '到达{n}号门 · {game}', 'Đến cửa {n} · {game}', 'Sampai di pintu {n} · {game}', 'Llegaste a la puerta {n} · {game}'),
-  'log.hint': R('문 {n} 힌트 사용', 'Door {n}: hint used', '{n}番ドア：ヒント使用', '{n}号门：使用提示', 'Cửa {n}: dùng gợi ý', 'Pintu {n}: pakai petunjuk', 'Puerta {n}: pista usada'),
-  'log.pass': R('문 {n} 통과! +{pts}점', 'Door {n} cleared! +{pts} pts', '{n}番ドア突破！+{pts}点', '{n}号门通过！+{pts}分', 'Qua cửa {n}! +{pts} điểm', 'Lolos pintu {n}! +{pts} poin', '¡Puerta {n} superada! +{pts} pts'),
-  'log.review': R('문 {n} 정답 공개로 통과 +{pts}점 · 🔄 나중에 복습', 'Door {n} passed with answer reveal +{pts} pts · 🔄 Review later', '{n}番ドア 正解公開で突破 +{pts}点・🔄 あとで復習', '{n}号门 看答案通过 +{pts}分 · 🔄 以后复习', 'Qua cửa {n} nhờ xem đáp án +{pts} điểm · 🔄 Ôn lại sau', 'Lolos pintu {n} dengan jawaban +{pts} poin · 🔄 Tinjau nanti', 'Puerta {n} superada con respuesta +{pts} pts · 🔄 Repasar después'),
-  'log.timeout': R('문 {n} 시간 초과 · 0점 → 다음 문', 'Door {n} time up · 0 pts → next door', '{n}番ドア 時間切れ・0点 → 次のドア', '{n}号门 超时 · 0分 → 下一扇门', 'Cửa {n} hết giờ · 0 điểm → cửa tiếp theo', 'Pintu {n} waktu habis · 0 poin → pintu berikutnya', 'Puerta {n} tiempo agotado · 0 pts → siguiente puerta'),
-  'log.timeHint': R('문 {n} 20초 경과 → 힌트 ON', 'Door {n}: 20s passed → hint ON', '{n}番ドア 20秒経過 → ヒントON', '{n}号门 过了20秒 → 提示 ON', 'Cửa {n} quá 20 giây → bật gợi ý', 'Pintu {n} lewat 20 dtk → petunjuk ON', 'Puerta {n}: pasaron 20 s → pista ON'),
+  'log.arrive': R('문 {n} 도착 · {zone} · 문제 {q}/15 시작', 'Door {n} reached · {zone} · starting Q {q}/15', '{n}番ドアに到着・{zone}・問題 {q}/15 開始', '到达{n}号门 · {zone} · 第 {q}/15 题开始', 'Đến cửa {n} · {zone} · bắt đầu câu {q}/15', 'Sampai di pintu {n} · {zone} · mulai soal {q}/15', 'Llegaste a la puerta {n} · {zone} · empieza la pregunta {q}/15'),
+  'log.hint': R('문제 {n}/15 힌트 사용', 'Q {n}/15: hint used', '問題 {n}/15 ヒント使用', '第 {n}/15 题：使用提示', 'Câu {n}/15: dùng gợi ý', 'Soal {n}/15: pakai petunjuk', 'Pregunta {n}/15: pista usada'),
+  'log.pass': R('문제 {n}/15 통과! +{pts}점', 'Q {n}/15 cleared! +{pts} pts', '問題 {n}/15 突破！+{pts}点', '第 {n}/15 题通过！+{pts}分', 'Qua câu {n}/15! +{pts} điểm', 'Lolos soal {n}/15! +{pts} poin', '¡Pregunta {n}/15 superada! +{pts} pts'),
+  'log.review': R('문제 {n}/15 정답 공개로 통과 +{pts}점 · 🔄 나중에 복습', 'Q {n}/15 passed with answer reveal +{pts} pts · 🔄 Review later', '問題 {n}/15 正解公開で突破 +{pts}点・🔄 あとで復習', '第 {n}/15 题看答案通过 +{pts}分 · 🔄 以后复习', 'Qua câu {n}/15 nhờ xem đáp án +{pts} điểm · 🔄 Ôn lại sau', 'Lolos soal {n}/15 dengan jawaban +{pts} poin · 🔄 Tinjau nanti', 'Pregunta {n}/15 superada con respuesta +{pts} pts · 🔄 Repasar después'),
+  'log.timeout': R('문제 {n}/15 시간 초과 · 0점 → 다음 문제', 'Q {n}/15 time up · 0 pts → next question', '問題 {n}/15 時間切れ・0点 → 次の問題', '第 {n}/15 题超时 · 0分 → 下一题', 'Câu {n}/15 hết giờ · 0 điểm → câu tiếp theo', 'Soal {n}/15 waktu habis · 0 poin → soal berikutnya', 'Pregunta {n}/15 tiempo agotado · 0 pts → siguiente pregunta'),
+  'log.timeHint': R('문제 {n}/15 20초 경과 → 힌트 ON', 'Q {n}/15: 20s passed → hint ON', '問題 {n}/15 20秒経過 → ヒントON', '第 {n}/15 题过了20秒 → 提示 ON', 'Câu {n}/15 quá 20 giây → bật gợi ý', 'Soal {n}/15 lewat 20 dtk → petunjuk ON', 'Pregunta {n}/15: pasaron 20 s → pista ON'),
   'log.open': R('문 {n} 열림! 🟢', 'Door {n} opened! 🟢', '{n}番ドアが開きました！🟢', '{n}号门已打开！🟢', 'Cửa {n} đã mở! 🟢', 'Pintu {n} terbuka! 🟢', '¡Puerta {n} abierta! 🟢'),
+  'log.qOpen': R('구역 {z}/5 마지막 문제 통과 → 문 {n} 열림! 🟢', 'Zone {z}/5 final question cleared → Door {n} opens! 🟢', 'エリア {z}/5 最後の問題突破 → {n}番ドアが開く！🟢', '区域 {z}/5 最后一题通过 → {n}号门打开！🟢', 'Câu cuối khu {z}/5 xong → cửa {n} mở! 🟢', 'Soal terakhir area {z}/5 lolos → pintu {n} terbuka! 🟢', '¡Última pregunta de la zona {z}/5 superada → puerta {n} abierta! 🟢'),
   'log.autoOn': R('🚶 자동 이동 ON — 다음 문까지 자동으로 걸어가요', '🚶 Auto move ON — walking to the next door', '🚶 自動移動ON — 次のドアまで自動で歩きます', '🚶 自动移动ON — 自动走到下一扇门', '🚶 Tự động đi ON — tự đi đến cửa tiếp theo', '🚶 Jalan otomatis ON — berjalan ke pintu berikutnya', '🚶 Avance automático ON — camina hasta la siguiente puerta'),
   'log.autoOff': R('🚶 자동 이동 OFF', '🚶 Auto move OFF', '🚶 自動移動OFF', '🚶 自动移动OFF', '🚶 Tự động đi OFF', '🚶 Jalan otomatis OFF', '🚶 Avance automático OFF'),
   'log.autoArrive': R('자동 안내 도착 — 문제는 직접 풀어요!', 'Auto-guided arrival — you solve the quiz!', '自動案内で到着 — 問題は自分で解こう！', '自动引导到达 — 题目要自己答哦！', 'Đã tự động đến — bạn tự giải câu đố nhé!', 'Tiba dengan pemandu otomatis — jawab sendiri ya!', '¡Llegada guiada — el reto lo resuelves tú!'),
@@ -97,7 +101,7 @@ export const SALON_I18N = {
 
   // 완료 화면
   'done.title': R('🏆 EXIT 탈출 성공!', '🏆 EXIT escape complete!', '🏆 EXIT脱出成功！', '🏆 EXIT 逃脱成功！', '🏆 Thoát EXIT thành công!', '🏆 Berhasil kabur lewat EXIT!', '¡🏆 Escape por el EXIT completado!'),
-  'done.sub': R('미용실 미로 5개 문을 모두 통과했어요!', 'You cleared all 5 doors of the salon maze!', '美容室の迷路5つのドアを全部クリアしました！', '美发店迷宫的5扇门全部通过！', 'Bạn đã qua cả 5 cửa của mê cung tiệm tóc!', 'Kamu melewati semua 5 pintu labirin salon!', '¡Superaste las 5 puertas del laberinto del salón!'),
+  'done.sub': R('미용실 미로 5개 구역 · 15문제를 모두 통과했어요!', 'You cleared all 5 zones and 15 questions of the salon maze!', '美容室の迷路5エリア・15問を全部クリアしました！', '美发店迷宫5个区域 · 15题全部通过！', 'Bạn đã vượt qua cả 5 khu và 15 câu của mê cung tiệm tóc!', 'Kamu melewati semua 5 area dan 15 soal labirin salon!', '¡Superaste las 5 zonas y las 15 preguntas del laberinto del salón!'),
   'done.time': R('걸린 시간', 'Time', 'かかった時間', '用时', 'Thời gian', 'Waktu', 'Tiempo'),
   'done.score': R('점수', 'Score', 'スコア', '得分', 'Điểm', 'Skor', 'Puntos'),
   'done.review': R('복습할 문', 'To review', '復習するドア', '要复习的门', 'Cần ôn lại', 'Perlu ditinjau', 'Para repasar'),
@@ -113,7 +117,7 @@ export const SALON_I18N = {
   // 중계화면
   'b.title': R('💇 미용실 미로 방탈출', '💇 Salon Maze Escape', '💇 美容室ミステリー脱出', '💇 美发店迷宫逃脱', '💇 Thoát hiểm mê cung tiệm tóc', '💇 Escape Labirin Salon', '💇 Escape del laberinto de peluquería'),
   'b.live': R('LIVE', 'LIVE', 'LIVE', 'LIVE', 'LIVE', 'LIVE', 'LIVE'),
-  'b.door': R('DOOR {n}/5', 'DOOR {n}/5', 'DOOR {n}/5', 'DOOR {n}/5', 'DOOR {n}/5', 'DOOR {n}/5', 'DOOR {n}/5'),
+  'b.door': R('QUESTION {n}/15', 'QUESTION {n}/15', 'QUESTION {n}/15', 'QUESTION {n}/15', 'QUESTION {n}/15', 'QUESTION {n}/15', 'QUESTION {n}/15'),
   'b.doorDone': R('EXIT 탈출!', 'EXIT ESCAPED!', 'EXIT脱出！', 'EXIT 逃脱！', 'Thoát EXIT!', 'Kabur lewat EXIT!', '¡Salida EXIT!'),
   'b.score': R('점수', 'SCORE', 'スコア', '得分', 'ĐIỂM', 'SKOR', 'PUNTOS'),
   'b.time': R('경과 시간', 'ELAPSED', '経過時間', '用时', 'THỜI GIAN', 'WAKTU', 'TIEMPO'),
@@ -129,7 +133,7 @@ export const SALON_I18N = {
   'b.demoStop': R('⏹ 데모 정지', '⏹ Stop demo', '⏹ デモ停止', '⏹ 停止演示', '⏹ Dừng demo', '⏹ Hentikan demo', '⏹ Detener demo'),
   'b.openPlayer': R('🎮 플레이 화면 열기', '🎮 Open player', '🎮 プレイ画面を開く', '🎮 打开游戏画面', '🎮 Mở màn hình chơi', '🎮 Buka layar pemain', '🎮 Abrir pantalla de juego'),
   'b.win': R('EXIT 탈출 성공!', 'EXIT ESCAPE SUCCESS!', 'EXIT脱出成功！', 'EXIT 逃脱成功！', 'THOÁT EXIT THÀNH CÔNG!', 'BERHASIL KABUR LEWAT EXIT!', '¡ESCAPE POR EL EXIT LOGRADO!'),
-  'b.winSub': R('5개 문 모두 통과 · {score}점 · {time}', 'All 5 doors cleared · {score} pts · {time}', '5つのドアすべて突破・{score}点・{time}', '5扇门全部通过 · {score}分 · {time}', 'Qua cả 5 cửa · {score} điểm · {time}', 'Semua 5 pintu lolos · {score} poin · {time}', 'Las 5 puertas superadas · {score} pts · {time}'),
+  'b.winSub': R('5개 문 · 15문제 모두 통과 · {score}점 · {time}', 'All 5 doors · 15 questions cleared · {score} pts · {time}', '5つのドア・15問すべて突破・{score}点・{time}', '5扇门 · 15题全部通过 · {score}分 · {time}', 'Cả 5 cửa · 15 câu đều qua · {score} điểm · {time}', 'Semua 5 pintu · 15 soal lolos · {score} poin · {time}', 'Las 5 puertas · 15 preguntas superadas · {score} pts · {time}'),
   'b.zone': R('구역', 'ZONE', 'エリア', '区域', 'KHU VỰC', 'AREA', 'ZONA'),
   'b.quiz': R('미니게임', 'MINI-GAME', 'ミニゲーム', '小游戏', 'TRÒ CHƠI', 'MINI-GAME', 'MINIJUEGO'),
   'b.hints': R('💡 힌트 {n}', '💡 Hints {n}', '💡 ヒント {n}', '💡 提示 {n}', '💡 Gợi ý {n}', '💡 Petunjuk {n}', '💡 Pistas {n}'),
@@ -176,7 +180,10 @@ export const ZONE_BOUNDS = {
   E: { x1: 2, x2: 8, z1: 0, z2: 6 },
 };
 export const ZONE_IDS = ['A', 'B', 'C', 'D', 'E'];
-export const ZONE_EMOJI = { A: '🛎️', B: '🫧', C: '✂️', D: '💨', E: '💳' };
+export const ZONE_NO = { A: 1, B: 2, C: 3, D: 4, E: 5 };
+export const ZONE_EMOJI = { A: '🛎️', B: '✂️', C: '🫧', D: '🎨', E: '💳' };
+export const Q_PER_ZONE = 3;
+export const Q_TOTAL = 15;
 export const START_CELL = [0, 5];
 
 // 열린 칸 경계 (문이 없는 통로) — 각 구역 안의 미로 복도 (막다른 길 · 우회로 포함)
@@ -217,12 +224,13 @@ export function worldToCell(x, z) {
 
 // ---------- 문 5개 (구역 경계를 막는 문) ----------
 // axis 'v' = x가 일정한 세로 벽(문이 z 방향으로 열림) · axis 'exit' = 동쪽 외벽 EXIT 문
+// 문 n의 zone = 그 문 앞에 서 있는 칸(cellA)의 구역 → 문 1은 A(예약·접수), 문 2는 B(커트 상담), … 문 5는 E(드라이·계산)의 문제 3개를 묻는다
 export const DOORS = [
-  { n: 1, id: 'door1', game: 'meaning', zone: 'B', cellA: [1, 1], cellB: [2, 1], axis: 'v', x: -4, z: -3, swing: 1 },
-  { n: 2, id: 'door2', game: 'blank', zone: 'C', cellA: [4, 0], cellB: [5, 0], axis: 'v', x: 2, z: -5, swing: 1 },
-  { n: 3, id: 'door3', game: 'order', zone: 'D', cellA: [5, 2], cellB: [4, 2], axis: 'v', x: 2, z: -1, swing: -1 },
-  { n: 4, id: 'door4', game: 'listen', zone: 'E', cellA: [4, 4], cellB: [5, 4], axis: 'v', x: 2, z: 3, swing: 1 },
-  { n: 5, id: 'door5', game: 'type', zone: 'EXIT', cellA: [7, 4], cellB: null, axis: 'exit', x: 8, z: 3, swing: 1 },
+  { n: 1, id: 'door1', zone: 'A', cellA: [1, 1], cellB: [2, 1], axis: 'v', x: -4, z: -3, swing: 1 },
+  { n: 2, id: 'door2', zone: 'B', cellA: [4, 0], cellB: [5, 0], axis: 'v', x: 2, z: -5, swing: 1 },
+  { n: 3, id: 'door3', zone: 'C', cellA: [5, 2], cellB: [4, 2], axis: 'v', x: 2, z: -1, swing: -1 },
+  { n: 4, id: 'door4', zone: 'D', cellA: [4, 4], cellB: [5, 4], axis: 'v', x: 2, z: 3, swing: 1 },
+  { n: 5, id: 'door5', zone: 'E', cellA: [7, 4], cellB: null, axis: 'exit', x: 8, z: 3, swing: 1 },
 ];
 DOORS.forEach((d) => {
   const a = cellCenter(d.cellA[0], d.cellA[1]);
@@ -373,67 +381,338 @@ export function doorCollisionBox(d) {
   return { x1: d.doorX - 0.11, x2: d.doorX + 0.11, z1: d.doorZ - DOOR_OPENING / 2, z2: d.doorZ + DOOR_OPENING / 2, kind: 'door', n: d.n };
 }
 
-// ---------- 문 1개당 미니게임 5종 ----------
-// · 정답은 언제나 1개 (answer/accept 로만 판정) · options 는 렌더 시 섞음
-export const QUIZZES = [
+// ---------- 15문제 (5개 구역 × 3문제 · 미니게임 5종이 구역마다 골고루) ----------
+// · 정답은 언제나 1개 (correct:true 1개 · accept 배열의 정확 일치로만 판정) · options 는 렌더 시 섞음
+// · n = 전체 문제 번호 1~15 · zone = 구역(A~E) · qi = 그 구역 안 문제 번호 1~3 · id = 'salon-A1' … 'salon-E3'
+// · meaning·hint·note 등 모든 문장은 7개국어 R(ko,en,ja,zh,vi,id,es) · EN 힌트에는 로마자 발음(romanization) 포함
+export const QUESTIONS = [
+  // ===== 구역 A · 예약 · 접수 (문 1) — 문제 1~3 =====
   {
-    n: 1, game: 'meaning',
-    ko: '머리를 자르러 왔어요',
-    say: '머리를 자르러 왔어요',
-    meaning: R('머리를 자르러 왔어요', 'I came to get a haircut', '髪を切りに来ました', '我来剪头发', 'Tôi đến để cắt tóc', 'Saya datang untuk potong rambut', 'Vine a cortarme el pelo'),
+    id: 'salon-A1', n: 1, zone: 'A', qi: 1, game: 'meaning',
+    ko: '예약 시간을 확인하고 싶어요',
+    say: '예약 시간을 확인하고 싶어요',
+    meaning: R('예약 시간을 확인하고 싶어요', "I'd like to check my reservation time", '予約時間を確認したいです', '我想确认一下预约时间', 'Tôi muốn kiểm tra thời gian đặt lịch', 'Saya ingin memastikan waktu reservasi saya', 'Quisiera confirmar la hora de mi reserva'),
     options: [
-      { tr: R('머리를 자르러 왔어요', 'I came to get a haircut', '髪を切りに来ました', '我来剪头发', 'Tôi đến để cắt tóc', 'Saya datang untuk potong rambut', 'Vine a cortarme el pelo'), correct: true },
-      { tr: R('머리를 감으러 왔어요', 'I came to wash my hair', '髪を洗いに来ました', '我来洗头', 'Tôi đến để gội đầu', 'Saya datang untuk keramas', 'Vine a lavarme el pelo') },
-      { tr: R('머리를 말리러 왔어요', 'I came to dry my hair', '髪を乾かしに来ました', '我来吹头发', 'Tôi đến để sấy tóc', 'Saya datang untuk mengeringkan rambut', 'Vine a secarme el pelo') },
+      { tr: R('예약 시간을 확인하고 싶어요', "I'd like to check my reservation time", '予約時間を確認したいです', '我想确认一下预约时间', 'Tôi muốn kiểm tra thời gian đặt lịch', 'Saya ingin memastikan waktu reservasi saya', 'Quisiera confirmar la hora de mi reserva'), correct: true },
+      { tr: R('예약 시간을 바꾸고 싶어요', "I'd like to change my reservation time", '予約時間を変更したいです', '我想改一下预约时间', 'Tôi muốn đổi thời gian đặt lịch', 'Saya ingin mengubah waktu reservasi', 'Quisiera cambiar la hora de mi reserva') },
+      { tr: R('예약을 취소하고 싶어요', "I'd like to cancel my reservation", '予約をキャンセルしたいです', '我想取消预约', 'Tôi muốn hủy đặt lịch', 'Saya ingin membatalkan reservasi', 'Quisiera cancelar mi reserva') },
     ],
-    hint: R('머리 = hair · 자르다 = cut → "머리를 자르러 왔어요"', '머리 = hair · 자르다 = to cut · -(으)러 왔어요 = "came to…" → "I came to get a haircut"', '머리＝髪・자르다＝切る・-(으)러 왔어요＝〜しに来ました', '머리＝头发 · 자르다＝剪 · -(으)러 왔어요＝为了…来 → “我来剪头发”', '머리 = tóc · 자르다 = cắt · -(으)러 왔어요 = đến để… → “Tôi đến để cắt tóc”', '머리 = rambut · 자르다 = potong · -(으)러 왔어요 = datang untuk… → “Saya datang untuk potong rambut”', '머리 = pelo · 자르다 = cortar · -(으)러 왔어요 = vine a… → “Vine a cortarme el pelo”'),
+    hint: R(
+      '예약 = reservation · 시간 = time · 확인하다 = check · -고 싶어요 = want to → "예약 시간을 확인하고 싶어요"',
+      'Romanization: ye-yak si-gan-eul hwak-in-ha-go sip-eo-yo · 예약 = reservation · 시간 = time · 확인하다 = to check · -(으)고 싶어요 = "want to" → "I\'d like to check my reservation time"',
+      '예약＝予約・시간＝時間・확인하다＝確認する・-고 싶어요＝〜したい →「予約時間を確認したいです」',
+      '예약＝预约 · 시간＝时间 · 확인하다＝确认 · -고 싶어요＝想要… →“我想确认一下预约时间”',
+      '예약 = đặt lịch · 시간 = thời gian · 확인하다 = kiểm tra · -고 싶어요 = muốn… → “Tôi muốn kiểm tra thời gian đặt lịch”',
+      '예약 = reservasi · 시간 = waktu · 확인하다 = memastikan · -고 싶어요 = ingin… → “Saya ingin memastikan waktu reservasi saya”',
+      '예약 = reserva · 시간 = hora · 확인하다 = confirmar · -고 싶어요 = querer… → “Quisiera confirmar la hora de mi reserva”'
+    ),
   },
   {
-    n: 2, game: 'blank',
-    show: '머리를 [ ___ ] 주세요',
-    ko: '머리를 감아 주세요',
-    say: '머리를 감아 주세요',
-    meaning: R('머리를 감아 주세요', 'Please wash my hair', '髪を洗ってください', '请帮我洗头', 'Hãy gội đầu cho tôi', 'Tolong keramas rambut saya', 'Lávenme el pelo, por favor'),
+    id: 'salon-A2', n: 2, zone: 'A', qi: 2, game: 'blank',
+    show: '담당 디자이너를 [ ___ ] 싶어요',
+    note: R('상황: 자주 하는 디자이너님을 콕 집어서 맡기고 싶어요', 'Situation: You want a particular stylist to do your hair', '状況：いつもの担当スタイリストを指名したい', '情况：你想指定一位熟悉的发型师', 'Tình huống: Bạn muốn chỉ định một nhà tạo mẫu cụ thể', 'Situasi: Kamu ingin memilih penata rambut tertentu', 'Situación: quieres elegir a un estilista en concreto'),
+    ko: '담당 디자이너를 지정하고 싶어요',
+    say: '담당 디자이너를 지정하고 싶어요',
+    meaning: R('담당 디자이너를 지정하고 싶어요', "I'd like to choose a specific stylist", '担当デザイナーを指名したいです', '我想指定发型师', 'Tôi muốn chỉ định nhà tạo mẫu phụ trách', 'Saya ingin memilih penata rambut tertentu', 'Quisiera elegir un estilista en concreto'),
     options: [
-      { ko: '감아', tr: R('감아 (물로 씻어요 🫧)', '감아 — wash (with water)', '감아（水で洗う）', '감아（用水洗）', '감아 (gội bằng nước)', '감아 (cuci dengan air)', '감아 (lavar con agua)'), correct: true },
-      { ko: '잘라', tr: R('잘라 (가위로 잘라요 ✂️)', '잘라 — cut (with scissors)', '잘라（はさみで切る）', '잘라（用剪刀剪）', '잘라 (cắt bằng kéo)', '잘라 (potong dengan gunting)', '잘라 (cortar con tijeras)') },
-      { ko: '먹어', tr: R('먹어 (음식을 먹어요 🍽️)', '먹어 — eat (food)', '먹어（食べる）', '먹어（吃东西）', '먹어 (ăn)', '먹어 (makan)', '먹어 (comer)') },
+      { ko: '지정하고', tr: R('지정하고 — 콕 집어서 정해요', 'choose / designate (a specific stylist)', '지정하고（指名する）', '지정하고（指定）', '지정하고 (chỉ định)', '지정하고 (memilih/menunjuk)', '지정하고 (elegir/designar)'), correct: true },
+      { ko: '바꾸고', tr: R('바꾸고 — 다른 걸로 바꿔요', 'change (to another one)', '바꾸고（変える）', '바꾸고（更换）', '바꾸고 (đổi)', '바꾸고 (mengganti)', '바꾸고 (cambiar)') },
+      { ko: '취소하고', tr: R('취소하고 — 없던 걸로 해요', 'cancel', '취소하고（キャンセルする）', '취소하고（取消）', '취소하고 (hủy)', '취소하고 (membatalkan)', '취소하고 (cancelar)') },
     ],
-    hint: R('여기는 샴푸실이에요! 머리를 물로 씻을 때 쓰는 말은 "감아"예요', 'This is the shampoo room! The word for washing with water is 감아 (wash)', 'ここはシャンプー室！水で洗うときの言葉は「감아」', '这里是洗头区！用水洗头用“감아”', 'Đây là phòng gội đầu! Từ để gội bằng nước là 감아', 'Ini ruang keramas! Kata untuk mencuci dengan air adalah 감아', '¡Es la sala de lavado! La palabra para lavar con agua es 감아'),
+    hint: R(
+      '디자이너님을 콕 집어 고르는 말은 "지정하다"예요 → 지정하고 싶어요',
+      'Romanization: dam-dang di-ja-i-neo-reul ji-jeong-ha-go sip-eo-yo · 담당 = in charge · 디자이너 = hair stylist · 지정하다 = to designate (pick a specific one) · 바꾸다 = to change · 취소하다 = to cancel → \"I\'d like to choose a specific stylist\"',
+      '「담당＝担当」「지정하다＝指名する」「바꾸다＝変える」「취소하다＝キャンセルする」→ 指名したいので「지정하고」',
+      '“담당＝负责的”“지정하다＝指定”“바꾸다＝更换”“취소하다＝取消”→ 想指定就选“지정하고”',
+      '지정하다 = chỉ định · 바꾸다 = đổi · 취소하다 = hủy → muốn chỉ định thì chọn “지정하고”',
+      '지정하다 = menunjuk/memilih · 바꾸다 = mengganti · 취소하다 = membatalkan → pilih “지정하고”',
+      '지정하다 = designar/elegir · 바꾸다 = cambiar · 취소하다 = cancelar → elige “지정하고”'
+    ),
   },
   {
-    n: 3, game: 'order',
-    ko: '짧게 잘라 주세요',
-    say: '짧게 잘라 주세요',
-    tiles: ['짧게', '잘라', '주세요'],
-    meaning: R('짧게 잘라 주세요', 'Please cut it short', '短く切ってください', '请剪短一点', 'Hãy cắt ngắn cho tôi', 'Tolong potong pendek', 'Córtenlo corto, por favor'),
-    hint: R('얼마나? → 동작 → 주세요 순서! 첫 블록은 "짧게"예요', 'How short? → action → please. Start with 짧게 and end with 주세요', 'どのくらい？→ 動作 → ください の順。最初は「짧게」', '多短？→ 动作 → 请 的顺序！第一块是“짧게”', 'Ngắn thế nào? → động tác → hãy. Khối đầu là 짧게', 'Seberapa pendek? → aksi → tolong. Balok pertama 짧게', '¿Qué tan corto? → acción → por favor. El primer bloque es 짧게'),
-  },
-  {
-    n: 4, game: 'listen',
-    ko: '머리를 말려 주세요',
-    say: '머리를 말려 주세요',
-    meaning: R('머리를 말려 주세요', 'Please dry my hair', '髪を乾かしてください', '请帮我吹干头发', 'Hãy sấy tóc cho tôi', 'Tolong keringkan rambut saya', 'Séquenme el pelo, por favor'),
+    id: 'salon-A3', n: 3, zone: 'A', qi: 3, game: 'listen',
+    ko: '대기 시간이 얼마나 걸려요?',
+    say: '대기 시간이 얼마나 걸려요?',
+    meaning: R('대기 시간이 얼마나 걸려요?', 'How long is the wait?', '待ち時間はどのくらいかかりますか？', '要等多久呢？', 'Thời gian chờ mất bao lâu?', 'Berapa lama waktu menunggunya?', '¿Cuánto tiempo hay que esperar?'),
     options: [
-      { ko: '머리를 말려 주세요', tr: R('머리를 말려 주세요 (드라이)', '머리를 말려 주세요 — dry my hair', '머리를 말려 주세요（ドライ）', '머리를 말려 주세요（吹干）', '머리를 말려 주세요 (sấy khô)', '머리를 말려 주세요 (keringkan)', '머리를 말려 주세요 (secar)'), correct: true },
-      { ko: '머리를 감아 주세요', tr: R('머리를 감아 주세요 (샴푸)', '머리를 감아 주세요 — wash my hair', '머리를 감아 주세요（シャンプー）', '머리를 감아 주세요（洗头）', '머리를 감아 주세요 (gội đầu)', '머리를 감아 주세요 (keramas)', '머리를 감아 주세요 (lavar)') },
-      { ko: '머리를 잘라 주세요', tr: R('머리를 잘라 주세요 (커트)', '머리를 잘라 주세요 — cut my hair', '머리를 잘라 주세요（カット）', '머리를 잘라 주세요（剪发）', '머리를 잘라 주세요 (cắt tóc)', '머리를 잘라 주세요 (potong)', '머리를 잘라 주세요 (cortar)') },
+      { ko: '대기 시간이 얼마나 걸려요?', tr: R('대기 시간이 얼마나 걸려요? — How long is the wait?', 'How long is the wait?', '대기 시간이 얼마나 걸려요?（待ち時間はどれくらい？）', '대기 시간이 얼마나 걸려요?（要等多久？）', '대기 시간이 얼마나 걸려요? (chờ bao lâu?)', '대기 시간이 얼마나 걸려요? (berapa lama menunggu?)', '대기 시간이 얼마나 걸려요? (¿cuánto se espera?)'), correct: true },
+      { ko: '주차 공간이 있나요?', tr: R('주차 공간이 있나요? — Is there parking?', 'Is there parking?', '주차 공간이 있나요?（駐車場はありますか？）', '주차 공간이 있나요?（有停车位吗？）', '주차 공간이 있나요? (có chỗ đỗ xe không?)', '주차 공간이 있나요? (ada tempat parkir?)', '주차 공간이 있나요? (¿hay estacionamiento?)') },
+      { ko: '예약금을 내야 해요?', tr: R('예약금을 내야 해요? — Do I need to pay a deposit?', 'Do I need to pay a deposit?', '예약금을 내야 해요?（予約金を払いますか？）', '예약금을 내야 해요?（要付定金吗？）', '예약금을 내야 해요? (có phải đặt cọc không?)', '예약금을 내야 해요? (harus bayar uang muka?)', '예약금을 내야 해요? (¿tengo que pagar depósito?)') },
     ],
-    hint: R('"말려"는 드라이기로 머리를 마르게 하는 거예요 (dry)', '말려 means to dry with a hair dryer', '「말려」はドライヤーで乾かすこと', '“말려”是用吹风机吹干', '“말려” là sấy khô bằng máy sấy', '“말려” berarti mengeringkan dengan pengering rambut', '“말려” es secar con el secador'),
+    hint: R(
+      '대기 시간 = wait time · 얼마나 걸려요? = how long does it take? → "대기 시간이 얼마나 걸려요?"',
+      'Romanization: dae-gi si-gan-i eol-ma-na geol-lyeo-yo? · 대기 시간 = waiting time · 얼마나 = how much · 걸리다 = to take (time) → "How long is the wait?"',
+      '대기＝待ち・시간＝時間・얼마나 걸려요?＝どのくらいかかりますか →「待ち時間はどのくらいかかりますか？」',
+      '대기 시간＝等待时间 · 얼마나 걸려요?＝要花多久？→“要等多久呢？”',
+      '대기 시간 = thời gian chờ · 얼마나 걸려요? = mất bao lâu? → “Thời gian chờ mất bao lâu?”',
+      '대기 시간 = waktu tunggu · 얼마나 걸려요? = berapa lama? → “Berapa lama waktu menunggunya?”',
+      '대기 시간 = tiempo de espera · 얼마나 걸려요? = ¿cuánto tarda? → “¿Cuánto tiempo hay que esperar?”'
+    ),
+  },
+
+  // ===== 구역 B · 커트 상담 (문 2) — 문제 4~6 =====
+  {
+    id: 'salon-B1', n: 4, zone: 'B', qi: 1, game: 'type',
+    ko: '끝만 다듬어 주세요',
+    say: '끝만 다듬어 주세요',
+    meaning: R('끝만 다듬어 주세요', 'Please just trim the ends', '毛先だけ整えてください', '请只修一下发尾', 'Hãy chỉ tỉa gọn phần đuôi tóc thôi', 'Tolong rapikan bagian ujungnya saja', 'Solo recórteme las puntas, por favor'),
+    accept: ['끝만 다듬어 주세요'],
+    chips: ['끝', '만', '다', '듬', '어', '주', '세', '요'],
+    hint: R(
+      '끝 = ends · 다듬다 = to trim · 주세요 = please → "끝만 다듬어 주세요"',
+      'Romanization: kkeut-man da-deum-eo ju-se-yo · 끝 = the ends · 만 = only · 다듬다 = to trim/neaten · 주세요 = please → "Please just trim the ends"',
+      '끝＝毛先・다듬다＝整える・주세요＝ください →「毛先だけ整えてください」',
+      '끝＝发尾 · 다듬다＝修整 · 주세요＝请 → “请只修一下发尾”',
+      '끝 = phần đuôi · 다듬다 = tỉa gọn · 주세요 = hãy → “Hãy chỉ tỉa gọn phần đuôi tóc thôi”',
+      '끝 = ujung · 다듬다 = merapikan · 주세요 = tolong → “Tolong rapikan bagian ujungnya saja”',
+      '끝 = las puntas · 다듬다 = recortar/arreglar · 주세요 = por favor → “Solo recórteme las puntas, por favor”'
+    ),
+    hint2: R(
+      '정답은 "끝만 다듬어 주세요" — 길이를 많이 줄이지 않고 끝만 정리해 달라는 말이에요',
+      'The answer is "끝만 다듬어 주세요" — asking to tidy only the ends without cutting much length',
+      '正解は「끝만 다듬어 주세요」— 長さは大きく変えず毛先だけ整えてほしいときの言葉',
+      '答案是“끝만 다듬어 주세요”——不想剪短很多，只修一下发尾时说的话',
+      'Đáp án là “끝만 다듬어 주세요” — muốn tỉa gọn phần đuôi mà không cắt ngắn nhiều',
+      'Jawabannya “끝만 다듬어 주세요” — minta rapikan ujungnya saja tanpa memotong banyak',
+      'La respuesta es “끝만 다듬어 주세요” — para arreglar solo las puntas sin acortar mucho'
+    ),
   },
   {
-    n: 5, game: 'type',
-    ko: '얼마예요?',
-    say: '얼마예요?',
-    meaning: R('얼마예요?', 'How much is it?', 'いくらですか？', '多少钱？', 'Bao nhiêu tiền?', 'Berapa harganya?', '¿Cuánto cuesta?'),
-    accept: ['얼마예요', '얼마에요'],
-    chips: ['얼', '마', '예', '요'],
-    hint: R('첫 글자는 "얼", 마지막은 "요?"예요 → 얼마예요?', 'Starts with 얼 and ends with 요? → 얼마예요?', '最初は「얼」、最後は「요？」→ 얼마예요?', '第一个字是“얼”，最后是“요?” → 얼마예요?', 'Bắt đầu bằng 얼, kết thúc bằng 요? → 얼마예요?', 'Mulai dengan 얼, diakhiri 요? → 얼마예요?', 'Empieza con 얼 y termina en 요? → 얼마예요?'),
-    hint2: R('정답은 "얼마예요?" — 가격을 물어볼 때 쓰는 말이에요', 'The answer is "얼마예요?" — used to ask the price', '正解は「얼마예요?」— 値段を聞くときの言葉', '答案是“얼마예요?”——问价格时说的话', 'Đáp án là “얼마예요?” — câu hỏi giá tiền', 'Jawabannya “얼마예요?” — untuk menanyakan harga', 'La respuesta es “얼마예요?” — para preguntar el precio'),
+    id: 'salon-B2', n: 5, zone: 'B', qi: 2, game: 'blank',
+    show: '앞머리는 [ ___ ]만 잘라 주세요',
+    ko: '앞머리는 조금만 잘라 주세요',
+    say: '앞머리는 조금만 잘라 주세요',
+    meaning: R('앞머리는 조금만 잘라 주세요', 'Please cut just a little off my bangs', '前髪は少しだけ切ってください', '刘海请只剪一点点', 'Tóc mái hãy cắt một chút thôi', 'Tolong potong poninya sedikit saja', 'Córteme el flequillo solo un poquito, por favor'),
+    options: [
+      { ko: '조금', tr: R('조금 — a little', 'a little', '조금（少し）', '조금（一点）', '조금 (một chút)', '조금 (sedikit)', '조금 (un poco)'), correct: true },
+      { ko: '많이', tr: R('많이 — a lot', 'a lot', '많이（たくさん）', '많이（很多）', '많이 (nhiều)', '많이 (banyak)', '많이 (mucho)') },
+      { ko: '전혀', tr: R('전혀 — not at all', 'not at all', '전혀（全然）', '전혀（完全不）', '전혀 (hoàn toàn không)', '전혀 (sama sekali tidak)', '전혀 (para nada)') },
+    ],
+    hint: R(
+      '앞머리 = bangs · 조금만 = just a little · 잘라 주세요 = please cut → "앞머리는 조금만 잘라 주세요"',
+      'Romanization: ap-meo-ri-neun jo-geum-man jal-la ju-se-yo · 앞머리 = bangs · 조금 = a little · 만 = only · 자르다 = to cut → "Please cut just a little off my bangs"',
+      '앞머리＝前髪・조금＝少し・만＝だけ・잘라 주세요＝切ってください →「前髪は少しだけ切ってください」',
+      '앞머리＝刘海 · 조금＝一点 · 만＝只 · 잘라 주세요＝请剪 → “刘海请只剪一点点”',
+      '앞머리 = tóc mái · 조금 = một chút · 만 = thôi · 잘라 주세요 = hãy cắt → “Tóc mái hãy cắt một chút thôi”',
+      '앞머리 = poni · 조금 = sedikit · 만 = saja · 잘라 주세요 = tolong potong → “Tolong potong poninya sedikit saja”',
+      '앞머리 = flequillo · 조금 = un poco · 만 = solo · 잘라 주세요 = córteme → “Córteme el flequillo solo un poquito”'
+    ),
+  },
+  {
+    id: 'salon-B3', n: 6, zone: 'B', qi: 3, game: 'order',
+    ko: '숱을 좀 쳐 주세요',
+    say: '숱을 좀 쳐 주세요',
+    tiles: ['숱을', '좀', '쳐', '주세요'],
+    meaning: R('숱을 좀 쳐 주세요', 'Please thin out my hair a little', '毛量を少し減らしてください', '请帮我把头发打薄一点', 'Hãy tỉa mỏng tóc giúp tôi một chút', 'Tolong tipiskan rambut saya sedikit', 'Acláreme un poco el cabello, por favor'),
+    hint: R(
+      '숱 = 머리카락 양 · 쳐 주세요 = (가위로) 숱을 정리해 주세요 → "숱을 좀 쳐 주세요"',
+      'Romanization: su-chi-reul jom chyeo ju-se-yo · 숱 = hair volume/thickness · 좀 = a little · 치다 = to thin out (hair) → "Please thin out my hair a little"',
+      '숱＝髪の量・좀＝少し・쳐 주세요＝すいてください →「毛量を少し減らしてください」',
+      '숱＝发量 · 좀＝一点 · 쳐 주세요＝请打薄 → “请帮我把头发打薄一点”',
+      '숱 = độ dày tóc · 좀 = một chút · 쳐 주세요 = hãy tỉa mỏng → “Hãy tỉa mỏng tóc giúp tôi một chút”',
+      '숱 = ketebalan rambut · 좀 = sedikit · 쳐 주세요 = tolong tipiskan → “Tolong tipiskan rambut saya sedikit”',
+      '숱 = volumen del cabello · 좀 = un poco · 쳐 주세요 = acláreme → “Acláreme un poco el cabello, por favor”'
+    ),
+  },
+
+  // ===== 구역 C · 샴푸실 (문 3) — 문제 7~9 =====
+  {
+    id: 'salon-C1', n: 7, zone: 'C', qi: 1, game: 'meaning',
+    ko: '물 온도를 조금 낮춰 주세요',
+    say: '물 온도를 조금 낮춰 주세요',
+    meaning: R('물 온도를 조금 낮춰 주세요', 'Please lower the water temperature a little', 'お湯の温度を少し下げてください', '请把水温稍微调低一点', 'Làm ơn hạ nhiệt độ nước xuống một chút', 'Tolong turunkan suhu airnya sedikit', 'Bájenme un poco la temperatura del agua, por favor'),
+    options: [
+      { tr: R('물 온도를 조금 낮춰 주세요', 'Please lower the water temperature a little', 'お湯の温度を少し下げてください', '请把水温稍微调低一点', 'Làm ơn hạ nhiệt độ nước xuống một chút', 'Tolong turunkan suhu airnya sedikit', 'Bájenme un poco la temperatura del agua, por favor'), correct: true },
+      { tr: R('물 온도를 조금 높여 주세요', 'Please raise the water temperature a little', 'お湯の温度を少し上げてください', '请把水温稍微调高一点', 'Làm ơn tăng nhiệt độ nước lên một chút', 'Tolong naikkan suhu airnya sedikit', 'Súbanme un poco la temperatura del agua, por favor') },
+      { tr: R('샴푸를 조금만 써 주세요', 'Please use just a little shampoo', 'シャンプーを少しだけ使ってください', '请只用一点洗发水', 'Hãy dùng một chút dầu gội thôi', 'Tolong pakai sampo sedikit saja', 'Use solo un poquito de champú, por favor') },
+    ],
+    hint: R(
+      '물 온도 = water temperature · 낮추다 = lower · 높이다 = raise → "물 온도를 조금 낮춰 주세요"',
+      'Romanization: mul on-do-reul jo-geum nat-chwo ju-se-yo · 물 = water · 온도 = temperature · 낮추다 = to lower · 높이다 = to raise · 조금 = a little → \"Please lower the water temperature a little\"',
+      '물＝水・온도＝温度・낮추다＝下げる・높이다＝上げる →「お湯の温度を少し下げてください」',
+      '물＝水 · 온도＝温度 · 낮추다＝调低 · 높이다＝调高 →“请把水温稍微调低一点”',
+      '물 = nước · 온도 = nhiệt độ · 낮추다 = hạ xuống · 높이다 = tăng lên → “Làm ơn hạ nhiệt độ nước xuống một chút”',
+      '물 = air · 온도 = suhu · 낮추다 = menurunkan · 높이다 = menaikkan → “Tolong turunkan suhu airnya sedikit”',
+      '물 = agua · 온도 = temperatura · 낮추다 = bajar · 높이다 = subir → “Bájenme un poco la temperatura del agua, por favor”'
+    ),
+  },
+  {
+    id: 'salon-C2', n: 8, zone: 'C', qi: 2, game: 'listen',
+    ko: '두피 마사지도 해 주세요',
+    say: '두피 마사지도 해 주세요',
+    meaning: R('두피 마사지도 해 주세요', 'Please give me a scalp massage too', '頭皮マッサージもしてください', '也请帮我做一下头皮按摩', 'Hãy mát-xa da đầu giúp tôi nữa', 'Tolong pijat kulit kepala juga', 'Hágame también un masaje en el cuero cabelludo'),
+    options: [
+      { ko: '두피 마사지도 해 주세요', tr: R('두피 마사지도 해 주세요 — scalp massage', 'scalp massage', '두피 마사지도 해 주세요（頭皮マッサージも）', '두피 마사지도 해 주세요（头皮按摩也）', '두피 마사지도 해 주세요 (mát-xa da đầu)', '두피 마사지도 해 주세요 (pijat kulit kepala)', '두피 마사지도 해 주세요 (masaje del cuero cabelludo)'), correct: true },
+      { ko: '어깨 마사지도 해 주세요', tr: R('어깨 마사지도 해 주세요 — shoulder massage', 'shoulder massage', '어깨 마사지도 해 주세요（肩マッサージも）', '어깨 마사지도 해 주세요（肩膀按摩也）', '어깨 마사지도 해 주세요 (mát-xa vai)', '어깨 마사지도 해 주세요 (pijat bahu)', '어깨 마사지도 해 주세요 (masaje de hombros)') },
+      { ko: '목 마사지도 해 주세요', tr: R('목 마사지도 해 주세요 — neck massage', 'neck massage', '목 마사지도 해 주세요（首マッサージも）', '목 마사지도 해 주세요（脖子按摩也）', '목 마사지도 해 주세요 (mát-xa cổ)', '목 마사지도 해 주세요 (pijat leher)', '목 마사지도 해 주세요 (masaje de cuello)') },
+    ],
+    hint: R(
+      '두피 = scalp (머리 피부) · 마사지 = massage · 도 = also/too → "두피 마사지도 해 주세요"',
+      'Romanization: du-pi ma-sa-ji-do hae ju-se-yo · 두피 = scalp · 마사지 = massage · 어깨 = shoulder · 목 = neck · 도 = also/too → \"Please give me a scalp massage too\"',
+      '두피＝頭皮・마사지＝マッサージ・도＝も →「頭皮マッサージもしてください」',
+      '두피＝头皮 · 마사지＝按摩 · 도＝也 → “也请帮我做一下头皮按摩”',
+      '두피 = da đầu · 마사지 = mát-xa · 어깨 = vai · 목 = cổ · 도 = cũng → “Hãy mát-xa da đầu giúp tôi nữa”',
+      '두피 = kulit kepala · 마사지 = pijat · 어깨 = bahu · 목 = leher · 도 = juga → “Tolong pijat kulit kepala juga”',
+      '두피 = cuero cabelludo · 마사지 = masaje · 어깨 = hombros · 목 = cuello · 도 = también → “Hágame también un masaje en el cuero cabelludo”'
+    ),
+  },
+  {
+    id: 'salon-C3', n: 9, zone: 'C', qi: 3, game: 'blank',
+    show: '수건을 하나 [ ___ ] 주세요',
+    note: R('상황: 샴푸가 끝나고 수건이 하나 더 필요해요 (가운도 하나 받고 싶어요)', 'Situation: The shampoo is done and you need one more towel (you want a gown too)', '状況：シャンプーが終わり、タオルがもう一枚必要（ガウンも一枚ほしい）', '情况：洗完头了，还需要一条毛巾（也想再要一件浴袍）', 'Tình huống: Gội xong rồi, bạn cần thêm một cái khăn (và muốn một cái áo choàng nữa)', 'Situasi: Keramas sudah selesai dan kamu butuh satu handuk lagi (juga ingin gaun mandi)', 'Situación: terminó el lavado y necesitas una toalla más (y también una bata)'),
+    ko: '수건을 하나 더 주세요',
+    say: '수건을 하나 더 주세요',
+    meaning: R('수건을 하나 더 주세요', 'Please give me one more towel', 'タオルをもう一枚ください', '请再给我一条毛巾', 'Hãy đưa tôi thêm một cái khăn nữa', 'Tolong beri saya satu handuk lagi', 'Deme una toalla más, por favor'),
+    options: [
+      { ko: '더', tr: R('더 — one more / more', 'one more / more', '더（もっと・もう一つ）', '더（再·更）', '더 (thêm)', '더 (lagi)', '더 (más)'), correct: true },
+      { ko: '덜', tr: R('덜 — less', 'less', '덜（少なめ）', '덜（少一些）', '덜 (ít hơn)', '덜 (kurang)', '덜 (menos)') },
+      { ko: '안', tr: R('안 — not', 'not', '안（〜しない）', '안（不）', '안 (không)', '안 (tidak)', '안 (no)') },
+    ],
+    hint: R(
+      '수건 = towel · 하나 = one · 더 = more · 가운 = gown → "수건을 하나 더 주세요"',
+      'Romanization: su-geon-eul ha-na deo ju-se-yo · 수건 = towel · 하나 = one · 더 = more · 가운 = gown · 덜 = less → \"Please give me one more towel\"',
+      '수건＝タオル・하나＝一つ・더＝もっと →「タオルをもう一枚ください」',
+      '수건＝毛巾 · 하나＝一条 · 더＝再 → “请再给我一条毛巾”',
+      '수건 = khăn · 하나 = một cái · 더 = thêm · 가운 = áo choàng → “Hãy đưa tôi thêm một cái khăn nữa”',
+      '수건 = handuk · 하나 = satu · 더 = lagi · 가운 = gaun mandi → “Tolong beri saya satu handuk lagi”',
+      '수건 = toalla · 하나 = una · 더 = más · 가운 = bata → “Deme una toalla más, por favor”'
+    ),
+  },
+
+  // ===== 구역 D · 염색 · 파마 (문 4) — 문제 10~12 =====
+  {
+    id: 'salon-D1', n: 10, zone: 'D', qi: 1, game: 'order',
+    ko: '밝은 갈색으로 염색해 주세요',
+    say: '밝은 갈색으로 염색해 주세요',
+    tiles: ['밝은', '갈색으로', '염색해', '주세요'],
+    meaning: R('밝은 갈색으로 염색해 주세요', 'Please dye my hair light brown', '明るい茶色に染めてください', '请帮我染成浅棕色', 'Hãy nhuộm màu nâu sáng giúp tôi', 'Tolong cat rambut saya cokelat muda', 'Tíñame el pelo de castaño claro, por favor'),
+    hint: R(
+      '밝은 = light/bright · 갈색 = brown · -(으)로 = to (color) · 염색하다 = dye → "밝은 갈색으로 염색해 주세요"',
+      'Romanization: bal-geun gal-saek-eu-ro yeom-saek-hae ju-se-yo · 밝다 = to be bright → 밝은 = light · 갈색 = brown · -으로 = into (a color) · 염색하다 = to dye',
+      '밝은＝明るい・갈색＝茶色・-으로＝〜に・염색하다＝染める →「明るい茶色に染めてください」',
+      '밝은＝浅·亮 · 갈색＝棕色 · -으로＝染成… · 염색하다＝染发 → “请帮我染成浅棕色”',
+      '밝은 = sáng · 갈색 = màu nâu · -으로 = thành màu · 염색하다 = nhuộm → “Hãy nhuộm màu nâu sáng giúp tôi”',
+      '밝은 = terang/muda · 갈색 = cokelat · -으로 = menjadi · 염색하다 = mengecat rambut → “Tolong cat rambut saya cokelat muda”',
+      '밝은 = claro · 갈색 = castaño/marrón · -으로 = de color · 염색하다 = teñir → “Tíñame el pelo de castaño claro, por favor”'
+    ),
+  },
+  {
+    id: 'salon-D2', n: 11, zone: 'D', qi: 2, game: 'type',
+    ko: '컬을 크게 말아 주세요',
+    say: '컬을 크게 말아 주세요',
+    meaning: R('컬을 크게 말아 주세요', 'Please make the curls big and loose', 'カールは大きめに巻いてください', '请把卷度卷大一点', 'Hãy uốn lọn to và lỏng giúp tôi', 'Tolong keriting rambut saya yang besar', 'Hágame los rizos grandes y sueltos, por favor'),
+    accept: ['컬을 크게 말아 주세요'],
+    chips: ['컬', '을', '크', '게', '말', '아', '주', '세', '요'],
+    hint: R(
+      '컬 = curl · 크게 = big/large · 말다 = to roll/curl · 작게 = small → "컬을 크게 말아 주세요"',
+      'Romanization: keol-eul keu-ge mal-a ju-se-yo · 컬 = curl · 크게 = big · 말다 = to roll up · 작게 = small → "Please make the curls big and loose"',
+      '컬＝カール・크게＝大きく・말다＝巻く・작게＝小さく →「カールは大きめに巻いてください」',
+      '컬＝卷发 · 크게＝大 · 말다＝卷 · 작게＝小 → “请把卷度卷大一点”',
+      '컬 = lọn tóc · 크게 = to/lớn · 말다 = uốn/cuộn · 작게 = nhỏ → “Hãy uốn lọn to và lỏng giúp tôi”',
+      '컬 = keriting · 크게 = besar · 말다 = menggulung · 작게 = kecil → “Tolong keriting rambut saya yang besar”',
+      '컬 = rizo · 크게 = grande · 말다 = enrollar · 작게 = pequeño → “Hágame los rizos grandes y sueltos, por favor”'
+    ),
+    hint2: R(
+      '정답은 "컬을 크게 말아 주세요" — 굵고 자연스러운 큰 웨이브를 원할 때 쓰는 말이에요',
+      'The answer is "컬을 크게 말아 주세요" — used when you want big, loose waves',
+      '正解は「컬을 크게 말아 주세요」— 大きめのゆるいウェーブにしたいときの言葉',
+      '答案是“컬을 크게 말아 주세요”——想要大而自然的卷度时说的话',
+      'Đáp án là “컬을 크게 말아 주세요” — khi muốn những lọn xoăn to và tự nhiên',
+      'Jawabannya “컬을 크게 말아 주세요” — untuk meminta keriting besar yang longgar',
+      'La respuesta es “컬을 크게 말아 주세요” — para pedir ondas grandes y sueltas'
+    ),
+  },
+  {
+    id: 'salon-D3', n: 12, zone: 'D', qi: 3, game: 'meaning',
+    ko: '열처리까지 얼마나 걸려요?',
+    say: '열처리까지 얼마나 걸려요?',
+    meaning: R('열처리까지 얼마나 걸려요?', 'How long does the heat treatment take?', '熱処理までどのくらいかかりますか？', '热处理要等多久？', 'Đến bước xử lý nhiệt mất bao lâu?', 'Berapa lama sampai proses pemanasan?', '¿Cuánto tarda el tratamiento de calor?'),
+    options: [
+      { tr: R('열처리까지 얼마나 걸려요?', 'How long does the heat treatment take?', '熱処理までどのくらいかかりますか？', '热处理要等多久？', 'Đến bước xử lý nhiệt mất bao lâu?', 'Berapa lama sampai proses pemanasan?', '¿Cuánto tarda el tratamiento de calor?'), correct: true },
+      { tr: R('열처리 비용이 얼마예요?', 'How much does the heat treatment cost?', '熱処理の費用はいくらですか？', '热处理多少钱？', 'Chi phí xử lý nhiệt là bao nhiêu?', 'Berapa biaya proses pemanasannya?', '¿Cuánto cuesta el tratamiento de calor?') },
+      { tr: R('열처리는 언제 오면 돼요?', 'When should I come for the heat treatment?', '熱処理はいつ来ればいいですか？', '热处理什么时候来？', 'Khi nào tôi cần đến xử lý nhiệt?', 'Kapan saya harus datang untuk pemanasan?', '¿Cuándo tengo que venir para el tratamiento de calor?') },
+    ],
+    hint: R(
+      '열처리 = heat treatment · 얼마나 걸려요? = how long does it take? · 비용이 얼마예요? = how much? → "열처리까지 얼마나 걸려요?"',
+      'Romanization: yeol-cheo-ri-kka-ji eol-ma-na geol-lyeo-yo? · 열 = heat · 처리 = treatment/process · 까지 = until · 비용 = cost · 언제 = when → "How long does the heat treatment take?"',
+      '열＝熱・처리＝処理・까지＝〜まで・얼마나 걸려요?＝どのくらいかかる？ →「熱処理までどのくらいかかりますか？」',
+      '열＝热 · 처리＝处理 · 까지＝到…为止 · 얼마나 걸려요?＝要多久？→“热处理要等多久？”',
+      '열처리 = xử lý nhiệt · 얼마나 걸려요? = mất bao lâu? · 비용 = chi phí · 언제 = khi nào → “Đến bước xử lý nhiệt mất bao lâu?”',
+      '열처리 = proses pemanasan · 얼마나 걸려요? = berapa lama? · 비용 = biaya · 언제 = kapan → “Berapa lama sampai proses pemanasan?”',
+      '열처리 = tratamiento de calor · 얼마나 걸려요? = ¿cuánto tarda? · 비용 = coste · 언제 = cuándo → “¿Cuánto tarda el tratamiento de calor?”'
+    ),
+  },
+
+  // ===== 구역 E · 드라이 · 계산 (문 5 · EXIT) — 문제 13~15 =====
+  {
+    id: 'salon-E1', n: 13, zone: 'E', qi: 1, game: 'order',
+    ko: '머리를 안쪽으로 말아 주세요',
+    say: '머리를 안쪽으로 말아 주세요',
+    tiles: ['머리를', '안쪽으로', '말아', '주세요'],
+    meaning: R('머리를 안쪽으로 말아 주세요', 'Please blow-dry it inward', '髪を内側に巻いてください', '请把头发往里卷着吹', 'Hãy sấy tóc cụp vào trong giúp tôi', 'Tolong keringkan rambutnya melengkung ke dalam', 'Séquenme el pelo hacia adentro, por favor'),
+    hint: R(
+      '머리 = hair · 안쪽 = inside · -(으)로 = toward · 말다 = to roll → "머리를 안쪽으로 말아 주세요"',
+      'Romanization: meo-ri-reul an-jjok-eu-ro mal-a ju-se-yo · 머리 = hair · 안쪽 = the inside · -으로 = toward · 말다 = to roll/curl · 바깥쪽 = outside → "Please blow-dry it inward"',
+      '머리＝髪・안쪽＝内側・-으로＝〜へ・말다＝巻く →「髪を内側に巻いてください」',
+      '머리＝头发 · 안쪽＝里面 · -으로＝向… · 말다＝卷 → “请把头发往里卷着吹”',
+      '머리 = tóc · 안쪽 = phía trong · -으로 = về phía · 말다 = cuộn → “Hãy sấy tóc cụp vào trong giúp tôi”',
+      '머리 = rambut · 안쪽 = bagian dalam · -으로 = ke arah · 말다 = menggulung → “Tolong keringkan rambutnya melengkung ke dalam”',
+      '머리 = pelo · 안쪽 = hacia dentro · -으로 = hacia · 말다 = rizar/enrollar → “Séquenme el pelo hacia adentro, por favor”'
+    ),
+  },
+  {
+    id: 'salon-E2', n: 14, zone: 'E', qi: 2, game: 'listen',
+    ko: '에센스를 조금만 발라 주세요',
+    say: '에센스를 조금만 발라 주세요',
+    meaning: R('에센스를 조금만 발라 주세요', 'Please apply just a little hair essence', 'エッセンスは少しだけつけてください', '请只抹一点点护发精华', 'Hãy thoa một chút tinh chất dưỡng tóc thôi', 'Tolong oleskan essence rambutnya sedikit saja', 'Aplíquenme solo un poquito de esencia, por favor'),
+    options: [
+      { ko: '에센스를 조금만 발라 주세요', tr: R('에센스를 조금만 발라 주세요 — a little essence', 'a little essence', '에센스를 조금만 발라 주세요（エッセンスを少しだけ）', '에센스를 조금만 발라 주세요（只抹一点精华）', '에센스를 조금만 발라 주세요 (một chút tinh chất)', '에센스를 조금만 발라 주세요 (sedikit essence)', '에센스를 조금만 발라 주세요 (un poquito de esencia)'), correct: true },
+      { ko: '에센스를 많이 발라 주세요', tr: R('에센스를 많이 발라 주세요 — a lot of essence', 'a lot of essence', '에센스를 많이 발라 주세요（エッセンスをたくさん）', '에센스를 많이 발라 주세요（抹很多精华）', '에센스를 많이 발라 주세요 (nhiều tinh chất)', '에센스를 많이 발라 주세요 (banyak essence)', '에센스를 많이 발라 주세요 (mucha esencia)') },
+      { ko: '헤어 스프레이를 조금만 뿌려 주세요', tr: R('헤어 스프레이를 조금만 뿌려 주세요 — a little hairspray', 'a little hairspray', '헤어 스프레이를 조금만 뿌려 주세요（スプレーを少しだけ）', '헤어 스프레이를 조금만 뿌려 주세요（只喷一点发胶）', '헤어 스프레이를 조금만 뿌려 주세요 (một chút xịt tóc)', '헤어 스프레이를 조금만 뿌려 주세요 (sedikit hairspray)', '헤어 스프레이를 조금만 뿌려 주세요 (un poquito de laca)') },
+    ],
+    hint: R(
+      '에센스 = hair essence · 바르다 = to apply · 조금만 = just a little · 뿌리다 = to spray → "에센스를 조금만 발라 주세요"',
+      'Romanization: e-sen-seu-reul jo-geum-man bal-la ju-se-yo · 에센스 = (hair) essence · 바르다 = to apply (cream/oil) · 뿌리다 = to spray · 헤어 스프레이 = hairspray (hold) → \"Please apply just a little hair essence\"',
+      '에센스＝ヘアエッセンス・바르다＝塗る・조금만＝少しだけ・뿌리다＝スプレーする →「エッセンスは少しだけつけてください」',
+      '에센스＝护发精华 · 바르다＝涂抹 · 조금만＝只一点点 · 뿌리다＝喷 → “请只抹一点点护发精华”',
+      '에센스 = tinh chất dưỡng tóc · 바르다 = thoa · 조금만 = chỉ một chút · 뿌리다 = xịt → “Hãy thoa một chút tinh chất dưỡng tóc thôi”',
+      '에센스 = essence rambut · 바르다 = mengoleskan · 조금만 = sedikit saja · 뿌리다 = menyemprot → “Tolong oleskan essence rambutnya sedikit saja”',
+      '에센스 = esencia capilar · 바르다 = aplicar · 조금만 = solo un poquito · 뿌리다 = rociar → “Aplíquenme solo un poquito de esencia, por favor”'
+    ),
+  },
+  {
+    id: 'salon-E3', n: 15, zone: 'E', qi: 3, game: 'type',
+    ko: '포인트 적립해 주세요',
+    say: '포인트 적립해 주세요',
+    meaning: R('포인트 적립해 주세요', 'Please save my reward points', 'ポイントを貯めてください', '请帮我积分', 'Hãy tích điểm cho tôi', 'Tolong tambahkan poin saya', 'Acumúlenme los puntos, por favor'),
+    accept: ['포인트 적립해 주세요'],
+    chips: ['포', '인', '트', '적', '립', '해', '주', '세', '요'],
+    hint: R(
+      '포인트 = points · 적립하다 = to save/accumulate · 카드로 결제할게요 = pay by card · 영수증 주세요 = receipt → "포인트 적립해 주세요"',
+      'Romanization: po-in-teu jeok-rip-hae ju-se-yo · 포인트 = (reward) points · 적립하다 = to accumulate/save · 결제하다 = to pay · 영수증 = receipt → "Please save my reward points"',
+      '포인트＝ポイント・적립하다＝貯める・결제하다＝決済する・영수증＝レシート →「ポイントを貯めてください」',
+      '포인트＝积分 · 적립하다＝累积 · 결제하다＝结账 · 영수증＝收据 → “请帮我积分”',
+      '포인트 = điểm thưởng · 적립하다 = tích lũy · 결제하다 = thanh toán · 영수증 = hóa đơn → “Hãy tích điểm cho tôi”',
+      '포인트 = poin · 적립하다 = mengumpulkan · 결제하다 = membayar · 영수증 = struk → “Tolong tambahkan poin saya”',
+      '포인트 = puntos · 적립하다 = acumular · 결제하다 = pagar · 영수증 = recibo → “Acumúlenme los puntos, por favor”'
+    ),
+    hint2: R(
+      '정답은 "포인트 적립해 주세요" — 계산할 때 포인트를 쌓아 달라고 할 때 쓰는 말이에요',
+      'The answer is "포인트 적립해 주세요" — ask to save your reward points at checkout',
+      '正解は「포인트 적립해 주세요」— 会計のときポイントを貯めてほしいときの言葉',
+      '答案是“포인트 적립해 주세요”——结账时请对方帮忙积分说的话',
+      'Đáp án là “포인트 적립해 주세요” — nói khi thanh toán để được tích điểm',
+      'Jawabannya “포인트 적립해 주세요” — untuk meminta poin saat membayar',
+      'La respuesta es “포인트 적립해 주세요” — para pedir que acumulen tus puntos al pagar'
+    ),
   },
 ];
 
-export function quizForDoor(n) { return QUIZZES.find((q) => q.n === n) || null; }
+export const ZONE_QUESTIONS = Object.fromEntries(ZONE_IDS.map((z) => [z, QUESTIONS.filter((q) => q.zone === z)]));
+export function questionsForDoor(n) { const d = doorByN(n); return d ? (ZONE_QUESTIONS[d.zone] || []) : []; }
+export function quizForDoor(n) { return questionsForDoor(n)[0] || null; } // 문 n의 첫 문제(호환용)
+export function questionByGlobal(n) { return QUESTIONS[n - 1] || null; }
+export function questionAt(doorN, qi) { return questionsForDoor(doorN)[(qi || 1) - 1] || null; }
 export function normalizeKoAnswer(s) {
   let v = String(s || '');
   try { v = v.normalize('NFKC'); } catch (_) {}

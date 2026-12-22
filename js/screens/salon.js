@@ -1,25 +1,26 @@
 // 말문클릭 3D 한국어 타운 — 💇 미용실 3D 미로형 방탈출 (#/salon)
-// · 8×6 미로(구역 5개 · 문 5개) · 문 앞에서 미니게임 5종(뜻 고르기 → 빈칸 → 문장 나열 → 듣기 → 타이핑)
-// · 2회 틀림 황금 규칙(1회 힌트 + oops · 2회 정답 공개 + 따라 누르고 문 열기 + 🔄 나중에 복습)
-// · 혼자 연습 모드: [🚶 자동 이동] (BFS 웨이포인트 · 벽 관통 0 · 문제는 직접!) / 배틀 모드(?mode=battle · ?tournament=1): 자동 이동 숨김·차단 · 문당 20초
+// · 8×6 미로(구역 5개 = 예약·접수 → 커트 상담 → 샴푸실 → 염색·파마 → 드라이·계산 · 문 5개) · 구역마다 3문제 = 15문제(객관식 · 빈칸 · 문장 나열 · 듣기 · 타이핑)
+// · 문 n 앞에서 그 구역의 문제 1/3 → 2/3 → 3/3을 모두 풀면 문이 열림 (전체 진행 1/15 ~ 15/15 · 구역 X/5 · 문제 Y/3)
+// · 2회 틀림 황금 규칙(1회 힌트 + oops · 2회 정답 공개 + 따라 누르고 문 열기 + 🔄 나중에 복습) — 문제마다 적용
+// · 혼자 연습 모드: [🚶 자동 이동] (BFS 웨이포인트 · 벽 관통 0 · 문제는 직접!) / 배틀 모드(?mode=battle · ?tournament=1): 자동 이동 숨김·차단 · 문제당 20초
 // · 같은 브라우저 0.1초 실시간 중계: js/core/salon-live.js → #/salon-broadcast
-import { createEngine, makeTextureLoader, attachOrbit, THREE, canvasTex, labelSprite } from '../three/engine.js?v=20261222-salon1';
-import { buildSalon } from '../three/salon.js?v=20261222-salon1';
+import { createEngine, makeTextureLoader, attachOrbit, THREE, canvasTex, labelSprite } from '../three/engine.js?v=20261222-salon15';
+import { buildSalon } from '../three/salon.js?v=20261222-salon15';
 import { createAvatar } from '../three/avatar.js?v=20261222-overlapfix';
 import {
-  MAZE, DOORS, DOOR_OPENING, APPROACH_RADIUS, START_CELL, ZONE_EMOJI,
-  QUIZZES, quizForDoor, doorByN, cellCenter, worldToCell, zoneAtWorld, zoneAt,
+  MAZE, DOORS, DOOR_OPENING, APPROACH_RADIUS, START_CELL, ZONE_EMOJI, ZONE_NO,
+  QUESTIONS, Q_TOTAL, Q_PER_ZONE, quizForDoor, questionsForDoor, questionAt, questionByGlobal, doorByN, cellCenter, worldToCell, zoneAtWorld, zoneAt,
   computeCollisionBoxes, doorCollisionBox, routeToDoor, findCellPath, nextLockedDoor,
   st, pickLang, SCORE_RULES, BATTLE_SECONDS, SOFT_HINT_MS, isTypingCorrect, normalizeKoAnswer,
   shuffleArr, fmtClock, SALON_I18N,
-} from '../data/salon.js?v=20261222-salon1';
+} from '../data/salon.js?v=20261222-salon15';
 import { t, esc, getLang } from '../core/i18n.js?v=20261222-overlapfix';
 import { openModal, closeModal, toast } from '../core/ui.js';
 import * as sfx from '../core/sfx.js';
 import { speak, stopSpeak } from '../core/tts.js?v=20261222-overlapfix';
 import * as store from '../core/store.js';
-import { publishLive } from '../core/salon-live.js?v=20261222-salon1';
-import { drawSalonMap } from '../core/salon-map.js?v=20261222-salon1';
+import { publishLive } from '../core/salon-live.js?v=20261222-salon15';
+import { drawSalonMap } from '../core/salon-map.js?v=20261222-salon15';
 import { HUB_URL } from './common.js';
 
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
@@ -33,7 +34,7 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
 
   // ---------- 상태 ----------
   const state = {
-    phase: 'play', doorIdx: 0, doorsOpen: new Set(), score: 0,
+    phase: 'play', doorIdx: 0, qIdx: 0, doorsOpen: new Set(), score: 0,
     startedAt: Date.now(), elapsedMs: 0, finished: false,
     wrongCount: 0, hintsUsed: 0, hintShown: false, softHintShown: false,
     reviewLater: [], answers: [],
@@ -41,7 +42,7 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
     doorStartedAt: Date.now(), doorTimeLeftMs: BATTLE_SECONDS * 1000,
     log: [], arrivedLogged: -1,
   };
-  let quiz = null; // 현재 문의 미니게임 상태
+  let quiz = null; // 현재 문제의 미니게임 상태 (한 문에서 문제 3개를 차례로)
   let overhead = false; // QA용 전체 조감 카메라
   let cancelled = false;
   let timerId = 0;
@@ -61,6 +62,8 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
     </div>
     <div class="sal-prog" id="sal-prog">
       <div class="sal-dots" id="sal-dots" aria-hidden="true"></div>
+      <span class="sal-qnum" id="sal-qnum" data-testid="salon-qnum">1/15</span>
+      <div class="sal-steps" id="sal-steps" aria-hidden="true"></div>
       <div class="sal-prog-txt" id="sal-prog-txt" role="status" aria-live="polite"></div>
       <span class="sal-mode-chip ${isBattle ? 'battle' : 'solo'}" id="sal-mode" data-full="${esc(st(isBattle ? 'salon.battle' : 'salon.solo'))}" data-short="${esc(st(isBattle ? 'salon.battleShort' : 'salon.soloShort'))}">${esc(st(isBattle ? (window.innerWidth <= 560 ? 'salon.battleShort' : 'salon.battle') : (window.innerWidth <= 560 ? 'salon.soloShort' : 'salon.solo')))}</span>
       <span class="sal-door-timer" id="sal-doortimer" hidden></span>
@@ -94,6 +97,8 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
   const autoBtn = el('sal-auto');
   const progTxt = el('sal-prog-txt');
   const dotsEl = el('sal-dots');
+  const qnumEl = el('sal-qnum');
+  const stepsEl = el('sal-steps');
   const zoneChip = el('sal-zonechip');
   const doorTimerEl = el('sal-doortimer');
   if (isBattle) { autoBtn.hidden = true; autoBtn.style.display = 'none'; }
@@ -452,19 +457,28 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
     navGuide.visibleCount = ci;
   }
 
-  // ---------- 현재 문 ----------
+  // ---------- 현재 문 · 현재 문제 ----------
   function currentDoor() { return state.doorIdx < DOORS.length ? DOORS[state.doorIdx] : null; }
   function nextDoorAfter(n) { return DOORS.find((d) => d.n === n + 1) || null; }
+  function currentQuestion() { const d = currentDoor(); if (!d) return null; return questionAt(d.n, state.qIdx + 1); }
+  function currentGlobalNo() { return Math.min(Q_TOTAL, state.doorIdx * Q_PER_ZONE + state.qIdx + 1); }
+  function qDoneCount() {
+    if (state.finished) return Q_TOTAL;
+    return Math.min(Q_TOTAL, state.doorsOpen.size * Q_PER_ZONE + (state.atDoor ? state.qIdx : 0));
+  }
 
   // ---------- 실시간 중계 스냅샷 ----------
   function buildSnapshot() {
     const d = currentDoor();
+    const q = currentQuestion();
     const p0 = avatar.root.position;
     return publishLive({
       phase: state.finished ? 'done' : 'play',
       mode: isBattle ? 'battle' : 'solo',
       battle: isBattle,
-      door: d ? d.n : 6, doorIdx: state.doorIdx, game: d ? d.game : 'exit', zone: d ? d.zone : 'EXIT',
+      door: d ? d.n : 6, doorIdx: state.doorIdx, game: state.finished ? 'exit' : (q ? q.game : 'exit'), zone: d ? d.zone : 'EXIT',
+      zoneNo: d ? ZONE_NO[d.zone] : 5,
+      qGlobal: state.finished ? Q_TOTAL : currentGlobalNo(), qInDoor: state.finished ? Q_PER_ZONE : state.qIdx + 1, qDone: qDoneCount(), totalQ: Q_TOTAL,
       doorsOpen: [...state.doorsOpen],
       score: state.score,
       elapsedMs: state.finished ? state.elapsedMs : Date.now() - state.startedAt,
@@ -487,8 +501,21 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
     dotsEl.innerHTML = DOORS.map((d, i) => {
       const open = state.doorsOpen.has(d.n);
       const cur = !open && i === state.doorIdx;
-      return `<span class="sal-dot ${open ? 'open' : cur ? 'cur' : ''}" data-door="${d.n}">${open ? '✓' : d.n}</span>`;
+      const doneInZone = cur ? (state.atDoor ? state.qIdx : 0) : 0;
+      const label = open ? '✓' : cur ? `${doneInZone + 1}/3` : d.n;
+      return `<span class="sal-dot ${open ? 'open' : cur ? 'cur' : ''}" data-door="${d.n}" title="${esc(st('zone.' + d.zone))}">${label}</span>`;
     }).join('');
+    if (stepsEl) {
+      const done = qDoneCount();
+      const curN = state.finished ? Q_TOTAL : currentGlobalNo();
+      let html = '';
+      for (let i = 1; i <= Q_TOTAL; i++) {
+        const cls = i <= done ? 'done' : (i === curN && !state.finished ? 'cur' : '');
+        html += `<i class="sal-step ${cls}${i % Q_PER_ZONE === 0 ? ' zend' : ''}" data-q="${i}"></i>`;
+      }
+      stepsEl.innerHTML = html;
+    }
+    setTxt(qnumEl, `${state.finished ? Q_TOTAL : currentGlobalNo()}/${Q_TOTAL}`);
   }
   function updateHud(time) {
     if (cancelled) return;
@@ -500,12 +527,13 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
       targetDoor: currentDoor() ? currentDoor().n : null, mode: 'mini', dpr: Math.min(2, window.devicePixelRatio || 1),
       now: time,
     });
-    // 상단 진행 텍스트
+    // 상단 진행 텍스트 (1/15 ~ 15/15 · 구역 X/5 · 문제 Y/3)
     const d = currentDoor();
+    setTxt(qnumEl, `${state.finished ? Q_TOTAL : currentGlobalNo()}/${Q_TOTAL}`);
     if (state.finished) {
       setTxt(progTxt, `🏆 ${st('done.title')}`);
     } else if (d) {
-      if (state.atDoor) setTxt(progTxt, st('salon.arrivedTop', { n: d.n }));
+      if (state.atDoor) setTxt(progTxt, st('salon.arrivedTop', { n: d.n, z: ZONE_NO[d.zone], q: state.qIdx + 1 }));
       else setTxt(progTxt, st('salon.distTop', { n: d.n, zone: doorZoneName(d), dist: navInfo.dist.toFixed(1) }));
     }
     // 점수 · 시간
@@ -572,35 +600,53 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
     if (!state.atDoor && !quiz) renderPanel();
   });
 
-  // ---------- 문 도착 · 타이머 ----------
+  // ---------- 문 도착 · 문제 시작 · 타이머 ----------
   function enterDoor(d) {
     state.atDoor = true;
+    state.qIdx = 0;
     state.wrongCount = 0; state.hintShown = false; state.softHintShown = false;
     state.doorStartedAt = Date.now(); state.doorTimeLeftMs = BATTLE_SECONDS * 1000;
-    quiz = makeQuizState(d);
+    quiz = makeQuizState(d, questionAt(d.n, 1));
     if (state.arrivedLogged !== d.n) {
       state.arrivedLogged = d.n;
-      logEvent('log.arrive', { n: d.n, game: st('game.' + d.game) });
+      logEvent('log.arrive', { n: d.n, zone: doorZoneName(d), q: state.doorIdx * Q_PER_ZONE + 1 });
     }
     if (walker.type === 'auto') { stopWalker(); logEvent('log.autoArrive'); }
     setBubble(st('guide.arrivedBanner'));
     try { sfx.sfxTap(); } catch (_) {}
-    renderPanel();
-    publishNow();
-    if (d.game === 'listen') setTimeout(() => { if (!cancelled && quiz && quiz.door === d.n && state.atDoor && !quiz.passed && !quiz.revealed) safeSpeak(quiz.q.say, 0.75); }, 260);
+    renderPanel(); renderDots(); publishNow();
+    scheduleListenSpeak(quiz);
   }
 
-  function makeQuizState(d) {
-    const q = quizForDoor(d.n);
-    const stt = { door: d.n, q, game: d.game, wrongCount: 0, revealed: false, passed: false, timedOut: false, fb: '', fbKind: '', hintShown: false, opts: [], placed: [], tiles: [], chips: [], typed: '', shuffKey: d.n };
-    if (d.game === 'meaning' || d.game === 'blank' || d.game === 'listen') {
+  function scheduleListenSpeak(qz) {
+    if (!qz || qz.game !== 'listen') return;
+    const id = qz.qid;
+    setTimeout(() => { if (!cancelled && quiz && quiz.qid === id && state.atDoor && !quiz.passed && !quiz.revealed) safeSpeak(qz.q.say, 0.75); }, 260);
+  }
+
+  // 같은 문에서 다음 문제(2/3 또는 3/3)로 넘어감 — 문은 마지막 문제를 통과해야 열림
+  function startQuestion() {
+    const d = currentDoor(); if (!d) return;
+    const q = currentQuestion(); if (!q) return;
+    state.wrongCount = 0; state.hintShown = false; state.softHintShown = false;
+    state.doorStartedAt = Date.now(); state.doorTimeLeftMs = BATTLE_SECONDS * 1000;
+    quiz = makeQuizState(d, q);
+    setBubble(st('salon.zoneQ', { z: ZONE_NO[d.zone], q: state.qIdx + 1 }) + ' · ' + st('game.' + q.game));
+    avatar.setMood('idle');
+    renderPanel(); renderDots(); publishNow();
+    scheduleListenSpeak(quiz);
+  }
+
+  function makeQuizState(d, q) {
+    const stt = { door: d.n, qIdx: state.qIdx, q, qid: q.id, game: q.game, wrongCount: 0, revealed: false, passed: false, timedOut: false, fb: '', fbKind: '', hintShown: false, opts: [], placed: [], tiles: [], chips: [], typed: '', shuffKey: q.id };
+    if (q.game === 'meaning' || q.game === 'blank' || q.game === 'listen') {
       const indeces = shuffleArr(q.options.map((_, i) => i));
       stt.opts = indeces.map((i) => ({ ...q.options[i], idx: i }));
-    } else if (d.game === 'order') {
+    } else if (q.game === 'order') {
       stt.tiles = shuffleArr(q.tiles.map((w, i) => ({ w, id: i })));
       if (stt.tiles.every((t2, i) => t2.id === i)) stt.tiles.reverse();
       stt.placed = [];
-    } else if (d.game === 'type') {
+    } else if (q.game === 'type') {
       stt.chips = shuffleArr(q.chips.map((c, i) => ({ c, id: i })));
     }
     return stt;
@@ -615,56 +661,73 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
     try { sfx.sfxWrong(); } catch (_) {}
     if (state.wrongCount === 1) {
       quiz.hintShown = true; quiz.fb = st('quiz.wrong1'); quiz.fbKind = 'no1';
-      if (!state.hintShown) { state.hintShown = true; state.hintsUsed++; logEvent('log.hint', { n: quiz.door }); }
+      if (!state.hintShown) { state.hintShown = true; state.hintsUsed++; logEvent('log.hint', { n: currentGlobalNo() }); }
       if (quiz.game === 'order') quiz.placed = [];
     } else {
       quiz.revealed = true; quiz.fb = st('quiz.wrong2'); quiz.fbKind = 'no2';
       if (quiz.game === 'order') quiz.placed = [];
-      if (!state.reviewLater.includes(quiz.door)) state.reviewLater.push(quiz.door);
+      if (!state.reviewLater.includes(quiz.qid)) state.reviewLater.push(quiz.qid);
     }
-    renderPanel();
-    publishNow();
+    renderPanel(); publishNow();
   }
+
+  function nextQuestionOrOpen(pts, opts = {}) {
+    if (quiz) quiz.opened = true;
+    const d = currentDoor(); if (!d) return;
+    if (state.qIdx < Q_PER_ZONE - 1) { state.qIdx++; startQuestion(); }
+    else openDoor(d.n, pts, opts);
+  }
+
+  function answerRecord(correct, { revealed = false, timeout = false } = {}) {
+    const q = quiz.q;
+    return { qid: q.id, cat: 'salon', correct, revealed, timeout, door: quiz.door, zone: q.zone, qi: quiz.qIdx + 1, gnum: currentGlobalNo(), label: q.ko, text: q.say };
+  }
+
   function onCorrect() {
     if (!quiz || quiz.passed || quiz.revealed) return;
     const pts = state.wrongCount === 0 ? SCORE_RULES.first : SCORE_RULES.oneWrong;
-    quiz.passed = true; quiz.fb = st('quiz.correct'); quiz.fbKind = 'ok';
+    const isLast = state.qIdx >= Q_PER_ZONE - 1;
+    quiz.passed = true; quiz.lastInDoor = isLast;
+    quiz.fb = st(isLast ? 'quiz.correct' : 'quiz.correctNext'); quiz.fbKind = 'ok';
     state.score += pts;
-    state.answers.push({ qid: 'salon-door-' + quiz.door, cat: 'salon', correct: state.wrongCount === 0, revealed: false, door: quiz.door, label: quiz.q.ko, text: quiz.q.say });
+    state.answers.push(answerRecord(state.wrongCount === 0));
     avatar.setMood('happy'); try { sfx.sfxCorrect(); } catch (_) {}
     burst('✅');
-    logEvent('log.pass', { n: quiz.door, pts });
-    setBubble(`${st('quiz.correct')} +${pts}`);
+    logEvent('log.pass', { n: currentGlobalNo(), pts });
+    setBubble(`${quiz.fb} +${pts}`);
     renderPanel(); renderDots(); publishNow();
-    setTimeout(() => { if (!cancelled && quiz && quiz.passed && !quiz.opened) openDoor(quiz.door, pts); }, 950);
+    const qid = quiz.qid;
+    setTimeout(() => { if (!cancelled && quiz && quiz.qid === qid && quiz.passed && !quiz.opened) nextQuestionOrOpen(pts); }, 950);
   }
   function followAnswer() {
     if (!quiz || quiz.revealed === false || quiz.passed) return;
-    quiz.passed = true; quiz.fb = st('quiz.reviewLater'); quiz.fbKind = 'ok2';
+    quiz.passed = true; quiz.lastInDoor = state.qIdx >= Q_PER_ZONE - 1; quiz.fb = st('quiz.reviewLater'); quiz.fbKind = 'ok2';
     state.score += SCORE_RULES.revealed;
-    state.answers.push({ qid: 'salon-door-' + quiz.door, cat: 'salon', correct: false, revealed: true, door: quiz.door, label: quiz.q.ko, text: quiz.q.say });
-    if (!state.reviewLater.includes(quiz.door)) state.reviewLater.push(quiz.door);
+    state.answers.push(answerRecord(false, { revealed: true }));
+    if (!state.reviewLater.includes(quiz.qid)) state.reviewLater.push(quiz.qid);
     avatar.setMood('happy'); try { sfx.sfxCorrect(); } catch (_) {}
-    logEvent('log.review', { n: quiz.door, pts: SCORE_RULES.revealed });
+    logEvent('log.review', { n: currentGlobalNo(), pts: SCORE_RULES.revealed });
     setBubble(`${st('quiz.reviewLater')} +${SCORE_RULES.revealed}`);
     renderPanel(); renderDots(); publishNow();
-    setTimeout(() => { if (!cancelled && quiz && quiz.passed && !quiz.opened) openDoor(quiz.door, SCORE_RULES.revealed); }, 650);
+    const qid = quiz.qid;
+    setTimeout(() => { if (!cancelled && quiz && quiz.qid === qid && quiz.passed && !quiz.opened) nextQuestionOrOpen(SCORE_RULES.revealed); }, 650);
   }
   function onDoorTimeout() {
     if (!quiz || quiz.passed || quiz.revealed) return;
     quiz.timedOut = true; quiz.revealed = true; quiz.fb = st('salon.timeout'); quiz.fbKind = 'no2';
-    state.reviewLater.push(quiz.door);
-    state.answers.push({ qid: 'salon-door-' + quiz.door, cat: 'salon', correct: false, revealed: true, timeout: true, door: quiz.door, label: quiz.q.ko, text: quiz.q.say });
+    if (!state.reviewLater.includes(quiz.qid)) state.reviewLater.push(quiz.qid);
+    state.answers.push(answerRecord(false, { revealed: true, timeout: true }));
     avatar.setMood('oops'); try { sfx.sfxWrong(); } catch (_) {}
-    logEvent('log.timeout', { n: quiz.door });
+    logEvent('log.timeout', { n: currentGlobalNo() });
     setBubble(st('salon.timeout'));
     renderPanel(); publishNow();
-    setTimeout(() => { if (!cancelled && quiz && quiz.timedOut && !quiz.opened) openDoor(quiz.door, 0, { timeout: true }); }, 1300);
+    const qid = quiz.qid;
+    setTimeout(() => { if (!cancelled && quiz && quiz.qid === qid && quiz.timedOut && !quiz.opened) nextQuestionOrOpen(0, { timeout: true }); }, 1300);
   }
   function softHintTimeout() {
     if (!quiz || quiz.passed || quiz.revealed || quiz.hintShown) return;
     quiz.hintShown = true; state.hintShown = true; state.softHintShown = true; state.hintsUsed++;
-    logEvent('log.timeHint', { n: quiz.door });
+    logEvent('log.timeHint', { n: currentGlobalNo() });
     renderPanel(); publishNow();
   }
 
@@ -679,7 +742,7 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
     renderDots();
     if (n >= 5) { setBubble(`🏆 ${st('done.title')}`); finishEscape(); return; }
     // 다음 문으로
-    state.doorIdx = n; state.atDoor = false; state.wrongCount = 0; state.hintShown = false;
+    state.doorIdx = n; state.qIdx = 0; state.atDoor = false; state.wrongCount = 0; state.hintShown = false;
     state.doorStartedAt = Date.now(); state.doorTimeLeftMs = BATTLE_SECONDS * 1000;
     quiz = null;
     recomputeNav();
@@ -703,7 +766,7 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
     const play = {
       id: 's' + endAt.toString(36), roomCode: 'SALON', learner, level: 'beginner', place: 'salon', goal: 5,
       stamps: state.doorsOpen.size, score: state.score,
-      correct: state.answers.filter((a) => a.correct).length, total: 5,
+      correct: state.answers.filter((a) => a.correct).length, total: Q_TOTAL, questions: Q_TOTAL,
       durationMs: state.elapsedMs, completed: true, startedAt: new Date(state.startedAt).toISOString(), endedAt: new Date(endAt).toISOString(),
       answers: state.answers.slice(), attempts: state.answers.filter((a) => !a.correct).length,
       mode: 'salon-maze', battle: isBattle, autoUsed: state.autoUsed, autoAssist: state.autoUsed,
@@ -716,7 +779,7 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
 
   function showComplete(play) {
     const time = fmtClock(play.durationMs);
-    const reviewQuizzes = (play.reviewLater || []).map((n) => quizForDoor(n)).filter(Boolean);
+    const reviewQuizzes = (play.reviewLater || []).map((id) => QUESTIONS.find((qq) => qq.id === id)).filter(Boolean);
     openModal(`
       <div class="sal-complete" data-testid="salon-complete">
         <button class="x" data-close>✕</button>
@@ -767,16 +830,19 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
     const zoneName = doorZoneName(d);
     const isNext = state.doorsOpen.has(d.n - 1);
     const justOpened = d.n > 1 && state.doorsOpen.has(d.n - 1);
+    const dqs = questionsForDoor(d.n);
+    const zno = ZONE_NO[d.zone] || 1;
     panel.innerHTML = `
       <div class="sal-guide" data-testid="salon-guide">
         <div class="sal-qhead">
           <span class="sal-chip door">🚪 ${esc(st('quiz.doorOf', { n: d.n }))}</span>
-          <span class="sal-chip zone">${esc(ZONE_EMOJI[d.zone === 'EXIT' ? 'E' : d.zone])} ${esc(zoneName)}</span>
-          <span class="sal-chip game">${esc(st('game.' + d.game))}</span>
+          <span class="sal-chip zoneq">${esc(st('salon.zoneQ', { z: zno, q: 1 }))}</span>
+          <span class="sal-chip zone">${esc(ZONE_EMOJI[d.zone] || '')} ${esc(zoneName)}</span>
         </div>
         ${justOpened ? `<div class="sal-opened-banner">🟢 ${esc(st('quiz.doorOpened'))}</div>` : ''}
         <div class="sal-guide-title">${esc(st('guide.title', { n: d.n, zone: zoneName }))}</div>
         <div class="sal-guide-sub">${esc(st('guide.sub'))}</div>
+        <div class="sal-guide-qlist" data-testid="salon-zone-qlist">${dqs.map((qq, i) => `<span class="sal-qpill"><b>${i + 1}</b>${esc(st('game.' + qq.game))}</span>`).join('')}</div>
         <div class="sal-guide-dist">${esc(st('salon.distTop', { n: d.n, zone: zoneName, dist: (navInfo.route ? navInfo.dist : 0).toFixed(1) }))}</div>
         <div class="sal-guide-btns">
           <button type="button" class="sal-btn sal-btn-amber sal-btn-big" id="sal-goto">${esc(st('guide.go'))}</button>
@@ -807,9 +873,11 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
 
   function headHtml(d) {
     const zoneName = doorZoneName(d);
+    const zno = ZONE_NO[d.zone] || 1;
     return `<div class="sal-qhead">
       <span class="sal-chip door">🚪 ${esc(st('quiz.doorOf', { n: d.n }))} · ${esc(zoneName)}</span>
-      <span class="sal-chip game">${esc(st('game.' + d.game))}</span>
+      <span class="sal-chip zoneq" data-testid="salon-zoneq">${esc(st('salon.zoneQ', { z: zno, q: state.qIdx + 1 }))}</span>
+      <span class="sal-chip game">${esc(st('game.' + quiz.game))}</span>
       ${timerHtml()}
     </div>`;
   }
@@ -837,6 +905,7 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
     return `<div class="sal-reveal" data-testid="salon-reveal">
       <div class="sal-reveal-top"><span class="sal-reveal-tag">${esc(st('quiz.answer'))}</span><b class="sal-reveal-ans">${esc(q.ko)}</b></div>
       ${pickLang(q.meaning) !== q.ko ? `<div class="sal-reveal-tr">${esc(pickLang(q.meaning))}</div>` : ''}
+      ${q.hint2 ? `<div class="sal-reveal-tip">${esc(pickLang(q.hint2))}</div>` : ''}
       <div class="sal-reveal-btns">
         <button type="button" class="sal-btn sal-btn-teal" data-listen="sal-rev" data-rate="0.75">${esc(st('quiz.listenSlow'))}</button>
         <button type="button" class="sal-btn sal-btn-ghost" data-listen="sal-rev" data-rate="1">${esc(st('quiz.listenNormal'))}</button>
@@ -876,6 +945,7 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
       const parts = String(q.show).split(/\[\s*___\s*\]/);
       body = `
         <div class="sal-prompt">${esc(st('quiz.blankPrompt'))}</div>
+        ${q.note ? `<div class="sal-note" data-testid="salon-note">${esc(pickLang(q.note))}</div>` : ''}
         <div class="sal-sentence big"><span class="sal-sentence-ko">${esc(parts[0])}<span class="sal-blank">___</span>${esc(parts[1] || '')}</span></div>
         <div class="sal-opts row3" data-testid="salon-options">
           ${quiz.opts.map((o, i) => `<button type="button" class="sal-opt word ${quiz.passed && o.correct ? 'correct' : ''}" data-i="${i}" data-correct="${o.correct ? '1' : '0'}" ${locked ? 'disabled' : ''}><b>${esc(o.ko)}</b><small>${esc(pickLang(o.tr))}</small></button>`).join('')}
@@ -922,7 +992,7 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
         ${feedbackHtml()}
         ${hintHtml()}
         ${revealHtml()}
-        ${quiz.passed ? `<div class="sal-opening">${esc(st('quiz.correct'))}</div>` : ''}
+        ${quiz.passed ? `<div class="sal-opening">${esc(quiz.fbKind === 'ok2' ? st('quiz.reviewLater') : (quiz.lastInDoor ? st('quiz.correct') : st('quiz.correctNext')))}</div>` : ''}
       </div>`;
 
     // ---------- 이벤트 바인딩 ----------
@@ -1104,7 +1174,9 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
     debug: {
       get state() {
         return {
-          doorIdx: state.doorIdx, currentDoor: currentDoor() ? currentDoor().n : null,
+          doorIdx: state.doorIdx, qIdx: state.qIdx, currentDoor: currentDoor() ? currentDoor().n : null,
+          currentQ: currentQuestion() ? currentQuestion().id : null, qGlobal: state.finished ? Q_TOTAL : currentGlobalNo(), qDone: qDoneCount(), totalQ: Q_TOTAL,
+          zoneNo: currentDoor() ? ZONE_NO[currentDoor().zone] : null,
           doorsOpen: [...state.doorsOpen], score: state.score, atDoor: state.atDoor,
           wrongCount: state.wrongCount, hintsUsed: state.hintsUsed, reviewLater: [...state.reviewLater],
           autoOn: state.autoOn, autoUsed: state.autoUsed, finished: state.finished, phase: state.phase,
@@ -1112,8 +1184,8 @@ export function mountSalon(root, { rerender, query = {} } = {}) {
         };
       },
       get avatar() { const p = avatar.root.position; return { x: p.x, z: p.z, yaw: avatar.root.rotation.y, mood: avatar.mood }; },
-      get doors() { return DOORS.map((d) => ({ n: d.n, open: state.doorsOpen.has(d.n), x: d.doorX, z: d.doorZ, approach: d.approach, game: d.game, cellA: d.cellA, cellB: d.cellB })); },
-      get quiz() { return quiz ? { door: quiz.door, game: quiz.game, wrongCount: quiz.wrongCount, revealed: quiz.revealed, passed: quiz.passed, hintShown: quiz.hintShown, timedOut: quiz.timedOut, fb: quiz.fb } : null; },
+      get doors() { return DOORS.map((d) => ({ n: d.n, zone: d.zone, open: state.doorsOpen.has(d.n), x: d.doorX, z: d.doorZ, approach: d.approach, game: questionsForDoor(d.n)[0].game, games: questionsForDoor(d.n).map((q) => q.game), cellA: d.cellA, cellB: d.cellB })); },
+      get quiz() { return quiz ? { door: quiz.door, qid: quiz.qid, qIdx: quiz.qIdx, qGlobal: currentGlobalNo(), game: quiz.game, wrongCount: quiz.wrongCount, revealed: quiz.revealed, passed: quiz.passed, hintShown: quiz.hintShown, timedOut: quiz.timedOut, fb: quiz.fb } : null; },
       get autoAvailable() { return !isBattle && !!autoBtn && !autoBtn.hidden; },
       get walker() { return { type: walker.type, queue: walker.queue.length }; },
       get nav() { return { dist: navInfo.dist, text: progTxt ? progTxt.textContent : '', arrows: navGuide.visibleCount, arrived: state.atDoor }; },

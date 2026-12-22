@@ -1,7 +1,8 @@
 // 말문클릭 3D 한국어 타운 — 💇 미용실 3D 미로형 방탈출 공간 (구역 5개 · 문 5개 · 실제 소품)
 //  · 8×6 칸(2m = 16m×12m) 미로: 높은 파티션 벽 · 복도 · 막다른 길 · 우회로
-//  · A 입구 리셉션(안내 데스크·대기 소파·가격표) → B 샴푸실(샴푸대·세면대·수건걸이·거품) → C 커트 존(거울·미용 의자·가위/빗 트레이)
-//  → D 드라이/스타일링 존(후드 드라이기·거울 조명·드라이 카트) → E 계산대/EXIT(포스기·카드 리더·EXIT 간판)
+//  · A 예약·접수(안내 데스크·대기 소파·가격표) → B 커트 상담(거울·미용 의자·가위/빗 트레이·커트 포스터)
+//  → C 샴푸실(샴푸대·세면대·수건걸이·거품) → D 염색·파마(후드 드라이기·컬러/펌 포스터·미용 의자)
+//  → E 드라이·계산(포스기·카드 리더·드라이 체어·EXIT 간판)
 import { THREE, canvasTex, labelSprite, roundRect } from './engine.js';
 import {
   MAZE, ZONE_BOUNDS, ZONE_IDS, ZONE_EMOJI, DOORS, DOOR_OPENING, computeWalls, cellCenter,
@@ -45,7 +46,8 @@ function floorTex(zone) {
       for (let r = 0; r <= rows; r++) { ctx.beginPath(); ctx.moveTo(0, r * ph); ctx.lineTo(w, r * ph); ctx.stroke(); }
     }, { repeat: [4, 6] });
   }
-  if (zone === 'B') {
+  if (zone === 'C') {
+    // C 샴푸실 — 청록 타일
     return canvasTex(512, 512, (ctx, w, h) => {
       ctx.fillStyle = '#bfe6e7'; ctx.fillRect(0, 0, w, h);
       const n = 8, s = w / n;
@@ -56,9 +58,10 @@ function floorTex(zone) {
       }
       ctx.strokeStyle = '#7fb9bf'; ctx.lineWidth = 2;
       for (let i = 0; i <= n; i++) { ctx.beginPath(); ctx.moveTo(i * s, 0); ctx.lineTo(i * s, h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * s); ctx.lineTo(w, i * s); ctx.stroke(); }
-    }, { repeat: [3, 2] });
+    }, { repeat: [3, 3] });
   }
-  if (zone === 'C') {
+  if (zone === 'B') {
+    // B 커트 상담 — 핑크 모자이크 타일
     return canvasTex(512, 512, (ctx, w, h) => {
       ctx.fillStyle = '#f2d2d6'; ctx.fillRect(0, 0, w, h);
       const n = 6, s = w / n;
@@ -68,7 +71,7 @@ function floorTex(zone) {
       }
       ctx.strokeStyle = '#cfa0ab'; ctx.lineWidth = 3;
       for (let i = 0; i <= n; i++) { ctx.beginPath(); ctx.moveTo(i * s, 0); ctx.lineTo(i * s, h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * s); ctx.lineTo(w, i * s); ctx.stroke(); }
-    }, { repeat: [3, 3] });
+    }, { repeat: [3, 2] });
   }
   if (zone === 'D') {
     return canvasTex(512, 512, (ctx, w, h) => {
@@ -190,7 +193,7 @@ export function buildSalon(scene, { tex } = {}) {
   });
 
   // ---------- 문 5개 ----------
-  const ZONE_DOOR_COLOR = { B: '#1f8f96', C: '#b24d5c', D: '#6b52a8', E: '#b8862f', EXIT: '#1c8f5a' };
+  const ZONE_DOOR_COLOR = { A: '#b8862f', B: '#b24d5c', C: '#1f8f96', D: '#6b52a8', E: '#a3782a' };
   const doorObjs = [];
 
   function buildInteriorDoor(d) {
@@ -668,13 +671,26 @@ export function buildSalon(scene, { tex } = {}) {
     p2.rotation.y = Math.PI / 2; p2.position.set(-7.86, 1.45, -2.6); group.add(p2);
   }
 
-  // ── B 샴푸실 (cols 2-4 × rows 0-1)
-  makeShampooUnit(-2, -5.35, 0); obs(-2, -5.35, 0.5);
-  makeShampooUnit(0, -4.1, 0); obs(0, -4.1, 0.5);
-  makeWetSign(-3.55, -2.3); obs(-3.55, -2.3, 0.25);
-  // 수건걸이 (서쪽 벽 x=-4 안쪽 면 · B 구역)
+  // ── B 커트 상담 (cols 2-4 × rows 0-1) — 미용 의자 2 · 벽 거울 · 커트 트레이 · 커트 포스터
+  makeMirrorWall(-3.0, -5.86, 0, { w: 1.3, h: 0.95, y: 1.55, bulb: true, light: true });
+  makeStylingChair(-3.0, -4.95, Math.PI, { color: '#7b3a4a' }); obs(-3.0, -4.95, 0.5);
+  makeMirrorWall(-0.2, -5.86, 0, { w: 1.5, h: 0.95, y: 1.55, bulb: true, light: true });
+  makeStylingChair(-0.2, -4.95, Math.PI, { color: '#7b3a4a' }); obs(-0.2, -4.95, 0.5);
+  makeCart(-1.45, -2.3, 0.4, { dryers: 1, tools: true }); obs(-1.45, -2.3, 0.4);
+  makeProductShelf(-0.6, -2.2, Math.PI, { w: 1.2, h: 1.4 }); obs(-0.6, -2.2, 0.26);
+  // 커트 상담 포스터 (서벽 x=-4 안쪽 면, 문 1 위쪽)
   {
-    const g = new THREE.Group(); g.position.set(-3.86, 0, -5.1); g.rotation.y = Math.PI / 2; group.add(g);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.86), new THREE.MeshBasicMaterial({ map: makeHairPoster('CUT', 'HAIR CUT', '#5a2140', '#b0566f', '✂️') }));
+    p.position.set(-3.86, 1.52, -4.7); p.rotation.y = Math.PI / 2; group.add(p);
+  }
+
+  // ── C 샴푸실 (cols 5-7 × rows 0-2) — 샴푸대 2 · 수건걸이 · 미끄럼 표지 · 거품 · 벽 거울
+  makeShampooUnit(7.0, -5.3, 0); obs(7.0, -5.3, 0.5);
+  makeShampooUnit(5.2, -1.0, 0); obs(5.2, -1.0, 0.5);
+  makeWetSign(4.1, -4.4); obs(4.1, -4.4, 0.22);
+  // 수건걸이 (서쪽 벽 x=2 안쪽 면 · C 구역 z=-3)
+  {
+    const g = new THREE.Group(); g.position.set(2.14, 0, -3.0); g.rotation.y = Math.PI / 2; group.add(g);
     g.add(bx(0.95, 0.05, 0.05, chromeMat, 0, 1.35, 0.05));
     [-0.36, 0.36].forEach((dx) => g.add(bx(0.05, 0.05, 0.1, chromeMat, dx, 1.35, 0.02)));
     const cols = ['#fbe8d3', '#f7c6cf', '#cfe9f2', '#e8e2d0'];
@@ -683,42 +699,24 @@ export function buildSalon(scene, { tex } = {}) {
       tw.castShadow = true; g.add(tw);
     });
   }
-  // 샴푸실 벽 거울 (뒤벽 z=-6) · 전구 조명
-  makeMirrorWall(-1, -5.86, 0, { w: 2.6, h: 0.95, y: 1.55, bulb: true, light: true });
-  // 샴푸폼 거품 (통통 떠오르는 비눗방울)
+  // 샴푸실 벽 거울 (뒤벽 z=-6, x=5) · 전구 조명
+  makeMirrorWall(5.0, -5.86, 0, { w: 2.3, h: 0.95, y: 1.55, bulb: true, light: true });
+  // 샴푸 제품 선반 (동벽 x=8 안쪽 면)
+  makeProductShelf(7.65, -3.7, -Math.PI / 2, { w: 1.0, h: 1.3 }); obs(7.65, -3.7, 0.28);
+  // 샴푸 거품 (통통 떠오르는 비눗방울)
   {
     const bub = [];
     const bm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.62 });
     for (let i = 0; i < 16; i++) {
       const r = 0.05 + Math.random() * 0.07;
-      const s = sp(r, bm, -2.4 + Math.random() * 3.0, 0.9 + Math.random() * 0.8, -5.2 + Math.random() * 1.2, 10);
+      const s = sp(r, bm, 4.2 + Math.random() * 3.0, 0.9 + Math.random() * 0.8, -5.3 + Math.random() * 1.2, 10);
       group.add(s); bub.push({ s, y0: s.position.y, ph: Math.random() * 6.28, sp: 0.35 + Math.random() * 0.4 });
     }
     addUpdater((dt, t) => {
       bub.forEach((b) => { b.s.position.y = b.y0 + Math.sin(t * b.sp + b.ph) * 0.16; b.s.position.x += Math.sin(t * 0.7 + b.ph) * dt * 0.05; });
     });
   }
-
-  // ── C 커트 존 (cols 5-7 × rows 0-2)
-  makeStylingChair(4, -4, -Math.PI / 2, { color: '#7b3a4a' }); obs(4, -4, 0.5);
-  makeStylingChair(4, -2, -Math.PI / 2, { color: '#7b3a4a' }); obs(4, -2, 0.5);
-  makeCart(2.55, -0.15, 0.4, { dryers: 1, tools: true }); obs(2.55, -0.15, 0.42);
-  makeProductShelf(7.65, -4, -Math.PI / 2, { w: 1.0, h: 1.45 }); obs(7.65, -4, 0.3);
-  // 벽 거울 (서쪽 벽 x=2 → +x 면 · 두 미용의자가 마주 봄)
-  makeMirrorWall(2.14, -3, Math.PI / 2, { w: 1.7, h: 1.0, y: 1.42, bulb: true, light: true });
-  // 오른쪽 벽 거울 2개
-  makeMirrorWall(7.86, -1.2, -Math.PI / 2, { w: 1.15, h: 0.95, y: 1.45, bulb: true, light: true });
-  makeMirrorWall(7.86, -5.1, -Math.PI / 2, { w: 0.9, h: 0.9, y: 1.5, bulb: true, light: false });
-  // 커트 존 포스터 (뒤벽 z=-6, C 왼쪽)
-  {
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), new THREE.MeshBasicMaterial({ map: makeHairPoster('CUT', 'HAIR CUT', '#5a2140', '#b0566f', '✂️') }));
-    p.position.set(4.4, 1.5, -5.86); group.add(p);
-    const b1 = bx(0.8, 0.06, 0.1, std('#7b3a4a', { rough: 0.5 }), 5, 0.12, -5.8); group.add(b1);
-  }
-  // 헤어 제품 진열 (뒤벽 z=-6, C 오른쪽)
-  makeProductShelf(6.9, -5.7, 0, { w: 0.9, h: 1.3 });
-
-  // ── D 드라이 · 스타일링 존 (cols 2-4 × rows 2-5)
+  // ── D 염색 · 파마 (cols 2-4 × rows 2-5) — 후드 드라이기 의자 2 (열처리·약 대기) · 컬러/펌 포스터
   makeStylingChair(0, 0, -Math.PI / 2, { hood: true, color: '#54506e' }); obs(0, 0, 0.5);
   makeStylingChair(-2, 2, -Math.PI / 2, { hood: true, color: '#54506e' }); obs(-2, 2, 0.5);
   makeCart(0, 4, 0.2, { dryers: 2, tools: true }); obs(0, 4, 0.45);
@@ -727,21 +725,25 @@ export function buildSalon(scene, { tex } = {}) {
   makeMirrorWall(-3.86, -0.7, Math.PI / 2, { w: 1.25, h: 1.0, y: 1.42, bulb: true, light: true });
   makeMirrorWall(-3.86, 1.8, Math.PI / 2, { w: 1.5, h: 1.0, y: 1.42, bulb: true, light: true });
   makeMirrorWall(-3.86, 4.5, Math.PI / 2, { w: 1.4, h: 1.0, y: 1.42, bulb: true, light: false });
-  // 드라이 존 포스터 (북벽 z=-2)
+  // 염색·파마 포스터 (북벽 z=-2)
   {
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: makeHairPoster('STYLE', 'DRY & IRON', '#3d2f6e', '#8a74d1', '💨') }));
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: makeHairPoster('COLOR', 'TREND HAIR', '#3d2f6e', '#8a74d1', '🎨') }));
     p.position.set(-2.2, 1.48, -1.86); group.add(p);
     const p2 = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: makeHairPoster('PERM', 'SOFT WAVE', '#1f5c4a', '#4fa88a', '🌀') }));
     p2.position.set(-0.2, 1.48, -1.86); group.add(p2);
-    const p3 = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: makeHairPoster('SHINE', 'GLOSSY HAIR', '#6e2f4a', '#c06a8a', '✨') }));
+    const p3 = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: makeHairPoster('HEAT', 'GLOSS CARE', '#6e2f4a', '#c06a8a', '✨') }));
     p3.position.set(1.2, 1.48, -1.86); group.add(p3);
   }
 
-  // ── E 계산대 · EXIT (cols 5-7 × rows 3-5)
+  // ── E 드라이 · 계산 (cols 5-7 × rows 3-5) — 포스기·카드 리더·드라이 체어 + 거울·EXIT
   makeCounter(4, 4, 0); obs(4, 4, 0.55);
   makeStanchion(6, 2); obs(6, 2, 0.3);
   makePlant(7.6, 5.6); obs(7.6, 5.6, 0.3);
   makeBench(4, 2, 0); obs(4, 2, 0.42);
+  // 드라이 체어 + 남벽 거울 (마지막 마무리 드라이 자리)
+  makeMirrorWall(6.55, 5.86, Math.PI, { w: 1.25, h: 0.95, y: 1.52, bulb: true, light: true });
+  makeStylingChair(6.55, 5.2, 0, { color: '#7b3a4a' }); obs(6.55, 5.2, 0.45);
+  makeCart(5.1, 5.4, 0.3, { dryers: 1, tools: true }); obs(5.1, 5.4, 0.36);
   // 북벽 (z=0) 결제 안내 보드
   {
     const t = signTex(768, 256, (ctx, w, h) => {
@@ -763,11 +765,11 @@ export function buildSalon(scene, { tex } = {}) {
 
   // ---------- 구역 표지 (벽면 간판 + 떠 있는 이름표) ----------
   const ZONE_SIGN = {
-    A: { text: '🛎️ RECEPTION · 입구', x: -7.86, y: 2.08, z: -3.0, rotY: Math.PI / 2, w: 1.9 },
-    B: { text: '🫧 SHAMPOO · 샴푸실', x: -3.86, y: 1.98, z: -2.9, rotY: Math.PI / 2, w: 1.55 },
-    C: { text: '✂️ CUT ZONE · 커트', x: 5.2, y: 2.1, z: -0.14, rotY: Math.PI, w: 2.1 },
-    D: { text: '💨 DRY & STYLE · 드라이', x: -1.0, y: 2.14, z: -1.86, rotY: 0, w: 2.3 },
-    E: { text: '💳 CASHIER · 계산대', x: 5.6, y: 2.14, z: 0.14, rotY: 0, w: 1.9 },
+    A: { text: '🛎️ BOOKING · 예약 · 접수', x: -7.86, y: 2.08, z: -3.0, rotY: Math.PI / 2, w: 1.9 },
+    B: { text: '✂️ CUT CONSULT · 커트 상담', x: -3.86, y: 1.98, z: -2.9, rotY: Math.PI / 2, w: 1.55 },
+    C: { text: '🫧 SHAMPOO · 샴푸실', x: 5.2, y: 2.1, z: -0.14, rotY: Math.PI, w: 2.1 },
+    D: { text: '🎨 COLOR & PERM · 염색 · 파마', x: -1.0, y: 2.14, z: -1.86, rotY: 0, w: 2.3 },
+    E: { text: '💳 DRY & CHECKOUT · 드라이 · 계산', x: 5.6, y: 2.14, z: 0.14, rotY: 0, w: 1.9 },
   };
   ZONE_IDS.forEach((z) => {
     const s = ZONE_SIGN[z];
@@ -811,8 +813,8 @@ export function buildSalon(scene, { tex } = {}) {
     m.position.set(-6, 2.25, 5.86); m.rotation.y = Math.PI; group.add(m);
   }
 
-  // ---------- 구역별 조명 ----------
-  [[-6, 3.2, 1.5, '#ffd9a8', 8], [-1, 3.0, -4, '#9fe8ef', 8], [5, 3.2, -3, '#ffc9d2', 9], [-1, 3.2, 2, '#d9c9ff', 8], [5, 3.2, 3.2, '#ffd27a', 9]].forEach(([x, y, z, c, i]) => {
+  // ---------- 구역별 조명 (B 커트=핑크 · C 샴푸=민트) ----------
+  [[-6, 3.2, 1.5, '#ffd9a8', 8], [-1, 3.0, -4, '#ffc9d2', 8], [5, 3.2, -3, '#9fe8ef', 9], [-1, 3.2, 2, '#d9c9ff', 8], [5, 3.2, 3.2, '#ffd27a', 9]].forEach(([x, y, z, c, i]) => {
     const l = new THREE.PointLight(c, i, 10, 2); l.position.set(x, y, z); group.add(l);
   });
   // EXIT 간판 초록빛 (살짝)
