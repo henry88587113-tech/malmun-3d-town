@@ -1,11 +1,13 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
-import { mountHome } from './screens/home.js?v=20261222-overlapfix';
+import { mountHome } from './screens/home.js?v=20261222-salon1';
 import { mountMore } from './screens/more.js?v=20261222-overlapfix';
 import { mountCreate } from './screens/create.js';
 import { mountAdmin } from './screens/admin.js';
 import { mountPlay } from './screens/play.js?v=20261222-overlapfix';
 import { mountQuizOnly } from './screens/quizonly.js?v=20261222-overlapfix';
 import { mountVerbs } from './screens/verbs.js?v=20261222-overlapfix';
+import { mountSalon } from './screens/salon.js?v=20261222-salon1';
+import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-salon1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
@@ -31,11 +33,12 @@ function parseHash() {
   if (path.match(/^\/admin\/?$/)) return { name: 'admin', query };
   if (path.match(/^\/quiz\/?$/)) return { name: 'quiz', query };
   if (path.match(/^\/verbs\/?$/)) return { name: 'verbs', query };
+  if (path.match(/^\/salon-broadcast\/?$/)) return { name: 'salon-broadcast', query };
+  if (path.match(/^\/salon\/?$/)) return { name: 'salon', query };
   if ((m = path.match(/^\/play\/([A-Za-z0-9_-]+)\/?$/))) return { name: 'play', query, params: { code: m[1] } };
   if (path.match(/^\/play\/?$/)) return { name: 'play', query, params: {} };
   return { name: 'home', query };
 }
-
 function render() {
   if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
   try { closeModal(); } catch (_) {}
@@ -74,6 +77,21 @@ function render() {
     else if (route.name === 'admin') { mountAdmin(root, { rerender }); cleanup = null; }
     else if (route.name === 'quiz') { document.body.classList.remove('play-mode'); cleanup = mountQuizOnly(root, { rerender, query: route.query }); return; }
     else if (route.name === 'verbs') { document.body.classList.remove('play-mode'); cleanup = mountVerbs(root, { rerender, query: route.query }); return; }
+    else if (route.name === 'salon') {
+      // 💇 미용실 3D 미로형 방탈출 (#/salon · ?mode=battle · ?tournament=1)
+      document.body.classList.add('play-mode');
+      const inst = mountSalon(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      window.__salonPlay = inst;
+      return;
+    }
+    else if (route.name === 'salon-broadcast') {
+      // 📺 미용실 미로 16:9 실시간 중계화면 (#/salon-broadcast)
+      document.body.classList.remove('play-mode');
+      const inst = mountSalonBroadcast(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      return;
+    }
     else { mountHome(root, { rerender }); cleanup = null; }
 
     window.scrollTo({ top: 0, behavior: 'auto' });

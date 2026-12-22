@@ -2,6 +2,11 @@
 // theme: 방(room).place 에 저장되는 테마 코드 (cafe | conv | hospital | subway) — 3D 빌더·문제은행과 1:1
 export const PLACES = [
   {
+    id: 'salon', emoji: '💇', nameKey: 'place.salon', descKey: 'place.salonD',
+    img: 'assets/salon-hero.jpg', status: 'live', route: '#/salon', isNew: true, color: '#b24d5c',
+    scenes: ['3D 미로 미용실 5구역', '문 5개 · 미니게임 5종', '16:9 실시간 중계화면'],
+  },
+  {
     id: 'cafe', theme: 'cafe', emoji: '☕', nameKey: 'place.cafe', descKey: 'place.cafeD',
     img: 'assets/cafe-hero.jpg', status: 'live', color: '#8a5428',
     scenes: ['실사 한국 카페', '우드 바닥 · 벽돌벽 · 에스프레소 머신', '한국어 메뉴판 · 출구 EXIT 문'],

@@ -103,6 +103,8 @@ export const DICT = {
   'home.foot': ['말문클릭 3D 한국어 타운 · 1탄 카페 탈출 · 무료 체험 · 설치 없이 브라우저에서 바로', 'Malmun Click 3D Korean Town · Vol.1 Café Escape · Free · right in your browser', 'マルムンクリック3D韓国語タウン・第1弾カフェ脱出・無料・ブラウザですぐ', 'Malmun Click 3D韩语小镇 · 第1弹 咖啡厅逃脱 · 免费 · 浏览器直接玩', 'Malmun Click 3D Thị trấn tiếng Hàn · Tập 1 Thoát quán cà phê · Miễn phí · chơi ngay trên trình duyệt', 'Malmun Click 3D Kota Korea · Vol.1 Kabur Kafe · Gratis · langsung di browser', 'Malmun Click 3D Ciudad Coreana · Vol.1 Escape del Café · Gratis · en tu navegador'],
 
   // ---------- 장소 ----------
+  'place.salon': ['💇 미용실 미로 방탈출', '💇 Salon Maze Escape', '💇 美容室ミステリー脱出', '💇 美发店迷宫逃脱', '💇 Thoát hiểm mê cung tiệm tóc', '💇 Escape Labirin Salon', '💇 Escape del laberinto de peluquería'],
+  'place.salonD': ['3D 미로 미용실에서 5개 문을 열고 탈출! 문마다 미니게임 5종(뜻 고르기·빈칸·문장 나열·듣기·타이핑) + 16:9 실시간 중계화면!', 'Escape the 3D salon maze through 5 doors! 5 mini-games (meaning · blank · sentence order · listening · typing) + a 16:9 live broadcast screen!', '3D迷路の美容室で5つのドアを開けて脱出！ドアごとに5種類のミニゲーム（意味・空欄・並べ替え・聞き取り・タイピング）＋16:9リアルタイム中継！', '在3D迷宫美发店打开5扇门逃脱！每扇门都有5种小游戏（选意思·填空·句子排序·听力·打字）+ 16:9实时直播画面！', 'Thoát khỏi mê cung tiệm tóc 3D qua 5 cửa! 5 mini-game (chọn nghĩa · điền chỗ trống · sắp xếp câu · nghe · gõ chữ) + màn hình truyền hình trực tiếp 16:9!', 'Kabur dari labirin salon 3D lewat 5 pintu! 5 mini-game (arti · rumpang · susun kalimat · dengar · ketik) + layar siaran langsung 16:9!', '¡Escapa del laberinto 3D del salón abriendo 5 puertas! 5 minijuegos (significado · espacio · ordenar frase · escuchar · escribir) + pantalla de transmisión en vivo 16:9!'],
   'place.cafe': ['☕ 카페 탈출', '☕ Café Escape', '☕ カフェ脱出', '☕ 咖啡厅逃脱', '☕ Thoát quán cà phê', '☕ Kabur Kafe', '☕ Escape del Café'],
   'place.cafeD': ['실사 한국 카페에서 10개 행동 미션으로 스탬프를 모아 EXIT 문을 열어요!', 'Collect stamps from 10 action missions in a real Korean café and open the EXIT door!', '実写の韓国カフェで10個の行動ミッションをクリアしてスタンプを集め、EXITの扉を開けよう！', '在实景韩国咖啡厅完成10个动作任务，集齐印章打开EXIT出口门！', 'Hoàn thành 10 nhiệm vụ hành động trong quán cà phê Hàn Quốc thật để mở cửa EXIT!', 'Selesaikan 10 misi aksi di kafe Korea sungguhan lalu buka pintu EXIT!', '¡Completa 10 misiones en un café coreano real y abre la puerta EXIT!'],
   'place.restaurant': ['🍽️ 식당 탈출', '🍽️ Restaurant Escape', '🍽️ レストラン脱出', '🍽️ 餐厅逃脱', '🍽️ Thoát nhà hàng', '🍽️ Kabur Restoran', '🍽️ Escape del Restaurante'],
@@ -569,13 +571,13 @@ export const DICT = {
   'nav.act.bye': ['작별 인사', 'Say bye', 'さようなら', '说再见', 'Tạm biệt', 'Selamat tinggal', 'Adiós'],
   // ---------- 20261221-nav2: 문서 제목 · 빠른 이동 라벨 · 미션 안내 ----------
   'doc.title': [
-    '말문클릭 3D 한국어 타운 — ☕ 카페 · 🏪 편의점 · 🏥 병원 · 🚇 지하철 3D 탈출',
-    'Malmun Click 3D Korean Town — ☕ Café · 🏪 Convenience Store · 🏥 Hospital · 🚇 Subway 3D Escape',
-    'マルムンクリック 3D 韓国語タウン — ☕ カフェ・🏪 コンビニ・🏥 病院・🚇 地下鉄 3D 脱出',
-    'Malmun Click 3D 韩语小镇 — ☕ 咖啡厅 · 🏪 便利店 · 🏥 医院 · 🚇 地铁 3D 逃脱',
-    'Malmun Click 3D Thị trấn tiếng Hàn — ☕ Quán cà phê · 🏪 Cửa hàng tiện lợi · 🏥 Bệnh viện · 🚇 Tàu điện ngầm 3D',
-    'Malmun Click 3D Kota Korea — ☕ Kafe · 🏪 Minimarket · 🏥 Rumah Sakit · 🚇 Kereta Bawah Tanah 3D',
-    'Malmun Click 3D Ciudad Coreana — ☕ Cafetería · 🏪 Tienda · 🏥 Hospital · 🚇 Metro 3D',
+    '말문클릭 3D 한국어 타운 — 💇 미용실 미로 방탈출 · ☕ 카페 · 🏪 편의점 · 🏥 병원 · 🚇 지하철 3D 탈출',
+    'Malmun Click 3D Korean Town — 💇 Salon Maze Escape · ☕ Café · 🏪 Convenience Store · 🏥 Hospital · 🚇 Subway 3D Escape',
+    'マルムンクリック 3D 韓国語タウン — 💇 美容室ミステリー脱出・☕ カフェ・🏪 コンビニ・🏥 病院・🚇 地下鉄 3D 脱出',
+    'Malmun Click 3D 韩语小镇 — 💇 美发店迷宫逃脱 · ☕ 咖啡厅 · 🏪 便利店 · 🏥 医院 · 🚇 地铁 3D 逃脱',
+    'Malmun Click 3D Thị trấn tiếng Hàn — 💇 Thoát hiểm mê cung tiệm tóc · ☕ Quán cà phê · 🏪 Cửa hàng tiện lợi · 🏥 Bệnh viện · 🚇 Tàu điện ngầm 3D',
+    'Malmun Click 3D Kota Korea — 💇 Escape Labirin Salon · ☕ Kafe · 🏪 Minimarket · 🏥 Rumah Sakit · 🚇 Kereta Bawah Tanah 3D',
+    'Malmun Click 3D Ciudad Coreana — 💇 Escape del laberinto de peluquería · ☕ Cafetería · 🏪 Tienda · 🏥 Hospital · 🚇 Metro 3D',
   ],
   'play.quickMove': ['빠른 이동', 'Quick move', 'クイック移動', '快速移动', 'Di chuyển nhanh', 'Gerak cepat', 'Movimiento rápido'],
   'play.missionHint': [

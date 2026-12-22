@@ -43,7 +43,7 @@ export function mountHome(root, { rerender }) {
         </div>
       </div>
       <div class="hero-scene-tags">
-        <span>${esc(t('place.cafe'))}</span><span>${esc(t('place.convenience'))}</span><span>${esc(t('place.hospital'))}</span><span>${esc(t('place.subway'))}</span>
+        <span>${esc(t('place.salon'))}</span><span>${esc(t('place.cafe'))}</span><span>${esc(t('place.convenience'))}</span><span>${esc(t('place.hospital'))}</span><span>${esc(t('place.subway'))}</span>
       </div>
     </section>
 
@@ -168,6 +168,7 @@ export function mountHome(root, { rerender }) {
       const id = btn.dataset.place;
       const p = PLACES.find((x) => x.id === id);
       if (!p) return;
+      if (p.route) { location.hash = p.route; return; }
       if (p.status === 'live') { startDemo(level, p.theme || 'cafe'); return; }
       openModal(`
       <button class="x" data-close>✕</button>
@@ -221,14 +222,15 @@ function placeCard(p, i) {
   const statusChip = p.status === 'live'
     ? `<span class="chip live">${esc(t('home.live'))}</span>`
     : p.status === 'preview' ? `<span class="chip preview">${esc(t('home.preview'))}</span>` : `<span class="chip soon">${esc(t('home.soon'))}</span>`;
+  const newChip = p.isNew ? `<span class="chip new" data-testid="salon-new-chip">NEW</span>` : '';
   const go = p.status === 'live' ? t('home.enter') : p.status === 'preview' ? t('home.previewBtn') : t('home.soonBtn');
   return `
-    <div class="place-card ${p.status === 'live' ? 'live' : p.status}" data-place="${p.id}" role="button" tabindex="0">
+    <div class="place-card ${p.status === 'live' ? 'live' : p.status} ${p.route ? 'salon-card' : ''}" data-place="${p.id}" data-testid="place-${p.id}" role="button" tabindex="0">
       <div class="ph" style="background-image:url('./${esc(p.img)}')"></div>
       <div class="shade"></div>
-      <div class="pc-top">${statusChip}</div>
+      <div class="pc-top">${statusChip}${newChip}</div>
       <div class="pc-body">
-        <h3>${esc(t(p.nameKey))}</h3>
+        <h3>${esc(p.emoji ? p.emoji + ' ' : '')}${esc(t(p.nameKey))}</h3>
         <p>${esc(t(p.descKey))}</p>
         <div class="pc-actions">
           <span class="pc-go">${esc(go)}</span>
