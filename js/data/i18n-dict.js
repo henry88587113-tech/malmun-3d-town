@@ -676,7 +676,7 @@ export const DICT = {
   'vb.savedDesc': ['기기를 바꾸거나 캐시를 지워도 도장·기록이 그대로 남아요. 2~10팩도 열려 있어요!', 'Your stamps and progress stay safe even if you change devices or clear the cache. Packs 2–10 are open!', '機種変更やキャッシュ削除をしても、スタンプと記録はそのまま残ります。パック2〜10も開いています！', '即使更换设备或清除缓存，印章和记录也依然保留。第2~10包也已开启！', 'Đổi thiết bị hay xóa bộ nhớ đệm, dấu và tiến độ vẫn còn nguyên. Gói 2~10 đã mở!', 'Ganti perangkat atau hapus cache, stempel dan progresmu tetap aman. Paket 2–10 sudah terbuka!', 'Aunque cambies de dispositivo o borres la caché, tus sellos y tu progreso siguen ahí. ¡Los paquetes 2 a 10 están abiertos!'],
   'vb.guestUnlockAll': ['🎁 무료 구글 로그인 1번으로 2~10팩 60동사·180표현 전체가 열려요!', '🎁 One free Google login opens all Packs 2–10 — 60 verbs, 180 expressions!', '🎁 無料のGoogleログイン1回でパック2〜10・60動詞・180表現が全部開きます！', '🎁 免费谷歌登录1次，第2~10包、60个动词、180个表达全部开启！', '🎁 Chỉ 1 lần đăng nhập Google miễn phí là mở toàn bộ Gói 2~10 — 60 động từ, 180 biểu đạt!', '🎁 Sekali login Google gratis membuka semua Paket 2–10 — 60 kata kerja, 180 ungkapan!', '🎁 ¡Un inicio de sesión gratuito de Google abre todos los paquetes 2 a 10: 60 verbos y 180 expresiones!'],
 
-  // ---------- 🧸 20261222-duo1: 귀여운 아바타 · 오늘 3분 습관 엔진 · 색깔 교정 카드 · 📤 공유 · 🌐 언어 자동 감지 ----------
+  // ---------- 🧸 20261222-duo2: 귀여운 아바타 · 오늘 3분 습관 엔진 · 색깔 교정 카드 · 📤 공유 · 🌐 언어 자동 감지 ----------
   'lang.label': ["언어", "Language", "言語", "语言", "Ngôn ngữ", "Bahasa", "Idioma"],
   'vb.enHint': ["🌐 English · {m}", "🌐 English · {m}", "🌐 English · {m}", "🌐 English · {m}", "🌐 English · {m}", "🌐 English · {m}", "🌐 English · {m}"],
   'vb.onboardTitle': ["한국어 얼마나 해요?", "How much Korean do you know?", "韓国語はどのくらいできますか？", "你的韩语怎么样？", "Bạn biết tiếng Hàn ở mức nào?", "Seberapa jauh bahasa Koreamu?", "¿Cuánto coreano sabes?"],

@@ -332,7 +332,7 @@ export function allQuestions(lang = 'ko') {
   return out;
 }
 
-// ---------- 🎯 20261222-duo1: 미션 직후 "그 미션과 같은 맥락" 확인 문제를 만들기 위한 공개 래퍼 ----------
+// ---------- 🎯 20261222-duo2: 미션 직후 "그 미션과 같은 맥락" 확인 문제를 만들기 위한 공개 래퍼 ----------
 // (action-quiz.js 가 테마 items/questions · 카페 문장 문제를 같은 모양의 문제로 만들 때 사용)
 export function buildActionPick(item, cat, lang, rng, poolItems) {
   return buildPickQuestion(item, cat, lang, rng, poolItems);

@@ -31,9 +31,9 @@ import {
   buildDailyMission, markMissionDone, missionDoneToday,
   completedVerbSet, placeStats, skillPct, speechDiff,
   sharePayload,
-} from '../core/verbs-habit.js?v=20261222-duo1';
+} from '../core/verbs-habit.js?v=20261222-duo2';
 
-const V = '20261222-duo1';
+const V = '20261222-duo2';
 // 3단계 온보딩 문구 키 (동적 키 대신 표로 — i18n 감사가 모든 키 존재를 확인합니다)
 const LEVEL_TITLE_KEY = { 1: 'vb.level1Title', 2: 'vb.level2Title', 3: 'vb.level3Title' };
 const LEVEL_DESC_KEY = { 1: 'vb.level1Desc', 2: 'vb.level2Desc', 3: 'vb.level3Desc' };
@@ -224,7 +224,7 @@ export function mountVerbs(root, { rerender, query = {} } = {}) {
     authBusy: false,
     loginError: '',
     saveCardDismissed: false,
-    // 🧸 20261222-duo1: 3단계 온보딩 · 오늘 3분 습관 엔진 · 색깔 교정 카드 · 캐릭터 꾸미기
+    // 🧸 20261222-duo2: 3단계 온보딩 · 오늘 3분 습관 엔진 · 색깔 교정 카드 · 캐릭터 꾸미기
     level: readLevel(),          // 0 = 아직 안 고름(첫 진입 온보딩), 1|2|3
     onboard: readLevel() === 0,  // 첫 진입에 딱 1번 묻습니다
     daily: false,                // 지금 진행 중인 세션이 "오늘 3분 미션"인지

@@ -96,7 +96,7 @@
           "prop": "none",
           "mean": {
             "ko": "아침에 일어나요",
-            "en": "get up",
+            "en": "get up in the morning",
             "ja": "起きる",
             "zh": "起床",
             "vi": "thức dậy",
@@ -243,7 +243,7 @@
           "prop": "toothbrush",
           "mean": {
             "ko": "이를 닦아요",
-            "en": "brush teeth",
+            "en": "brush your teeth",
             "ja": "歯を磨く",
             "zh": "刷牙",
             "vi": "đánh răng",
@@ -326,7 +326,7 @@
           "prop": "bowl",
           "mean": {
             "ko": "밥을 먹어요",
-            "en": "eat",
+            "en": "eat rice",
             "ja": "食べる",
             "zh": "吃",
             "vi": "ăn",
@@ -398,7 +398,7 @@
           "prop": "cup",
           "mean": {
             "ko": "물을 마셔요",
-            "en": "drink",
+            "en": "drink water",
             "ja": "飲む",
             "zh": "喝",
             "vi": "uống",
@@ -567,7 +567,7 @@
           "prop": "none",
           "mean": {
             "ko": "빨리 뛰어요",
-            "en": "run",
+            "en": "run fast",
             "ja": "走る",
             "zh": "跑",
             "vi": "chạy",
@@ -638,7 +638,7 @@
           "prop": "none",
           "mean": {
             "ko": "천천히 걸어요",
-            "en": "walk",
+            "en": "walk slowly",
             "ja": "歩く",
             "zh": "走路",
             "vi": "đi bộ",
@@ -710,7 +710,7 @@
           "prop": "chair",
           "mean": {
             "ko": "의자에 앉아요",
-            "en": "sit down",
+            "en": "sit on a chair",
             "ja": "座る",
             "zh": "坐下",
             "vi": "ngồi xuống",
@@ -782,7 +782,7 @@
           "prop": "pillow",
           "mean": {
             "ko": "침대에서 자요",
-            "en": "sleep",
+            "en": "sleep in bed",
             "ja": "寝る",
             "zh": "睡觉",
             "vi": "ngủ",
@@ -851,7 +851,7 @@
           "prop": "bag",
           "mean": {
             "ko": "가게에서 사요",
-            "en": "buy",
+            "en": "buy at the store",
             "ja": "買う",
             "zh": "买",
             "vi": "mua",
@@ -920,7 +920,7 @@
           "prop": "none",
           "mean": {
             "ko": "친구를 만나요",
-            "en": "meet",
+            "en": "meet a friend",
             "ja": "会う",
             "zh": "见面",
             "vi": "gặp gỡ",
@@ -1017,7 +1017,7 @@
           "prop": "phone",
           "mean": {
             "ko": "친구에게 전화해요",
-            "en": "make a phone call",
+            "en": "call a friend",
             "ja": "電話をかける",
             "zh": "打电话",
             "vi": "gọi điện thoại",
@@ -1182,7 +1182,7 @@
           "prop": "none",
           "mean": {
             "ko": "크게 말해요",
-            "en": "speak",
+            "en": "speak up",
             "ja": "話す",
             "zh": "说话",
             "vi": "nói",
@@ -1254,7 +1254,7 @@
           "prop": "question",
           "mean": {
             "ko": "궁금해서 물어봐요",
-            "en": "ask",
+            "en": "ask a question",
             "ja": "尋ねる",
             "zh": "问",
             "vi": "hỏi",
@@ -1329,7 +1329,7 @@
           "prop": "book",
           "mean": {
             "ko": "책을 읽어요",
-            "en": "read",
+            "en": "read a book",
             "ja": "読む",
             "zh": "读",
             "vi": "đọc",
@@ -1401,7 +1401,7 @@
           "prop": "none",
           "mean": {
             "ko": "크게 웃어요",
-            "en": "laugh",
+            "en": "laugh out loud",
             "ja": "笑う",
             "zh": "笑",
             "vi": "cười",
@@ -1498,7 +1498,7 @@
           "prop": "ladle",
           "mean": {
             "ko": "음식을 만들어요",
-            "en": "cook",
+            "en": "cook food",
             "ja": "料理する",
             "zh": "做饭",
             "vi": "nấu ăn",
@@ -1573,7 +1573,7 @@
           "prop": "knife",
           "mean": {
             "ko": "음식을 잘라요",
-            "en": "cut",
+            "en": "cut food",
             "ja": "切る",
             "zh": "切",
             "vi": "cắt",
@@ -1645,7 +1645,7 @@
           "prop": "pan",
           "mean": {
             "ko": "음식을 볶아요",
-            "en": "stir-fry",
+            "en": "stir-fry food",
             "ja": "炒める",
             "zh": "炒",
             "vi": "xào",
@@ -1717,7 +1717,7 @@
           "prop": "pot",
           "mean": {
             "ko": "물을 끓여요",
-            "en": "boil",
+            "en": "boil water",
             "ja": "沸かす",
             "zh": "煮开",
             "vi": "đun sôi",
@@ -1789,7 +1789,7 @@
           "prop": "menu",
           "mean": {
             "ko": "음식을 주문해요",
-            "en": "order",
+            "en": "order food",
             "ja": "注文する",
             "zh": "点菜",
             "vi": "gọi món",
@@ -1964,7 +1964,7 @@
           "prop": "none",
           "mean": {
             "ko": "물건을 골라요",
-            "en": "choose",
+            "en": "choose an item",
             "ja": "選ぶ",
             "zh": "挑选",
             "vi": "chọn",
@@ -2196,7 +2196,7 @@
           "prop": "box",
           "mean": {
             "ko": "물건을 팔아요",
-            "en": "sell",
+            "en": "sell an item",
             "ja": "売る",
             "zh": "卖",
             "vi": "bán",
@@ -2267,7 +2267,7 @@
           "prop": "bag",
           "mean": {
             "ko": "물건을 바꿔요",
-            "en": "exchange",
+            "en": "exchange an item",
             "ja": "交換する",
             "zh": "换货",
             "vi": "đổi hàng",
@@ -2517,7 +2517,7 @@
           "prop": "pencil",
           "mean": {
             "ko": "글자를 써요",
-            "en": "write",
+            "en": "write it down",
             "ja": "書く",
             "zh": "写",
             "vi": "viết",
@@ -2586,7 +2586,7 @@
           "prop": "none",
           "mean": {
             "ko": "질문에 대답해요",
-            "en": "answer",
+            "en": "answer a question",
             "ja": "答える",
             "zh": "回答",
             "vi": "trả lời",
@@ -2661,7 +2661,7 @@
           "prop": "none",
           "mean": {
             "ko": "단어를 외워요",
-            "en": "memorize",
+            "en": "memorize words",
             "ja": "覚える",
             "zh": "背",
             "vi": "học thuộc",
@@ -2808,7 +2808,7 @@
           "prop": "none",
           "mean": {
             "ko": "선생님께 배워요",
-            "en": "learn",
+            "en": "learn from the teacher",
             "ja": "習う",
             "zh": "学",
             "vi": "học",
@@ -2905,7 +2905,7 @@
           "prop": "broom",
           "mean": {
             "ko": "방을 청소해요",
-            "en": "clean",
+            "en": "clean the room",
             "ja": "掃除する",
             "zh": "打扫",
             "vi": "dọn dẹp",
@@ -2980,7 +2980,7 @@
           "prop": "towel",
           "mean": {
             "ko": "책상을 닦아요",
-            "en": "wipe",
+            "en": "wipe the desk",
             "ja": "拭く",
             "zh": "擦",
             "vi": "lau",
@@ -3205,7 +3205,7 @@
           "prop": "trash",
           "mean": {
             "ko": "쓰레기를 버려요",
-            "en": "throw away",
+            "en": "throw away the trash",
             "ja": "捨てる",
             "zh": "扔掉",
             "vi": "vứt đi",
@@ -3277,7 +3277,7 @@
           "prop": "box",
           "mean": {
             "ko": "방을 정리해요",
-            "en": "tidy up",
+            "en": "tidy up the room",
             "ja": "片づける",
             "zh": "整理",
             "vi": "sắp xếp gọn",
@@ -3520,7 +3520,7 @@
           "prop": "none",
           "mean": {
             "ko": "몸이 아파요",
-            "en": "be sick",
+            "en": "feel sick",
             "ja": "体が痛い",
             "zh": "生病",
             "vi": "bị đau",
@@ -3592,7 +3592,7 @@
           "prop": "towel",
           "mean": {
             "ko": "잠깐 쉬어요",
-            "en": "rest",
+            "en": "take a short rest",
             "ja": "休む",
             "zh": "休息",
             "vi": "nghỉ ngơi",
@@ -3843,7 +3843,7 @@
           "prop": "mic",
           "mean": {
             "ko": "노래를 불러요",
-            "en": "sing",
+            "en": "sing a song",
             "ja": "歌う",
             "zh": "唱歌",
             "vi": "hát",
@@ -4062,7 +4062,7 @@
           "prop": "brush",
           "mean": {
             "ko": "그림을 그려요",
-            "en": "draw",
+            "en": "draw a picture",
             "ja": "絵を描く",
             "zh": "画画",
             "vi": "vẽ",
@@ -4134,7 +4134,7 @@
           "prop": "none",
           "mean": {
             "ko": "물에서 수영해요",
-            "en": "swim",
+            "en": "swim in the water",
             "ja": "泳ぐ",
             "zh": "游泳",
             "vi": "bơi",
@@ -4209,7 +4209,7 @@
           "prop": "ball",
           "mean": {
             "ko": "친구와 놀아요",
-            "en": "play",
+            "en": "play with friends",
             "ja": "遊ぶ",
             "zh": "玩",
             "vi": "chơi",
@@ -4305,7 +4305,7 @@
           "prop": "none",
           "mean": {
             "ko": "버스를 타요",
-            "en": "ride",
+            "en": "ride the bus",
             "ja": "乗る",
             "zh": "乘坐",
             "vi": "lên xe",
@@ -4374,7 +4374,7 @@
           "prop": "none",
           "mean": {
             "ko": "버스에서 내려요",
-            "en": "get off",
+            "en": "get off the bus",
             "ja": "降りる",
             "zh": "下车",
             "vi": "xuống xe",
@@ -4446,7 +4446,7 @@
           "prop": "none",
           "mean": {
             "ko": "버스를 기다려요",
-            "en": "wait",
+            "en": "wait for the bus",
             "ja": "待つ",
             "zh": "等待",
             "vi": "đợi",
@@ -4521,7 +4521,7 @@
           "prop": "phone",
           "mean": {
             "ko": "약속에 늦어요",
-            "en": "be late",
+            "en": "be late for an appointment",
             "ja": "遅れる",
             "zh": "迟到",
             "vi": "đi muộn",
@@ -4593,7 +4593,7 @@
           "prop": "towel",
           "mean": {
             "ko": "목적지에 도착해요",
-            "en": "arrive",
+            "en": "arrive at your destination",
             "ja": "到着する",
             "zh": "到达",
             "vi": "đến nơi",
@@ -4668,7 +4668,7 @@
           "prop": "none",
           "mean": {
             "ko": "지금 출발해요",
-            "en": "depart",
+            "en": "depart now",
             "ja": "出発する",
             "zh": "出发",
             "vi": "khởi hành",
