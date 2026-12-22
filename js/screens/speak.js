@@ -488,9 +488,10 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     refreshChat();
     refreshHistory();
     refreshStatus();
-    // 🔊 AI 답 + (reply 에 없으면) 교정 문장을 선택한 속도(기본 0.8x)로 읽어 줌
+    // 🔊 AI 답 + (reply 에 교정 표현이 없으면) 교정 문장을 선택한 속도(기본 0.8x)로 읽어 줌
     let say = r.reply;
-    if (r.natural && !normText(r.reply).includes(normText(r.natural))) {
+    const alreadyFixed = lang === 'en' ? /better way/i.test(r.reply) : r.reply.includes('자연스럽게는');
+    if (r.natural && !alreadyFixed && !normText(r.reply).includes(normText(r.natural))) {
       say = `${r.reply} ${correctionSentence(r.natural, lang)}`.trim();
     }
     speakText(say, { rate: S.rate, lang });
