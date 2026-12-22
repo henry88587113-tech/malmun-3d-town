@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-label="KO·EN Speak — Speaking Practice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b3b6f"/>
+      <stop offset="0.45" stop-color="#0e7490"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.44" r="0.58">
+      <stop offset="0" stop-color="#ffe066" stop-opacity="0.5"/>
+      <stop offset="0.55" stop-color="#ffe066" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#ffe066" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef6ff"/>
+    </linearGradient>
+    <linearGradient id="bubbleKo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e8f7ff"/>
+    </linearGradient>
+    <linearGradient id="bubbleEn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe066"/>
+      <stop offset="1" stop-color="#ff9a3c"/>
+    </linearGradient>
+    <linearGradient id="micBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb347"/>
+      <stop offset="1" stop-color="#f0691a"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#06183a" flood-opacity="0.4"/>
+    </filter>
+    <filter id="softSm" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#06183a" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="620" fill="url(#bg)"/>
+  <circle cx="160" cy="90" r="230" fill="#ffffff" opacity="0.07"/>
+  <circle cx="1080" cy="560" r="300" fill="#ffffff" opacity="0.08"/>
+  <circle cx="1010" cy="130" r="150" fill="#38bdf8" opacity="0.2"/>
+  <circle cx="240" cy="540" r="180" fill="#a78bfa" opacity="0.22"/>
+  <rect width="1200" height="620" fill="url(#glow)"/>
+
+  <!-- sound waves -->
+  <g fill="none" stroke="#ffe066" stroke-linecap="round" opacity="0.85">
+    <path d="M 404 250 Q 356 310 404 370" stroke-width="12"/>
+    <path d="M 352 214 Q 272 310 352 406" stroke-width="10" opacity="0.7"/>
+    <path d="M 796 250 Q 844 310 796 370" stroke-width="12"/>
+    <path d="M 848 214 Q 928 310 848 406" stroke-width="10" opacity="0.7"/>
+  </g>
+
+  <!-- giant microphone -->
+  <g filter="url(#soft)">
+    <circle cx="600" cy="310" r="150" fill="url(#card)"/>
+    <circle cx="600" cy="310" r="150" fill="none" stroke="#fff7d6" stroke-width="10" opacity="0.9"/>
+    <rect x="556" y="214" width="88" height="136" rx="44" fill="url(#micBody)"/>
+    <rect x="572" y="234" width="18" height="96" rx="9" fill="#fff" opacity="0.35"/>
+    <path d="M 530 316 Q 530 374 600 374 Q 670 374 670 316" fill="none" stroke="#5a3418" stroke-width="14" stroke-linecap="round"/>
+    <rect x="592" y="374" width="16" height="42" rx="8" fill="#5a3418"/>
+    <rect x="556" y="410" width="88" height="16" rx="8" fill="#5a3418"/>
+  </g>
+
+  <!-- Korean speech bubble (left) -->
+  <g filter="url(#softSm)" font-family="'Noto Sans KR','Malgun Gothic','Segoe UI',system-ui,sans-serif" font-weight="900">
+    <path d="M 116 196 h 250 a 30 30 0 0 1 30 30 v 76 a 30 30 0 0 1 -30 30 h -206 l -34 30 v -34 a 30 30 0 0 1 -10 -22 v -80 a 30 30 0 0 1 30 -30 z" fill="url(#bubbleKo)"/>
+    <text x="140" y="256" font-size="34" fill="#0e5a73">🇰🇷 안녕하세요!</text>
+    <text x="140" y="304" font-size="27" fill="#26536b">어제 카페에 가요</text>
+    <text x="392" y="304" font-size="30" fill="#e8453c">→</text>
+  </g>
+
+  <!-- English speech bubble (right) -->
+  <g filter="url(#softSm)" font-family="'Segoe UI','Arial',system-ui,sans-serif" font-weight="900">
+    <path d="M 834 156 h 250 a 30 30 0 0 1 30 30 v 76 a 30 30 0 0 1 -30 30 h -34 v 34 l -34 -34 h -182 a 30 30 0 0 1 -30 -30 v -76 a 30 30 0 0 1 30 -30 z" fill="url(#bubbleEn)"/>
+    <text x="856" y="216" font-size="31" fill="#4a2506">🇺🇸 Hello! How was</text>
+    <text x="856" y="262" font-size="31" fill="#4a2506">your day today?</text>
+  </g>
+
+  <!-- AI correction note card (bottom) -->
+  <g filter="url(#softSm)" font-family="'Noto Sans KR','Malgun Gothic','Segoe UI',system-ui,sans-serif" font-weight="900">
+    <rect x="330" y="466" width="540" height="112" rx="28" fill="#fffdf9" stroke="#ffcf5a" stroke-width="6"/>
+    <circle cx="386" cy="522" r="32" fill="#e6fff2" stroke="#1db573" stroke-width="4"/>
+    <text x="386" y="534" font-size="32" text-anchor="middle">✏️</text>
+    <text x="436" y="514" font-size="25" fill="#7a4a26">자연스럽게는 “어제 카페에 갔어요”</text>
+    <text x="436" y="552" font-size="23" fill="#0b6b45">AI가 비난 없이 한 번만 고쳐 줘요 · 0.8x</text>
+  </g>
+
+  <!-- KO / EN flag chips -->
+  <g filter="url(#softSm)">
+    <circle cx="150" cy="440" r="52" fill="url(#card)"/>
+    <text x="150" y="458" font-size="46" text-anchor="middle">🇰🇷</text>
+    <circle cx="1050" cy="420" r="52" fill="url(#card)"/>
+    <text x="1050" y="438" font-size="46" text-anchor="middle">🇺🇸</text>
+  </g>
+
+  <!-- sparkles & badges -->
+  <g font-size="46" opacity="0.95">
+    <text x="300" y="60">✨</text>
+    <text x="860" y="92">⭐</text>
+    <text x="1120" y="560">🎉</text>
+    <text x="72" y="92">🎙️</text>
+  </g>
+  <g filter="url(#softSm)" font-family="'Segoe UI','Arial',system-ui,sans-serif" font-weight="900">
+    <rect x="920" y="44" width="168" height="58" rx="29" fill="#fffdf5" stroke="#ffcf5a" stroke-width="4"/>
+    <text x="1004" y="82" font-size="27" fill="#7a4a26" text-anchor="middle">0.8x · NEW</text>
+  </g>
+</svg>

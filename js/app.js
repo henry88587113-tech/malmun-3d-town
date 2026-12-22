@@ -9,6 +9,7 @@ import { mountVerbs } from './screens/verbs.js?v=20261222-overlapfix';
 import { mountSalon } from './screens/salon.js?v=20261222-salon1';
 import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-salon1';
 import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq1';
+import { mountSpeak } from './screens/speak.js?v=20261222-speak1';
 import { closeModal } from './core/ui.js';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
@@ -36,6 +37,7 @@ function parseHash() {
   if (path.match(/^\/verbs\/?$/)) return { name: 'verbs', query };
   if (path.match(/^\/salon-broadcast\/?$/)) return { name: 'salon-broadcast', query };
   if (path.match(/^\/twentyq\/?$/)) return { name: 'twentyq', query };
+  if (path.match(/^\/speak\/?$/)) return { name: 'speak', query };
   if (path.match(/^\/salon\/?$/)) return { name: 'salon', query };
   if ((m = path.match(/^\/play\/([A-Za-z0-9_-]+)\/?$/))) return { name: 'play', query, params: { code: m[1] } };
   if (path.match(/^\/play\/?$/)) return { name: 'play', query, params: {} };
@@ -98,6 +100,12 @@ function render() {
       // ❓ 스무고개 챌린지 (#/twentyq) — 혼자 도전 + 1:1 AI 대결 · 한국어/English · 0원
       document.body.classList.remove('play-mode');
       cleanup = mountTwentyQ(root, { rerender, query: route.query });
+      return;
+    }
+    else if (route.name === 'speak') {
+      // 🎙️ 한영 입트임 · 말하기 훈련 (#/speak) — 무료 AI 말하기 교정 + 성장 이력 · 한국어/English · 0원
+      document.body.classList.remove('play-mode');
+      cleanup = mountSpeak(root, { rerender, query: route.query });
       return;
     }
     else { mountHome(root, { rerender }); cleanup = null; }

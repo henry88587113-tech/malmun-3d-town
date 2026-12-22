@@ -170,3 +170,19 @@ python3 -m http.server 8890
   - **모션 템플릿 57종**(기존 16 + 신규 41): `HOLD_TO_MOUTH` · `SLEEP_REST` · `RUN_IN_PLACE` · `WALK_IN_PLACE` · `SIT_DOWN` · `STAND_WAVE` · `CALL_PHONE` · `ANSWER_PHONE` · `STUDY_READ` · `HAPPY_LAUGH` · `SPLASH_WASH` · `DRESS_UP` · `PAY_BUY` · `WAVE_HELLO` · `TALK_SPEAK` · `TALK_ASK` + `COOK_STIR` · `CHOP_CUT` · `PAN_FLIP` · `BOIL_POT` · `ORDER_CALL` · `POINT_PICK` · `TRY_ON` · `TRY_SHOE` · `SELL_GIVE` · `SWAP_GIVE` · `PACK_BAG` · `STUDY_DESK` · `WRITE_BOARD` · `RAISE_ANSWER` · `MEMORIZE_TAP` · `PRESENT_TALK` · `LEARN_NOD` · `SWEEP_BROOM` · `WIPE_CLOTH` · `WASH_DISH` · `HANG_LAUNDRY` · `THROW_TRASH` · `TIDY_BOX` · `CRY_SOB` · `ANGRY_STOMP` · `HURT_HOLD` · `REST_FAN` · `TAKE_MED` · `COUGH_COVER` · `SING_MIC` · `DANCE_GROOVE` · `TAKE_PHOTO` · `DRAW_BRUSH` · `SWIM_STROKE` · `PLAY_BALL` · `BOARD_RIDE` · `STEP_DOWN` · `WAIT_PATIENT` · `HURRY_RUN` · `ARRIVE_PHEW` · `DEPART_SIGNAL`
   - **자동 감사 테스트**: `node tests/verbs-audit.mjs` (10팩 60동사 · 180표현 · 중복 0 · 불규칙 활용 전수 · 로마자 · EN 한글 누출 0 · 결제 문구 0 · 모션/소품 존재 검사)
   - 구현 파일: `js/screens/verbs.js`(화면·시제·진행률·무료 로그인 게이트), `js/three/avatar.js`(`TPL_ANIMS`/`TPL_META`/`playTemplate`), `js/core/auth.js`(playon-academy Google 로그인), `js/core/verb-account.js`(Firestore REST 저장), `js/core/classroom-bridge.js`(verbStats 브리지), `css/style.css`의 `vb-*`(동사 UI) · `verb-entry`(홈 카드).
+
+---
+
+## 🎙️ 한영 입트임 · 말하기 훈련 (`#/speak`) — 무료 AI 대화 + 말로 바로 교정 + 말하기 성장 이력
+
+말문 월드 홈의 **`🎙️ 한영 입트임 · 말하기 훈련` NEW 카드**로 들어가는 한국어·영어 말하기 훈련 화면입니다. 운전·산책용 단독 앱 [한영 입트임 (KO·EN Speak)](https://henry88587113-tech.github.io/drive-tikitaka/?from=malmun3d)의 대화 엔진을 말문 월드 안에 그대로 탑재했습니다. (₩0 · 기존 화면·게임 무변경 · 방 만들기 장소 목록에서는 `createHidden` 제외)
+
+- **무료 AI 대화 + 말로 바로 교정**: `younggo-voice-api /api/tutor` (free 트랙 · canonical) — 프롬프트에 *"비난 없이 한 번만 바른 표현으로 교정 + 짧은 1문장 질문 (1~2문장 이내)"* 포함. 응답의 `correction.corrected`(자연스러운 표현)를 교정 카드와 복습 노트에 적립합니다.
+- **음성**: 성우 TTS `younggo-voice-api/api/tts` (`neural-tts.js` · ko-KR SunHi / en-US Jenny) → 실패 시 브라우저 `speechSynthesis` 폴백. 마이크는 `SpeechRecognition`(ko-KR/en-US), 안 되면 직접 입력·시작 칩으로 그대로 진행됩니다.
+- **연습 언어**: 기본 `🇰🇷 한국어` (비한국어 기기/언어는 자동 `English`), 원탭 `🇰🇷 한국어 / 🇺🇸 English` 전환 (`localStorage` `mm3d_speak_lang_v1`). English UI 한글 누출 0.
+- **초보자 기본 속도 0.8x**: 원탭 `0.75x · 0.8x · 1.0x` (`localStorage` `mm3d_speak_rate_v1` · 기본 0.8x).
+- **📈 말하기 성장 이력 카드**: `localStorage` `mm3d_speak_history_v1` — **누적 대화 횟수 · 내가 말한 문장 수 · 오늘 말한 수 · 연속 말하기 일수(스트릭)** + **AI가 고쳐 준 표현 복습 노트(최근 20건: 내가 한 말 → 자연스러운 표현 + `🔊 0.75x 다시 듣기`)**. 로그인 없이 기기 저장(개인정보 0).
+- **classroom-bridge 연결**: 매 턴 `kcf.shadow_practice.v1.speakStats = { conversations, sentences, streak, lastSpeakAt }` 를 기존 필드(`shadowAttempts/shadowPassed/lastShadowAt/verbStats`) 보존한 채 병합하고, 교실 스탬프에도 `speakStats`를 함께 넘깁니다.
+- **바로가기**: 상단·하단 `📚 내 공부 이력 (말문클릭)` → `https://henry88587113-tech.github.io/korean-click-flow/#/my-learning` · `📤 친구에게 공유하기` (`?from=share#/speak`, 공유 배너) · `🚗 운전·산책할 땐 단독 앱 →` ([drive-tikitaka](https://henry88587113-tech.github.io/drive-tikitaka/?from=malmun3d)).
+- **자동 감사**: `node tests/speak-audit.mjs` (이력 계산 141건 — 스트릭·오늘 말한 수·노트 20건·프롬프트·응답 파서·i18n 7개국어·EN 한글 누출 0)
+- 구현 파일: `js/screens/speak.js`, `js/core/speak-core.js`, `js/core/classroom-bridge.js`(speakStats), `js/data/places.js`, `js/data/i18n-dict.js`, `assets/speak-hero.svg`, `css/style.css`의 `sk-*`, `sw.js` (`malmun3d-v26-2026-12-22-speak1`).

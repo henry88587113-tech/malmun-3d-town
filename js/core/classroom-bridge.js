@@ -106,6 +106,48 @@ export function writeVerbStats(stats) {
   }
 }
 
+// ───────── 🎙️ 한영 입트임 말하기 연습 브리지 (kcf.shadow_practice.v1.speakStats) ─────────
+// · 같은 도메인의 말문클릭(korean-click-flow) '내 공부 이력'이 읽을 수 있도록 말하기 누적을 한 덩어리로 남깁니다.
+// · 기존 shadowAttempts/shadowPassed/lastShadowAt/verbStats 는 절대 건드리지 않고 병합만 합니다(실패해도 throw 0).
+export const DEFAULT_SPEAK_STATS = () => ({ conversations: 0, sentences: 0, streak: 0, lastSpeakAt: null });
+
+function normalizeSpeakStats(o) {
+  const base = DEFAULT_SPEAK_STATS();
+  if (!o || typeof o !== 'object') return base;
+  return {
+    conversations: Math.max(0, Number(o.conversations) || 0),
+    sentences: Math.max(0, Number(o.sentences) || 0),
+    streak: Math.max(0, Number(o.streak) || 0),
+    lastSpeakAt: o.lastSpeakAt ? String(o.lastSpeakAt) : null,
+  };
+}
+
+/** kcf.shadow_practice.v1 에 저장된 speakStats (없으면 0 기본값) */
+export function readSpeakStats() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SHADOW_KEY) || '{}') || {};
+    return normalizeSpeakStats(raw.speakStats);
+  } catch (_) {
+    return DEFAULT_SPEAK_STATS();
+  }
+}
+
+/** speakStats 만 갱신 (shadowAttempts/shadowPassed/lastShadowAt/verbStats 보존) */
+export function writeSpeakStats(stats) {
+  try {
+    if (!stats || typeof stats !== 'object') return null;
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem(SHADOW_KEY) || '{}') || {}; } catch (_) { raw = {}; }
+    const clean = normalizeSpeakStats(stats);
+    clean.lastSpeakAt = stats.lastSpeakAt ? String(stats.lastSpeakAt) : new Date().toISOString();
+    raw.speakStats = clean;
+    localStorage.setItem(SHADOW_KEY, JSON.stringify(raw));
+    return clean;
+  } catch (_) {
+    return null;
+  }
+}
+
 /** 기존 3필드 + verbStats 전체 읽기 (계정 동기화용) */
 export function readShadowFull() {
   try {
@@ -270,6 +312,8 @@ export function saveClassroomStamp(ctx, play = {}, extra = {}) {
       lastShadowAt: sp.lastShadowAt,
       // 🎬 동사 액션 챌린지 학습 통계 (기존 필드는 그대로, 추가 필드만 더함)
       verbStats: readVerbStats(),
+      // 🎙️ 한영 입트임 말하기 누적 (추가 필드만 더함 · 기존 필드 무변경)
+      speakStats: readSpeakStats(),
     };
     const q = readQueue();
     q.unshift(stamp);

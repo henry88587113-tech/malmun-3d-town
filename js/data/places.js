@@ -2,6 +2,11 @@
 // theme: 방(room).place 에 저장되는 테마 코드 (cafe | conv | hospital | subway) — 3D 빌더·문제은행과 1:1
 export const PLACES = [
   {
+    id: 'speak', emoji: '🎙️', nameKey: 'place.speak', descKey: 'place.speakD',
+    img: 'assets/speak-hero.svg', status: 'live', route: '#/speak', isNew: true, color: '#0e7490', createHidden: true,
+    scenes: ['무료 AI 대화 + 말로 바로 교정', '초보 기본 0.8x · 한국어/English', '말하기 성장 이력 · 스트릭 · 복습 노트'],
+  },
+  {
     id: 'twentyq', emoji: '❓', nameKey: 'place.twentyq', descKey: 'place.twentyqD',
     img: 'assets/twentyq-hero.svg', status: 'live', route: '#/twentyq', isNew: true, color: '#6d28d9', createHidden: true,
     scenes: ['질문 블록 1탭 · 네/아니요 단서', '혼자 도전 + 1:1 AI 대결', '88단어 · 한국어/English · 0원'],

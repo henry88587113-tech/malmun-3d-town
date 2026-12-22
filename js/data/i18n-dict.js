@@ -103,6 +103,17 @@ export const DICT = {
   'home.foot': ['말문클릭 3D 한국어 타운 · 1탄 카페 탈출 · 무료 체험 · 설치 없이 브라우저에서 바로', 'Malmun Click 3D Korean Town · Vol.1 Café Escape · Free · right in your browser', 'マルムンクリック3D韓国語タウン・第1弾カフェ脱出・無料・ブラウザですぐ', 'Malmun Click 3D韩语小镇 · 第1弹 咖啡厅逃脱 · 免费 · 浏览器直接玩', 'Malmun Click 3D Thị trấn tiếng Hàn · Tập 1 Thoát quán cà phê · Miễn phí · chơi ngay trên trình duyệt', 'Malmun Click 3D Kota Korea · Vol.1 Kabur Kafe · Gratis · langsung di browser', 'Malmun Click 3D Ciudad Coreana · Vol.1 Escape del Café · Gratis · en tu navegador'],
 
   // ---------- 장소 ----------
+  // ---------- 20261222-speak1: 🎙️ 한영 입트임 · 말하기 훈련 (홈 카드) ----------
+  'place.speak': ['🎙️ 한영 입트임 · 말하기 훈련', '🎙️ KO·EN Speak · Speaking Practice', '🎙️ 韓英スピーク・話すトレーニング', '🎙️ 韩英开口说 · 口语训练', '🎙️ Luyện nói Hàn–Anh', '🎙️ Latihan Bicara Korea–Inggris', '🎙️ Habla Coreano–Inglés · Práctica oral'],
+  'place.speakD': [
+    '무료 AI와 말로 대화하고 바로 교정받아요! 비난 없이 한 번만 고쳐 주고 짧은 질문으로 이어요 · 초보 기본 0.8x · 말하기 성장 이력(스트릭·복습 노트) · 한국어/English · 0원',
+    'Talk out loud with a free AI and get gentle corrections right away! One fix, no blame, plus a short question · 0.8x for beginners · growth history (streak · review notes) · Korean/English · Free',
+    '無料AIと声で話して、すぐに添削！責めずに一度だけ直して短い質問で続けます・初心者デフォルト0.8x・話す成長履歴（連続日数・復習ノート）・韓国語/English・0円',
+    '和免费AI开口对话，马上得到温柔纠正！不责备、只改一次，再用一个短问题接着聊 · 初学者默认0.8x · 口语成长记录（连续天数·复习笔记）· 韩语/English · 免费',
+    'Nói chuyện bằng giọng nói với AI miễn phí và được sửa ngay! Sửa nhẹ nhàng một lần, không trách móc, rồi hỏi tiếp một câu ngắn · mặc định 0.8x cho người mới · lịch sử tiến bộ (chuỗi ngày · sổ ghi chú) · Tiếng Hàn/English · 0 đồng',
+    'Ngobrol lisan dengan AI gratis dan langsung dapat koreksi lembut! Sekali koreksi tanpa menyalahkan, lalu satu pertanyaan singkat · default 0.8x untuk pemula · riwayat kemajuan (streak · catatan review) · Korea/English · Gratis',
+    '¡Habla en voz alta con una IA gratuita y recibe correcciones amables al instante! Una sola corrección, sin culpar, y una pregunta corta · 0.8x para principiantes · historial de progreso (racha · notas de repaso) · Coreano/English · Gratis',
+  ],
   // ---------- 20261222-twentyq1: ❓ 스무고개 챌린지 (홈 카드) ----------
   'place.twentyq': ['❓ 스무고개 챌린지', '❓ 20 Questions Challenge', '❓ 20の質問チャレンジ', '❓ 二十问挑战', '❓ Thử thách 20 câu hỏi', '❓ Tantangan 20 Pertanyaan', '❓ Reto de 20 Preguntas'],
   'place.twentyqD': [
