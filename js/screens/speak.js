@@ -21,14 +21,14 @@ import {
   buildSpeakPrompt, parseTutorResult, correctionSentence, normText, rateLabel,
   parseLoopVerbIds, buildLoopPrompt, buildLoopOpeningAsk,
   SPEAK_RATES, SPEAK_DEFAULT_RATE,
-} from '../core/speak-core.js?v=20261222-loop1';
+} from '../core/speak-core.js?v=20261223-tikitaka1';
 import { loopOpeningLocal } from '../data/loop-starters.js?v=20261222-loop1';
 import { loadVerbsData } from './verbs.js?v=20261223-wadiz1';
 import {
   writeSpeakStats, getActiveClassroomContext, DEFAULT_RETURN_URL,
 } from '../core/classroom-bridge.js';
 
-const V = '20261222-loop1';
+const V = '20261223-tikitaka1';
 const TUTOR_TIMEOUT_MS = 12000;
 const LOOP_OPENING_TIMEOUT_MS = 7000;
 const MAX_HISTORY_TURNS = 14;
@@ -541,8 +541,8 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
           site: S.practiceLang === 'ko' ? 'malmun' : 'younggo',
           tier: 'free',
           lang: S.practiceLang,
-          maxTokens: 320,
-          temperature: 0.6,
+          maxTokens: 360,
+          temperature: 0.7,
           systemPrompt: buildSpeakPrompt(S.practiceLang) + ((S.loopWords && S.loopWords.length && S.practiceLang === 'ko') ? '\n' + buildLoopPrompt(S.loopWords, 'ko') : ''),
           messages: ctxMessages,
         }),

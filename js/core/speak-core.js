@@ -212,6 +212,7 @@ export function buildSpeakPrompt(lang) {
       '4) No lists, emojis, markdown or stage directions — your reply is read aloud by TTS.',
       '5) In "correction", fill original, corrected (the full natural sentence) and issues [{from,to,why}] with a short easy-English reason. If no mistake: has_issues=false, corrected="".',
       '6) Never lecture. Always stay within 1-2 sentences: one gentle correction (only if needed) + one short question.',
+      '7) Pick up the exact word or detail the learner just said and react to it FIRST. Stay on the same topic and continue the same thread — never jump to an unrelated question, never repeat a question you already asked, and add a follow-up question only when it naturally keeps the talk going (not every turn).',
     ].join('\n');
   }
   return [
@@ -223,6 +224,7 @@ export function buildSpeakPrompt(lang) {
     '4) 목록·이모지·마크다운·괄호 지문은 쓰지 마라. TTS로 읽히니 읽기 쉬운 구어체로만 말하라.',
     '5) correction 에는 original, 바른 표현(corrected 전체 문장), issues [{from,to,why}](why는 쉬운 한국어 한 문장)를 채워라. 틀린 게 없으면 has_issues=false, corrected="" 로 둬라.',
     '6) 절대로 길게 설명하거나 훈계하지 마라. 항상 1~2문장 이내: 교정(필요할 때만 한 번) + 짧은 질문 1문장.',
+    '7) 직전에 학습자가 한 말의 구체적인 낱말(장소·음식·사람·기분·계획)을 그대로 짚어 먼저 반응하고, 그 주제를 그대로 이어가라. 대화 주제를 갑자기 바꾸지 말고, 이미 물어본 질문은 다시 하지 마라. 질문은 대화를 이어 갈 때만 하나만 하라.',
   ].join('\n');
 }
 
@@ -271,9 +273,47 @@ export function buildLoopOpeningAsk(words, lang = 'ko') {
 
 function cleanLine(s, max = 300) {
   let x = String(s || '').replace(/\r/g, ' ').replace(/\n+/g, ' ').trim();
-  x = x.replace(/[*_`#]+/g, '').replace(/\s+/g, ' ').trim();
+  x = x.replace(/[*_`#]+/g, '').replace(/[{}]/g, ' ').replace(/\\"/g, '"').replace(/\s+/g, ' ').trim();
   if (x.length > max) x = x.slice(0, max).trim();
   return x;
+}
+
+/**
+ * 응답 문장에서 JSON 껍데기를 벗긴다. (모델이 JSON 을 문자열로 감싸 보낸 경우 · 서버 파서가 깨진 경우)
+ *  · 정상 JSON → reply 필드
+ *  · 잘린 JSON → "reply":"..." 만 정규식으로 구출
+ *  · 껍데기만 남으면 '' → 호출부가 다시 말해 달라고 안내 (JSON 껍데기를 TTS·말풍선에 절대 내보내지 않는다)
+ */
+export function unwrapSpoken(text) {
+  const s = String(text || '').trim();
+  if (!s) return '';
+  const KEY_RE = /"(?:reply|message|answer|text|response|corrected|correction|nextQuestion|next_question|tip|issues|original|has_issues|hasIssues)"\s*:/;
+  const looksJson = s.startsWith('{') || s.startsWith('[') || s.startsWith('```');
+  if (!looksJson && !KEY_RE.test(s)) return s;
+  let body = s;
+  if (body.startsWith('```')) body = body.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+  const a = body.indexOf('{');
+  const b = body.lastIndexOf('}');
+  if (a >= 0 && b > a) {
+    try {
+      const obj = JSON.parse(body.slice(a, b + 1));
+      if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+        const cand = obj.reply || obj.message || obj.answer || obj.text || obj.response || obj.corrected || '';
+        if (typeof cand === 'string' && cand.trim() && !KEY_RE.test(cand)) {
+          return cand.replace(/\\n/g, ' ').replace(/\\"/g, '"').trim();
+        }
+      }
+    } catch (_) { /* 깨진 JSON — 아래 정규식으로 구출 */ }
+  }
+  const m = body.match(/"(?:reply|message|answer|text|response|corrected)"\s*:\s*"((?:[^"\\]|\\.)*)/);
+  if (m && m[1]) {
+    const cand = m[1].replace(/\\n/g, ' ').replace(/\\t/g, ' ').replace(/\\"/g, '"').replace(/\\\\/g, '\\').trim();
+    if (cand && !KEY_RE.test(cand)) return cand;
+  }
+  if (looksJson) return '';
+  const stripped = body.replace(/[{}]/g, ' ').replace(KEY_RE, ' ').replace(/\s+/g, ' ').trim();
+  if (!stripped || KEY_RE.test(stripped) || /["\\]/.test(stripped)) return '';
+  return stripped;
 }
 
 /**
@@ -285,14 +325,14 @@ export function parseTutorResult(body, said = '') {
   const data = body.data && typeof body.data === 'object' && !Array.isArray(body.data) ? body.data : {};
   const corr = body.correction && typeof body.correction === 'object' ? body.correction
     : (data.correction && typeof data.correction === 'object' ? data.correction : null);
-  let reply = cleanLine(typeof body.reply === 'string' && body.reply ? body.reply
-    : (typeof data.reply === 'string' ? data.reply : ''));
+  let reply = cleanLine(unwrapSpoken(typeof body.reply === 'string' && body.reply ? body.reply
+    : (typeof data.reply === 'string' ? data.reply : '')));
   let corrected = '';
   let hasIssues = false;
   let issues = [];
   if (corr) {
     const rawC = corr.corrected ?? corr.correction ?? '';
-    corrected = cleanLine(typeof rawC === 'string' ? rawC : '', 200);
+    corrected = cleanLine(unwrapSpoken(typeof rawC === 'string' ? rawC : ''), 200);
     hasIssues = corr.hasIssues === true || corr.has_issues === true;
     issues = Array.isArray(corr.issues) ? corr.issues.filter((x) => x && typeof x === 'object').slice(0, 4).map((x) => ({
       from: cleanLine(x.from || x.wrong || '', 80),
@@ -300,8 +340,8 @@ export function parseTutorResult(body, said = '') {
       why: cleanLine(x.why || x.reason || '', 160),
     })) : [];
   }
-  const tip = cleanLine(body.tip || data.tip || '', 160);
-  const nextQuestion = cleanLine(body.nextQuestion || data.nextQuestion || '', 160);
+  const tip = cleanLine(unwrapSpoken(body.tip || data.tip || ''), 160);
+  const nextQuestion = cleanLine(unwrapSpoken(body.nextQuestion || data.nextQuestion || ''), 160);
   const natural = corrected && normText(corrected) !== normText(said) ? corrected : '';
   if (!reply && !natural) return null;
   if (!reply) reply = natural;

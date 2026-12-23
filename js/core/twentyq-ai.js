@@ -1,6 +1,8 @@
 // 말문클릭 3D 한국어 타운 — ❓ 스무고개 대화형 AI 판정 핵심 모듈 (DOM 의존 0 · Node 감사에서 그대로 import)
 //
-// · 0원 younggo-voice-api /api/tutor (tier:'free' · outputMode:'canonical') 로 자유 질문 판정
+// · 0원 younggo-voice-api /api/tutor (tier:'free' · outputMode:'raw' + 지시문 끝 JSON 계약 {"reply","tip"})
+//   [2026-12-23] canonical 로 보내면 서버가 붙이는 "Return ONE JSON object" 계약과 우리 "NEVER output JSON" 규칙이
+//   서로 충돌해 깨진 JSON 배열이 reply 로 새어 나왔다 → raw 로 보내고 지시문 하나에 JSON 계약을 명확히 적는다.
 //   - AI 는 오직 3가지 판정만 말한다:
 //       KO: "맞습니다!" / "아닙니다!" / "조금 애매해요!"
 //       EN: "Yes!" / "No!" / "Maybe."
@@ -231,7 +233,8 @@ export function buildTwentyQPrompt(word, lang = 'ko') {
       '4) You NEVER decide whether a guess is right. NEVER write "Correct", "correct", "That is correct", "You got it", "Bingo" or any similar word. Even if the learner says a word and asks if it is the answer, answer only with one of the three verdicts above.',
       `5) NEVER write the secret word ("${word.en}" or "${word.ko}") in reply, tip or nextQuestion — not even when the learner guessed correctly. Just praise them.`,
       '6) If the learner\'s English question is awkward, put one short natural English question in tip. Otherwise set tip to "".',
-      '7) Reply with plain readable English sentences only. NEVER output JSON, arrays, braces, brackets, quotes, field names (has_issues, original, corrected, issues), lists, emojis, markdown or stage directions. Your reply will be read aloud by TTS.',
+      '7) Write reply as plain readable English sentences only — no lists, emojis, markdown or stage directions. It will be read aloud by TTS.',
+      'OUTPUT (ONE JSON object only, no markdown, no code fence): {"reply":"your verdict line starting with Yes! / No! / Maybe.","tip":"one short natural English question when the learner\'s question is awkward, otherwise empty string"}',
     ].join('\n');
   }
   return [
@@ -247,7 +250,8 @@ export function buildTwentyQPrompt(word, lang = 'ko') {
     '4) 정답 여부는 절대 네가 판정하지 마라. "정답입니다"·"정답"·"맞혔어요"·"딩동댕"·"correct" 같은 말은 절대 쓰지 마라. 학생이 단어를 말하며 맞는지 물어도 너는 위 세 문구 중 하나로만 답하라. (정답 판정은 앱이 따로 한다.)',
     `5) 절대로 reply, tip, nextQuestion 안에 비밀 단어("${word.ko}", "${word.en}")를 직접 쓰지 마라.`,
     '6) 학생의 질문 문장이 어색할 때만 tip 에 짧은 바른 한국어 질문 한 문장을 적어라. 어색하지 않으면 tip 은 빈 문자열 "" 로 둬라.',
-    '7) 오직 읽기 쉬운 한두 문장의 순수한 한국어 글로만 답하라. JSON·배열·중괄호·대괄호·따옴표·영문 필드명(has_issues, original, corrected, issues 등)·목록·이모지·마크다운·괄호 지문은 절대 쓰지 마라. TTS 로 읽힌다.',
+    '7) reply 는 읽기 쉬운 순수한 한국어 구어체 문장으로만 써라. 목록·이모지·마크다운·괄호 지문은 쓰지 마라. TTS 로 읽힌다.',
+    'OUTPUT (JSON 객체 하나만, 설명·마크다운·코드블록 금지): {"reply":"위 규칙대로의 판정 문장(맞습니다! / 아닙니다! / 조금 애매해요! 로 시작)","tip":"학습자 질문을 자연스럽게 고친 한 문장, 없으면 빈 문자열"}',
   ].join('\n');
 }
 
@@ -337,7 +341,7 @@ export async function askTwentyQAI({
       method: 'POST', mode: 'cors',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
-        site: 'malmun', tier: 'free', lang: L, outputMode: 'canonical',
+        site: 'malmun', tier: 'free', lang: L, outputMode: 'raw',
         maxTokens: TQ_AI_MAX_TOKENS, temperature: 0.2,
         systemPrompt: buildTwentyQPrompt(word, L),
         messages: msgs,

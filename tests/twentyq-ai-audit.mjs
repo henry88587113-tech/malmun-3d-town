@@ -75,11 +75,11 @@ check('prompt KO: 비밀 단어 + 사실 표 포함', pKo.includes('사과') && 
 check('prompt KO: 세 가지 판정 문구만 지시', pKo.includes('"맞습니다!"') && pKo.includes('"아닙니다!"') && pKo.includes('"조금 애매해요!"'));
 check('prompt KO: 정답 판정 금지 지시', pKo.includes('정답 여부는 절대 네가 판정하지 마라') && pKo.includes('절대 쓰지 마라') && !pKo.includes('정답을 맞히면:'));
 check('prompt KO: 정답 단어 직접 쓰기 금지', pKo.includes('절대로 reply') && pKo.includes('직접 쓰지 마라'));
-check('prompt KO: 문법 JSON 지시 없음 + JSON 금지', !pKo.includes('correction 은') && !pKo.includes('has_issues": false') && pKo.includes('JSON') && pKo.includes('절대 쓰지 마라'));
+check('prompt KO: 모순 없는 단일 JSON 계약(reply·tip) · canonical 문법지시 없음', !pKo.includes('correction 은') && !pKo.includes('has_issues": false') && !pKo.includes('절대 쓰지 마라. TTS') && pKo.includes('OUTPUT (JSON 객체 하나만') && pKo.includes('"reply"') && pKo.includes('"tip"'));
 check('prompt EN: 세 가지 판정 문구만 지시', pEn.includes('"Yes!"') && pEn.includes('"No!"') && pEn.includes('"Maybe."') && !pEn.includes('"Correct!" when'));
 check('prompt EN: 정답 판정 금지 지시', pEn.includes('NEVER decide whether a guess is right') && pEn.includes('NEVER write "Correct"'));
 check('prompt EN: 정답 단어 직접 쓰기 금지', pEn.includes('NEVER write the secret word'));
-check('prompt EN: 문법 JSON 지시 없음 + JSON 금지', !pEn.includes('Set correction to') && pEn.includes('NEVER output JSON'));
+check('prompt EN: 모순 없는 단일 JSON 계약(reply·tip) · canonical 문법지시 없음', !pEn.includes('Set correction to') && !pEn.includes('NEVER output JSON') && pEn.includes('OUTPUT (ONE JSON object only') && pEn.includes('"reply"') && pEn.includes('"tip"'));
 
 // ---------- 4) 응답 파서 · 누설 가드 ----------
 const parse = (body, lang = 'ko') => A.parseTQResponse(body, { lang, word: apple });
@@ -167,7 +167,7 @@ const aiRes = await A.askTwentyQAI({
 });
 check('askAI: 요청 URL', captured && captured.url === A.TQ_AI_URL);
 check('askAI: POST JSON', captured && captured.opts.method === 'POST' && captured.opts.headers['Content-Type'] === 'application/json');
-check('askAI: site malmun · tier free · outputMode canonical', captured && captured.body.site === 'malmun' && captured.body.tier === 'free' && captured.body.outputMode === 'canonical', JSON.stringify(captured && captured.body && { site: captured.body.site, tier: captured.body.tier, outputMode: captured.body.outputMode }));
+check('askAI: site malmun · tier free · outputMode raw(지시문 자체 JSON 계약)', captured && captured.body.site === 'malmun' && captured.body.tier === 'free' && captured.body.outputMode === 'raw', JSON.stringify(captured && captured.body && { site: captured.body.site, tier: captured.body.tier, outputMode: captured.body.outputMode }));
 check('askAI: lang ko · maxTokens', captured && captured.body.lang === 'ko' && captured.body.maxTokens === A.TQ_AI_MAX_TOKENS);
 check('askAI: systemPrompt 에 비밀 단어·판정 지시', captured && captured.body.systemPrompt.includes('사과') && captured.body.systemPrompt.includes('맞습니다!'));
 check('askAI: messages = 기록 + 현재 질문', captured && captured.body.messages.length === 3 && captured.body.messages[2].content === '먹는 거예요?' && captured.body.messages[0].role === 'user');
@@ -213,7 +213,7 @@ check('screen: 결과 카드에 대화 기록 포함', src.includes('data-testid
 
 // ---------- 7) sw.js · app.js ----------
 const sw = read('sw.js');
-check('sw.js: v33 scramble1 캐시 버전', sw.includes("malmun3d-v35-2026-12-23-airport15"));
+check('sw.js: v33 scramble1 캐시 버전', sw.includes("malmun3d-v36-2026-12-23-tikitaka1"));
 check('sw.js: twentyq-ai.js 캐시 목록', sw.includes('twentyq-ai.js'));
 check('app.js: twentyq.js 캐시 버스터', read('js/app.js').includes("screens/twentyq.js?v=20261222-twentyq-hotfix"));
 
