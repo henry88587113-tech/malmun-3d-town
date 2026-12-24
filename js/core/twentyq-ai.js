@@ -322,6 +322,9 @@ export function parseTQResponse(body, { lang = 'ko', word = null } = {}) {
   return { verdict: rawVerdict, reply: safe, tip, leaked: false };
 }
 
+function reportTqBlock(code, message) {
+  try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'tikitaka', code: code || '', message: message || '' }); } catch (_) {}
+}
 export async function askTwentyQAI({
   word, lang = 'ko', userText, history = [], words = null,
   fetchImpl = null, url = TQ_AI_URL, timeoutMs = TQ_AI_TIMEOUT_MS,
@@ -348,9 +351,9 @@ export async function askTwentyQAI({
       }),
       signal: ctrl ? ctrl.signal : undefined,
     });
-    if (!res || !res.ok) return null;
+    if (!res || !res.ok) { reportTqBlock('http_' + (res ? res.status : 0), '스무고개 AI 응답 실패'); return null; }
     const body = await res.json().catch(() => null);
-    if (!body || typeof body !== 'object' || body.ok === false) return null;
+    if (!body || typeof body !== 'object' || body.ok === false) { reportTqBlock('provider_failed', '스무고개 AI 응답 형식 오류'); return null; }
     const parsed = parseTQResponse(body, { lang: L, word });
     if (parsed && parsed.verdict && parsed.verdict !== 'correct') return { ...parsed, source: 'ai' };
     // AI 는 답했지만 판정 문구를 못 읽었거나 '정답입니다' 를 내놓았거나 JSON 찌꺼기뿐인 경우
@@ -359,7 +362,8 @@ export async function askTwentyQAI({
     const safeTip = parsed && parsed.tip && !containsSecret(parsed.tip, word) ? parsed.tip : loc.tip;
     const source = !parsed ? 'ai-malformed' : (parsed.rejectedCorrect ? 'ai-rejected' : 'ai-unparsed');
     return { ...loc, tip: safeTip, source };
-  } catch (_) {
+  } catch (e2) {
+    reportTqBlock((e2 && e2.name === 'AbortError') ? 'timeout' : 'network', '스무고개 AI 연결 실패');
     return null;
   } finally {
     if (timer) clearTimeout(timer);

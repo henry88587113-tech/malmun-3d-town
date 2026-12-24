@@ -5,10 +5,10 @@
 import {
   START_CELL, Q_TOTAL, CHECKPOINTS, GATES, cellCenter, routeToCheckpoint, questionFor, questionZoneInfo,
   st, fmtClock, SCORE_RULES, ZONE_NO, ZONE_EMOJI, checkpointDisplayName, estimateGrade, trackShort, trackLabel,
-} from '../data/topik.js?v=20261222-topik15';
-import { t, esc } from '../core/i18n.js?v=20261222-overlapfix';
-import { readLive, subscribeLive } from '../core/topik-live.js?v=20261222-topik15';
-import { drawTopikMap } from '../core/topik-map.js?v=20261222-topik15';
+} from '../data/topik.js?v=20261224-userblock1';
+import { t, esc } from '../core/i18n.js?v=20261224-userblock1';
+import { readLive, subscribeLive } from '../core/topik-live.js?v=20261224-userblock1';
+import { drawTopikMap } from '../core/topik-map.js?v=20261224-userblock1';
 import { HUB_URL } from './common.js';
 
 const DEMO_TRACK = 'topik2';

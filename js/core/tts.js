@@ -2,7 +2,7 @@
 // · 1순위: younggo-voice-api 성우 음성 (ko-KR-SunHiNeural · 0원)
 // · 3초 타임아웃·오프라인·오류 → 즉시 브라우저 내장 speechSynthesis 폴백 (게임이 막히지 않음)
 // · 기본 0.92배속 → 성우 서버 rate 파라미터(-8%)로 반영
-import { neuralSpeak, stopNeural, cleanForSpeech } from './neural-tts.js?v=20261222-overlapfix';
+import { neuralSpeak, stopNeural, cleanForSpeech } from './neural-tts.js?v=20261224-userblock1';
 
 let koVoice = null;
 let seq = 0;
@@ -84,6 +84,11 @@ export function speak(text, { rate = 0.92 } = {}) {
     if (result === 'empty') return false;
     // 2순위: 브라우저 내장 음성 — 오프라인·타임아웃·오류 시 즉시 폴백
     try { meta.engine = 'browser'; } catch (_) {}
-    return await browserSpeak(clean, r, alive);
+    const spoke = await browserSpeak(clean, r, alive);
+    if (!spoke && alive()) {
+      // 🚨 성우 음성·브라우저 음성 모두 실패 — 관제탑 「사용자 실시간 막힘」에 신고
+      try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'voice', code: 'tts-failed', message: '음성 재생 실패(성우+브라우저 모두)' }); } catch (_) {}
+    }
+    return spoke;
   })();
 }

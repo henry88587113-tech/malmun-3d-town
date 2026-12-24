@@ -1,24 +1,24 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
-import { mountHome } from './screens/home.js?v=20261223-wadiz1';
-import { mountMore } from './screens/more.js?v=20261222-overlapfix';
-import { mountCreate } from './screens/create.js?v=20261222-twentyq1';
+import { mountHome } from './screens/home.js?v=20261224-userblock1';
+import { mountMore } from './screens/more.js?v=20261224-userblock1';
+import { mountCreate } from './screens/create.js?v=20261224-userblock1';
 import { mountAdmin } from './screens/admin.js';
-import { mountPlay } from './screens/play.js?v=20261222-overlapfix';
-import { mountQuizOnly } from './screens/quizonly.js?v=20261222-overlapfix';
-import { mountVerbs } from './screens/verbs.js?v=20261223-wadiz1';
-import { mountSalon } from './screens/salon.js?v=20261223-wadiz1';
-import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261222-salon15';
-import { mountRestaurant } from './screens/restaurant.js?v=20261223-wadiz1';
-import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261222-rest15';
-import { mountAirport } from './screens/airport.js?v=20261223-tikitaka1';
-import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261223-tikitaka1';
-import { mountTwentyQ } from './screens/twentyq.js?v=20261222-twentyq-hotfix';
-import { mountSpeak } from './screens/speak.js?v=20261222-loop1';
-import { mountTopik } from './screens/topik.js?v=20261223-wadiz1';
-import { mountTopikBroadcast } from './screens/topik-broadcast.js?v=20261222-topik15';
-import { mountScramble } from './screens/scramble.js?v=20261223-wadiz1';
+import { mountPlay } from './screens/play.js?v=20261224-userblock1';
+import { mountQuizOnly } from './screens/quizonly.js?v=20261224-userblock1';
+import { mountVerbs } from './screens/verbs.js?v=20261224-userblock1';
+import { mountSalon } from './screens/salon.js?v=20261224-userblock1';
+import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261224-userblock1';
+import { mountRestaurant } from './screens/restaurant.js?v=20261224-userblock1';
+import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261224-userblock1';
+import { mountAirport } from './screens/airport.js?v=20261224-userblock1';
+import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261224-userblock1';
+import { mountTwentyQ } from './screens/twentyq.js?v=20261224-userblock1';
+import { mountSpeak } from './screens/speak.js?v=20261224-userblock1';
+import { mountTopik } from './screens/topik.js?v=20261224-userblock1';
+import { mountTopikBroadcast } from './screens/topik-broadcast.js?v=20261224-userblock1';
+import { mountScramble } from './screens/scramble.js?v=20261224-userblock1';
 import { closeModal } from './core/ui.js';
-import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261222-rest15';
+import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261224-userblock1';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
@@ -73,6 +73,10 @@ function render() {
       document.body.classList.add('play-mode');
       // 방 설정 읽기: 저장된 방 → 없으면 기본 데모(카페·초보·10개)
       let room = route.params.code ? store.getRoom(route.params.code) : null;
+      if (route.params.code && !room) {
+        // 🚨 방 코드로 들어왔는데 저장된 방이 없어 조용히 데모로 대체됨 — 관제탑에 신고(개인정보 0)
+        try { if (typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'room_join', code: 'not-found', message: '방 코드로 저장된 방을 찾지 못해 데모로 대체 (' + String(route.params.code).slice(0, 12) + ')' }); } catch (_) {}
+      }
       if (!room) {
         room = {
           code: route.params.code || 'DEMO', place: 'cafe', people: 'solo', level: route.query.level === 'inter' ? 'inter' : 'beginner',

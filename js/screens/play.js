@@ -9,17 +9,17 @@ import { createActionRunner } from '../three/action-queue.js';
 import { t, pick, getLang, esc, numUnit } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, generateThemeRound } from '../data/quiz.js';
-import { buildActionQuiz } from '../data/action-quiz.js?v=20261222-overlapfix';
+import { buildActionQuiz } from '../data/action-quiz.js?v=20261224-userblock1';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261222-overlapfix';
+import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261224-userblock1';
 import { CATEGORY_KEYS } from '../data/quiz.js';
 import { THEMES, getTheme, themeActions, themeDestMap, themeSpotOf } from '../data/themes.js';
 import { normalizePlace, placeTitleKey } from '../data/places.js';
 import { DICT } from '../data/i18n-dict.js';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261222-overlapfix';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261222-overlapfix';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261224-userblock1';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261224-userblock1';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261222-overlapfix';
+import { speak, stopSpeak } from '../core/tts.js?v=20261224-userblock1';
 import * as store from '../core/store.js';
 import { pwaButton, HUB_URL } from './common.js';
 import { getActiveClassroomContext, saveClassroomStamp, bumpShadowPractice } from '../core/classroom-bridge.js';
@@ -917,6 +917,8 @@ export function mountPlay(root, { room, onExit }) {
         cmdListening = false;
         if (voiceMicBtn) { voiceMicBtn.classList.remove('listening'); voiceMicBtn.textContent = `🎙️ ${t('play.voiceMic')}`; }
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+
+          try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'mic', code: 'not-allowed', message: '마이크 권한 거부/차단 (' + e.error + ')' }); } catch (_) {}
           toast(t('play.noSpeech'));
           if (voiceHeardEl) voiceHeardEl.textContent = '💡 ' + t('play.voiceFallback');
         } else if (e.error === 'no-speech') {
@@ -1241,6 +1243,8 @@ export function mountPlay(root, { room, onExit }) {
         const mb = panel.querySelector('#pg-mic');
         if (mb) { mb.classList.remove('listening'); mb.textContent = t('play.mic'); }
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+
+          try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'mic', code: 'not-allowed', message: '마이크 권한 거부/차단 (' + e.error + ')' }); } catch (_) {}
           toast(t('play.noSpeech'));
           showFallback();
         } else if (e.error === 'no-speech') {
@@ -1404,6 +1408,8 @@ export function mountPlay(root, { room, onExit }) {
           st.textContent = t('shadow.tryAgain');
           const skip = panel.querySelector('#pg-shadow-skip'); if (skip) { skip.hidden = shadow.tries < 2; if (!skip.hidden) { try { skip.scrollIntoView({ block: 'nearest' }); } catch (_) {} } }
         } else if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) {
+
+          try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'mic', code: 'not-allowed', message: '마이크 권한 거부/차단 (' + e.error + ')' }); } catch (_) {}
           st.textContent = t('play.noSpeech');
         }
       };
