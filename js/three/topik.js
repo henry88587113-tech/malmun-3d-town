@@ -2,7 +2,7 @@
 //  · 8×6 칸(2m = 16m×12m) 밝은 시험장: A 입구·수험표 확인(수험표 데스크·물품 보관함·대기 벤치·안내 포스터)
 //  → B 듣기 구역(대형 화이트보드·벽시계·스피커 단상·스피커 타워 2개·마이크·ON AIR 램프·청취석)
 //  → C 읽기·빈칸 구역(시험 책상 6개+의자·수험표·OMR 답안지·연필·읽기 데스크 1·2·감독 안내판) → 합격증 발급 데스크(증서·금색 도장·리본·호출벨)
-import { THREE, canvasTex, labelSprite, roundRect } from './engine.js?v=20261224-userblock1';
+import { THREE, canvasTex, labelSprite, roundRect } from './engine.js?v=20261224-ubfix1';
 import {
   MAZE, ZONE_BOUNDS, ZONE_IDS, ZONE_EMOJI, GATES, DOOR_OPENING, computeWalls, cellCenter,
   st, pickLang,

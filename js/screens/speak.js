@@ -21,9 +21,9 @@ import {
   buildSpeakPrompt, parseTutorResult, correctionSentence, normText, rateLabel,
   parseLoopVerbIds, buildLoopPrompt, buildLoopOpeningAsk,
   SPEAK_RATES, SPEAK_DEFAULT_RATE,
-} from '../core/speak-core.js?v=20261224-userblock1';
-import { loopOpeningLocal } from '../data/loop-starters.js?v=20261224-userblock1';
-import { loadVerbsData } from './verbs.js?v=20261224-userblock1';
+} from '../core/speak-core.js?v=20261224-ubfix1';
+import { loopOpeningLocal } from '../data/loop-starters.js?v=20261224-ubfix1';
+import { loadVerbsData } from './verbs.js?v=20261224-ubfix1';
 import {
   writeSpeakStats, getActiveClassroomContext, DEFAULT_RETURN_URL,
 } from '../core/classroom-bridge.js';
