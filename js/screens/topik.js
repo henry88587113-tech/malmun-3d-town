@@ -5,9 +5,9 @@
 // · 훈련 모드: [🚶 자동 이동] (다음 장소까지 자동 · 문제는 내가 직접!) / 배틀 모드(?mode=battle · ?tournament=1): 자동 이동 금지 · 문제당 20초
 // · 완료: 예상/모의 급수 배지(공식 성적 아님!) · [📤 친구에게 공유하기 ?from=share] · [📝 틀린 문제 복습] · [🏛️ 다시 도전하기] · [🗣️ AI 1분 대화 #/speak]
 // · 같은 브라우저 0.1초 실시간 중계: js/core/topik-live.js → #/topik-broadcast
-import { createEngine, makeTextureLoader, attachOrbit, THREE, canvasTex, labelSprite } from '../three/engine.js?v=20261225-natural1';
-import { buildTopik } from '../three/topik.js?v=20261225-natural1';
-import { createAvatar } from '../three/avatar.js?v=20261225-natural1';
+import { createEngine, makeTextureLoader, attachOrbit, THREE, canvasTex, labelSprite } from '../three/engine.js?v=20261226-tutorial1';
+import { buildTopik } from '../three/topik.js?v=20261226-tutorial1';
+import { createAvatar } from '../three/avatar.js?v=20261226-tutorial1';
 import {
   MAZE, GATES, DOOR_OPENING, APPROACH_RADIUS, START_CELL, ZONE_EMOJI, ZONE_NO, ZONE_IDS,
   CHECKPOINTS, checkpointForQuestion, questionFor, questionZoneInfo, questionsForTrack, gamePromptKey,
@@ -16,16 +16,16 @@ import {
   shuffleArr, fmtClock, normalizeTrack, trackLabel, trackShort, gradeBadgeText, estimateGrade,
   loadWrongBook, saveWrongToBook, clearWrongBook, wrongBookCount, LAST_RESULT_KEY,
   questionById, topikGameUrl, answerOf, completedPassage,
-} from '../data/topik.js?v=20261225-natural1';
-import { webzineUrl } from '../data/webzine-links.js?v=20261225-natural1';
-import { t, esc, getLang } from '../core/i18n.js?v=20261225-natural1';
+} from '../data/topik.js?v=20261226-tutorial1';
+import { webzineUrl } from '../data/webzine-links.js?v=20261226-tutorial1';
+import { t, esc, getLang } from '../core/i18n.js?v=20261226-tutorial1';
 import { openModal, closeModal, toast, copyText, siteBase } from '../core/ui.js';
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261225-natural1';
+import { speak, stopSpeak } from '../core/tts.js?v=20261226-tutorial1';
 import * as store from '../core/store.js';
-import { publishLive } from '../core/topik-live.js?v=20261225-natural1';
-import { drawTopikMap } from '../core/topik-map.js?v=20261225-natural1';
+import { publishLive } from '../core/topik-live.js?v=20261226-tutorial1';
+import { drawTopikMap } from '../core/topik-map.js?v=20261226-tutorial1';
 import { HUB_URL } from './common.js';
 
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);

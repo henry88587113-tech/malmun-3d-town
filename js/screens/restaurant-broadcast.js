@@ -5,10 +5,10 @@
 import {
   MAZE, DOORS, DOOR_OPENING, START_CELL, QUESTIONS, quizForDoor, questionsForDoor, questionAt, doorByN, cellCenter,
   routeToDoor, st, fmtClock, SCORE_RULES, ZONE_NO, ZONE_EMOJI, Q_PER_ZONE, Q_TOTAL,
-} from '../data/restaurant.js?v=20261225-natural1';
-import { t, esc, getLang } from '../core/i18n.js?v=20261225-natural1';
-import { readLive, subscribeLive } from '../core/restaurant-live.js?v=20261225-natural1';
-import { drawRestaurantMap } from '../core/restaurant-map.js?v=20261225-natural1';
+} from '../data/restaurant.js?v=20261226-tutorial1';
+import { t, esc, getLang } from '../core/i18n.js?v=20261226-tutorial1';
+import { readLive, subscribeLive } from '../core/restaurant-live.js?v=20261226-tutorial1';
+import { drawRestaurantMap } from '../core/restaurant-map.js?v=20261226-tutorial1';
 import { HUB_URL } from './common.js';
 
 const DEMO_HINT_Q = 5; // 관전 데모: 문제 5에서 한 번 틀려 힌트 → +60점 (나머지 14문제 ×100 = 1460점)
