@@ -409,24 +409,24 @@ export const QUESTIONS = [
   },
   {
     id: 'salon-A2', n: 2, zone: 'A', qi: 2, game: 'blank',
-    show: '담당 디자이너를 [ ___ ] 싶어요',
+    show: '자주 하는 디자이너님을 콕 집어 [ ___ ] 싶어요',
     note: R('상황: 자주 하는 디자이너님을 콕 집어서 맡기고 싶어요', 'Situation: You want a particular stylist to do your hair', '状況：いつもの担当スタイリストを指名したい', '情况：你想指定一位熟悉的发型师', 'Tình huống: Bạn muốn chỉ định một nhà tạo mẫu cụ thể', 'Situasi: Kamu ingin memilih penata rambut tertentu', 'Situación: quieres elegir a un estilista en concreto'),
-    ko: '담당 디자이너를 지정하고 싶어요',
-    say: '담당 디자이너를 지정하고 싶어요',
-    meaning: R('담당 디자이너를 지정하고 싶어요', "I'd like to choose a specific stylist", '担当デザイナーを指名したいです', '我想指定发型师', 'Tôi muốn chỉ định nhà tạo mẫu phụ trách', 'Saya ingin memilih penata rambut tertentu', 'Quisiera elegir un estilista en concreto'),
+    ko: '자주 하는 디자이너님을 콕 집어 지정하고 싶어요',
+    say: '자주 하는 디자이너님을 콕 집어 지정하고 싶어요',
+    meaning: R('자주 하는 디자이너님을 콕 집어 지정하고 싶어요', "I'd like to designate my usual stylist specifically", 'いつもの担当スタイリストを指名したいです', '我想指定常去的那位发型师', 'Tôi muốn chỉ định đúng nhà tạo mẫu quen thuộc của mình', 'Saya ingin menunjuk penata rambut langganan saya', 'Quisiera designar a mi estilista de siempre'),
     options: [
       { ko: '지정하고', tr: R('지정하고 — 콕 집어서 정해요', 'choose / designate (a specific stylist)', '지정하고（指名する）', '지정하고（指定）', '지정하고 (chỉ định)', '지정하고 (memilih/menunjuk)', '지정하고 (elegir/designar)'), correct: true },
       { ko: '바꾸고', tr: R('바꾸고 — 다른 걸로 바꿔요', 'change (to another one)', '바꾸고（変える）', '바꾸고（更换）', '바꾸고 (đổi)', '바꾸고 (mengganti)', '바꾸고 (cambiar)') },
       { ko: '취소하고', tr: R('취소하고 — 없던 걸로 해요', 'cancel', '취소하고（キャンセルする）', '취소하고（取消）', '취소하고 (hủy)', '취소하고 (membatalkan)', '취소하고 (cancelar)') },
     ],
     hint: R(
-      '디자이너님을 콕 집어 고르는 말은 "지정하다"예요 → 지정하고 싶어요',
-      'Romanization: dam-dang di-ja-i-neo-reul ji-jeong-ha-go sip-eo-yo · 담당 = in charge · 디자이너 = hair stylist · 지정하다 = to designate (pick a specific one) · 바꾸다 = to change · 취소하다 = to cancel → \"I\'d like to choose a specific stylist\"',
-      '「담당＝担当」「지정하다＝指名する」「바꾸다＝変える」「취소하다＝キャンセルする」→ 指名したいので「지정하고」',
-      '“담당＝负责的”“지정하다＝指定”“바꾸다＝更换”“취소하다＝取消”→ 想指定就选“지정하고”',
-      '지정하다 = chỉ định · 바꾸다 = đổi · 취소하다 = hủy → muốn chỉ định thì chọn “지정하고”',
-      '지정하다 = menunjuk/memilih · 바꾸다 = mengganti · 취소하다 = membatalkan → pilih “지정하고”',
-      '지정하다 = designar/elegir · 바꾸다 = cambiar · 취소하다 = cancelar → elige “지정하고”'
+      '콕 집어 = 콕 찍어서(특정하게) · 지정하다 = 콕 집어 정하다 · 바꾸다 = 다른 걸로 · 취소하다 = 없던 걸로 → "자주 하는 디자이너님을 콕 집어 지정하고 싶어요"',
+      'Romanization: ja-ju ha-neun di-ja-i-neo-nim-eul kok jip-eo ji-jeong-ha-go sip-eo-yo · 자주 하는 = the one you usually go to · 콕 집어 = picking specifically · 지정하다 = to designate · 바꾸다 = to change · 취소하다 = to cancel → "I would like to designate my usual stylist specifically"',
+      '자주 하는＝いつもの・콕 집어＝ピンポイントで・지정하다＝指名する・바꾸다＝変える・취소하다＝キャンセルする →「いつもの担当スタイリストを指名したいです」',
+      '자주 하는＝常去的 · 콕 집어＝特意点出 · 지정하다＝指定 · 바꾸다＝更换 · 취소하다＝取消 → “我想指定常去的那位发型师”',
+      '자주 하는 = hay đến · 콕 집어 = chọn đích danh · 지정하다 = chỉ định · 바꾸다 = đổi · 취소하다 = hủy → “Tôi muốn chỉ định đúng nhà tạo mẫu quen thuộc của mình”',
+      '자주 하는 = yang biasa didatangi · 콕 집어 = menunjuk dengan pasti · 지정하다 = menunjuk · 바꾸다 = mengganti · 취소하다 = membatalkan → “Saya ingin menunjuk penata rambut langganan saya”',
+      '자주 하는 = el de siempre · 콕 집어 = señalando en concreto · 지정하다 = designar · 바꾸다 = cambiar · 취소하다 = cancelar → “Quisiera designar a mi estilista de siempre”'
     ),
   },
   {
@@ -558,24 +558,24 @@ export const QUESTIONS = [
   },
   {
     id: 'salon-C3', n: 9, zone: 'C', qi: 3, game: 'blank',
-    show: '수건을 하나 [ ___ ] 주세요',
+    show: '수건이 다 젖었어요. 하나 [ ___ ] 주세요',
     note: R('상황: 샴푸가 끝나고 수건이 하나 더 필요해요 (가운도 하나 받고 싶어요)', 'Situation: The shampoo is done and you need one more towel (you want a gown too)', '状況：シャンプーが終わり、タオルがもう一枚必要（ガウンも一枚ほしい）', '情况：洗完头了，还需要一条毛巾（也想再要一件浴袍）', 'Tình huống: Gội xong rồi, bạn cần thêm một cái khăn (và muốn một cái áo choàng nữa)', 'Situasi: Keramas sudah selesai dan kamu butuh satu handuk lagi (juga ingin gaun mandi)', 'Situación: terminó el lavado y necesitas una toalla más (y también una bata)'),
-    ko: '수건을 하나 더 주세요',
-    say: '수건을 하나 더 주세요',
-    meaning: R('수건을 하나 더 주세요', 'Please give me one more towel', 'タオルをもう一枚ください', '请再给我一条毛巾', 'Hãy đưa tôi thêm một cái khăn nữa', 'Tolong beri saya satu handuk lagi', 'Deme una toalla más, por favor'),
+    ko: '수건이 다 젖었어요. 하나 더 주세요',
+    say: '수건이 다 젖었어요. 하나 더 주세요',
+    meaning: R('수건이 다 젖었어요. 하나 더 주세요', 'My towel is all wet. Please give me one more', 'タオルがびしょびしょです。もう一枚ください', '毛巾全湿了，请再给我一条', 'Khăn ướt hết rồi. Cho tôi thêm một cái nữa', 'Handuknya basah semua. Tolong beri satu lagi', 'La toalla está toda mojada. Deme una más, por favor'),
     options: [
       { ko: '더', tr: R('더 — one more / more', 'one more / more', '더（もっと・もう一つ）', '더（再·更）', '더 (thêm)', '더 (lagi)', '더 (más)'), correct: true },
       { ko: '덜', tr: R('덜 — less', 'less', '덜（少なめ）', '덜（少一些）', '덜 (ít hơn)', '덜 (kurang)', '덜 (menos)') },
       { ko: '안', tr: R('안 — not', 'not', '안（〜しない）', '안（不）', '안 (không)', '안 (tidak)', '안 (no)') },
     ],
     hint: R(
-      '수건 = towel · 하나 = one · 더 = more · 가운 = gown → "수건을 하나 더 주세요"',
-      'Romanization: su-geon-eul ha-na deo ju-se-yo · 수건 = towel · 하나 = one · 더 = more · 가운 = gown · 덜 = less → \"Please give me one more towel\"',
-      '수건＝タオル・하나＝一つ・더＝もっと →「タオルをもう一枚ください」',
-      '수건＝毛巾 · 하나＝一条 · 더＝再 → “请再给我一条毛巾”',
-      '수건 = khăn · 하나 = một cái · 더 = thêm · 가운 = áo choàng → “Hãy đưa tôi thêm một cái khăn nữa”',
-      '수건 = handuk · 하나 = satu · 더 = lagi · 가운 = gaun mandi → “Tolong beri saya satu handuk lagi”',
-      '수건 = toalla · 하나 = una · 더 = más · 가운 = bata → “Deme una toalla más, por favor”'
+      '수건이 다 젖었어요 = the towel is all wet (수건이 필요해요) · 하나 더 주세요 = one more · 덜 = less · 안 = not → "수건이 다 젖었어요. 하나 더 주세요"',
+      'Romanization: su-geon-i da jeot-eot-eo-yo. ha-na deo ju-se-yo · 수건 = towel · 다 젖었어요 = is all wet · 하나 = one · 더 = more · 덜 = less · 안 = not · 가운 = gown → "My towel is all wet. Please give me one more"',
+      '수건＝タオル・다 젖었어요＝びしょびしょです・하나 더＝もう一つ・덜＝少なめ →「タオルがびしょびしょです。もう一枚ください」',
+      '수건＝毛巾 · 다 젖었어요＝全湿了 · 하나 더＝再一条 · 덜＝少一些 → “毛巾全湿了，请再给我一条”',
+      '수건 = khăn · 다 젖었어요 = ướt hết rồi · 하나 더 = thêm một cái · 덜 = ít hơn → “Khăn ướt hết rồi. Cho tôi thêm một cái nữa”',
+      '수건 = handuk · 다 젖었어요 = basah semua · 하나 더 = satu lagi · 덜 = kurang → “Handuknya basah semua. Tolong beri satu lagi”',
+      '수건 = toalla · 다 젖었어요 = está toda mojada · 하나 더 = una más · 덜 = menos → “La toalla está toda mojada. Deme una más, por favor”'
     ),
   },
 

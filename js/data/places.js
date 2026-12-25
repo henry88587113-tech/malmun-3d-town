@@ -8,7 +8,7 @@ export const PLACES = [
   },
   {
     id: 'topik', emoji: '🏛️', nameKey: 'place.topik', descKey: 'place.topikD',
-    img: 'assets/topik-hero.svg?v=20261224-ubfix1', status: 'live', route: '#/topik', isNew: true, color: '#1d4e89', createHidden: true,
+    img: 'assets/topik-hero.svg?v=20261225-blank1', status: 'live', route: '#/topik', isNew: true, color: '#1d4e89', createHidden: true,
     scenes: ['3D 시험장 · 수험표 → 듣기 5 → 읽기·빈칸 10', '실제 TOPIK I·II 문제 15개 · 7개국어', '예상/모의 급수 · 16:9 실시간 중계화면'],
   },
   {

@@ -409,24 +409,24 @@ export const QUESTIONS = [
   },
   {
     id: 'rest-A2', n: 2, zone: 'A', qi: 2, game: 'blank',
-    show: '아이 [ ___ ] 명 포함해서 세 명이에요',
+    show: '어른 둘과 아이 [ ___ ] 명, 모두 세 명이에요',
     note: R('상황: 어른 둘과 아이 하나, 모두 세 명이 왔어요', 'Situation: Two adults and one child — three people in total', '状況：大人2人と子ども1人、合わせて3人で来ました', '情况：两位大人和一个孩子，一共来了三个人', 'Tình huống: Hai người lớn và một em nhỏ, tổng cộng ba người', 'Situasi: Dua orang dewasa dan satu anak, total tiga orang', 'Situación: Dos adultos y un niño, tres personas en total'),
-    ko: '아이 한 명 포함해서 세 명이에요',
-    say: '아이 한 명 포함해서 세 명이에요',
-    meaning: R('아이 한 명 포함해서 세 명이에요', 'Three in total, including one child', '子ども1人を含めて3人です', '包括一个孩子，一共三个人', 'Tổng cộng ba người, tính cả một em nhỏ', 'Total tiga orang, termasuk satu anak', 'Tres en total, incluido un niño'),
+    ko: '어른 둘과 아이 한 명, 모두 세 명이에요',
+    say: '어른 둘과 아이 한 명, 모두 세 명이에요',
+    meaning: R('어른 둘과 아이 한 명, 모두 세 명이에요', 'Two adults and one child — three people in total', '大人2人と子ども1人、合わせて3人です', '两位大人和一个孩子，一共三个人', 'Hai người lớn và một em nhỏ, tổng cộng ba người', 'Dua orang dewasa dan satu anak, total tiga orang', 'Dos adultos y un niño, tres personas en total'),
     options: [
       { ko: '한', tr: R('한 — 하나 (1) · 한 명 = one person', 'han — one (1) · "han myeong" = one person', '한（1つ・1人）', '한（一）· 한 명＝一个人', '한 (một) · 한 명 = một người', '한 (satu) · 한 명 = satu orang', '한 (uno) · 한 명 = una persona'), correct: true },
       { ko: '두', tr: R('두 — 둘 (2) · 두 명 = two people', 'du — two (2) · "du myeong" = two people', '두（2つ・2人）', '두（二）· 두 명＝两个人', '두 (hai) · 두 명 = hai người', '두 (dua) · 두 명 = dua orang', '두 (dos) · 두 명 = dos personas') },
       { ko: '세', tr: R('세 — 셋 (3) · 세 명 = three people', 'se — three (3) · "se myeong" = three people', '세（3つ・3人）', '세（三）· 세 명＝三个人', '세 (ba) · 세 명 = ba người', '세 (tiga) · 세 명 = tiga orang', '세 (tres) · 세 명 = tres personas') },
     ],
     hint: R(
-      '아이 한 명 = one child → 아이가 한 명이라 "한" → "아이 한 명 포함해서 세 명이에요"',
-      'Romanization: a-i han myeong po-ham-hae-seo se myeong-i-e-yo · 아이 = child · 한 명 = one person · 포함해서 = including · 세 명 = three people → "Three in total, including one child"',
-      '아이＝子ども・한 명＝1人・포함해서＝含めて・세 명＝3人 →「子ども1人を含めて3人です」',
-      '아이＝孩子 · 한 명＝一个人 · 포함해서＝包括 · 세 명＝三个人 → “包括一个孩子，一共三个人”',
-      '아이 = em nhỏ · 한 명 = một người · 포함해서 = tính cả · 세 명 = ba người → “Tổng cộng ba người, tính cả một em nhỏ”',
-      '아이 = anak · 한 명 = satu orang · 포함해서 = termasuk · 세 명 = tiga orang → “Total tiga orang, termasuk satu anak”',
-      '아이 = niño · 한 명 = una persona · 포함해서 = incluido · 세 명 = tres personas → “Tres en total, incluido un niño”'
+      '어른 둘 + 아이 한 명 = 모두 세 명 → "한"만 들어가요 (두 → 4명, 세 → 5명) → "어른 둘과 아이 한 명, 모두 세 명이에요"',
+      'Romanization: eo-reun dul-gwa a-i han myeong, mo-du se myeong-i-e-yo · 어른 둘 = two adults · 아이 = child · 한 명 = one person · 모두 세 명 = three in total · 두 → four people, 세 → five people → "Two adults and one child — three people in total"',
+      '어른 둘＝大人2人・아이 한 명＝子ども1人・모두 세 명＝合わせて3人 →「大人2人と子ども1人、合わせて3人です」',
+      '어른 둘＝两位大人 · 아이 한 명＝一个孩子 · 모두 세 명＝一共三人 → “两位大人和一个孩子，一共三个人”',
+      '어른 둘 = hai người lớn · 아이 한 명 = một em nhỏ · 모두 세 명 = tổng cộng ba người → “Hai người lớn và một em nhỏ, tổng cộng ba người”',
+      '어른 둘 = dua orang dewasa · 아이 한 명 = satu anak · 모두 세 명 = total tiga orang → “Dua orang dewasa dan satu anak, total tiga orang”',
+      '어른 둘 = dos adultos · 아이 한 명 = un niño · 모두 세 명 = tres en total → “Dos adultos y un niño, tres personas en total”'
     ),
   },
   {
@@ -486,17 +486,17 @@ export const QUESTIONS = [
     meaning: R('여기 인기 메뉴가 뭐예요?', 'What is the popular menu here?', 'ここの人気メニューは何ですか？', '这里的人气菜单是什么？', 'Món ăn nổi tiếng ở đây là gì?', 'Apa menu favorit di sini?', '¿Cuál es el plato popular aquí?'),
     options: [
       { ko: '인기', tr: R('인기 — 인기가 많아요 (잘 나가요)', 'popular (best-selling)', '인기（人気がある）', '인기（人气高、卖得好）', '인기 (nổi tiếng, bán chạy)', '인기 (populer, paling laris)', '인기 (popular, el más vendido)'), correct: true },
-      { ko: '비싼', tr: R('비싼 — 가격이 비싸요', 'expensive', '비싼（値段が高い）', '비싼（贵）', '비싼 (đắt)', '비싼 (mahal)', '비싼 (caro)') },
-      { ko: '매운', tr: R('매운 — 맵습니다', 'spicy', '매운（辛い）', '매운（辣）', '매운 (cay)', '매운 (pedas)', '매운 (picante)') },
+      { ko: '조용한', tr: R('조용한 — 소리가 없어요 (장소에 써요)', 'quiet (for places, not for menus)', '조용한（静か — 場所に使う言葉）', '조용한（安静 — 形容场所，不能形容菜）', '조용한 (yên tĩnh — dùng cho nơi chốn)', '조용한 (sunyi — untuk tempat)', '조용한 (silencioso — para lugares)') },
+      { ko: '넓은', tr: R('넓은 — 공간이 커요 (장소에 써요)', 'wide / spacious (for places, not for menus)', '넓은（広い — 場所に使う言葉）', '넓은（宽敞 — 形容空间，不能形容菜）', '넓은 (rộng — dùng cho không gian)', '넓은 (luas — untuk ruangan)', '넓은 (amplio — para espacios)') },
     ],
     hint: R(
-      '인기 = popular · 메뉴 = menu · 뭐예요? = what is it? → "여기 인기 메뉴가 뭐예요?"',
-      'Romanization: yeo-gi in-gi me-nyu-ga mwo-ye-yo? · 여기 = here · 인기 = popular · 메뉴 = menu · 뭐예요? = what is it? → "What is the popular menu here?"',
-      '여기＝ここ・인기＝人気・메뉴＝メニュー・뭐예요?＝何ですか →「ここの人気メニューは何ですか？」',
-      '여기＝这里 · 인기＝人气 · 메뉴＝菜单 · 뭐예요?＝是什么 → “这里的人气菜单是什么？”',
-      '여기 = ở đây · 인기 = nổi tiếng · 메뉴 = thực đơn · 뭐예요? = là gì? → “Món ăn nổi tiếng ở đây là gì?”',
-      '여기 = di sini · 인기 = populer · 메뉴 = menu · 뭐예요? = apa? → “Apa menu favorit di sini?”',
-      '여기 = aquí · 인기 = popular · 메뉴 = menú · 뭐예요? = ¿qué es? → “¿Cuál es el plato popular aquí?”'
+      '인기 = popular · 조용한·넓은 = 장소에 쓰는 말이라 메뉴에는 안 어울려요 → "여기 인기 메뉴가 뭐예요?"',
+      'Romanization: yeo-gi in-gi me-nyu-ga mwo-ye-yo? · 여기 = here · 인기 = popular · 조용한 = quiet (for places) · 넓은 = wide (for spaces) · 메뉴 = menu · 뭐예요? = what is it? → "What is the popular menu here?"',
+      '여기＝ここ・인기＝人気・조용한／넓은＝場所に使う言葉・메뉴＝メニュー →「ここの人気メニューは何ですか？」',
+      '여기＝这里 · 인기＝人气 · 조용한／넓은＝形容场所的词 · 메뉴＝菜单 · 뭐예요?＝是什么 → “这里的人气菜单是什么？”',
+      '여기 = ở đây · 인기 = nổi tiếng · 조용한／넓은 = chỉ dùng cho nơi chốn · 메뉴 = thực đơn · 뭐예요? = là gì? → “Món ăn nổi tiếng ở đây là gì?”',
+      '여기 = di sini · 인기 = populer · 조용한／넓은 = untuk tempat · 메뉴 = menu · 뭐예요? = apa? → “Apa menu favorit di sini?”',
+      '여기 = aquí · 인기 = popular · 조용한／넓은 = para lugares · 메뉴 = menú · 뭐예요? = ¿qué es? → “¿Cuál es el plato popular aquí?”'
     ),
   },
   {
@@ -559,24 +559,24 @@ export const QUESTIONS = [
   },
   {
     id: 'rest-C3', n: 9, zone: 'C', qi: 3, game: 'blank',
-    show: '국물은 [ ___ ] 주세요',
+    show: '국물은 밥에 말지 말고 [ ___ ] 주세요',
     note: R('상황: 국물을 다른 그릇에 따로 받고 싶어요', 'Situation: You want the broth in a separate bowl', '状況：スープを別の器に分けてもらいたい', '情况：想把汤单独装到另一个碗里', 'Tình huống: Bạn muốn nước dùng để riêng trong một bát khác', 'Situasi: Kamu mau kuahnya dipisah di mangkuk lain', 'Situación: Quieres el caldo en un cuenco aparte'),
-    ko: '국물은 따로 주세요',
-    say: '국물은 따로 주세요',
-    meaning: R('국물은 따로 주세요', 'Please give me the broth on the side', 'スープは別にしてください', '汤请分开装', 'Làm ơn cho nước dùng ra riêng', 'Tolong kuahnya dipisah', 'Deme el caldo aparte, por favor'),
+    ko: '국물은 밥에 말지 말고 따로 주세요',
+    say: '국물은 밥에 말지 말고 따로 주세요',
+    meaning: R('국물은 밥에 말지 말고 따로 주세요', 'Please give me the broth separately, not mixed with the rice', 'スープはご飯に混ぜずに、別にしてください', '汤请不要和饭拌在一起，单独给我', 'Xin đừng trộn nước dùng vào cơm, cho tôi để riêng nhé', 'Tolong jangan dicampur dengan nasi, kuahnya dipisah saja', 'No mezcle el caldo con el arroz; démelo aparte, por favor'),
     options: [
       { ko: '따로', tr: R('따로 — 다른 그릇에 분리해서', 'separately / on the side', '따로（別々に・別にして）', '따로（单独、另外）', '따로 (riêng ra)', '따로 (terpisah)', '따로 (aparte, por separado)'), correct: true },
       { ko: '같이', tr: R('같이 — 함께, 한 그릇에', 'together / in the same bowl', '같이（一緒に）', '같이（一起、同一个碗里）', '같이 (cùng nhau)', '같이 (bersama)', '같이 (juntos, en el mismo cuenco)') },
-      { ko: '가득', tr: R('가득 — 한 가득 가득 채워서', 'full to the brim', '가득（いっぱい）', '가득（满满地）', '가득 (đầy ắp)', '가득 (penuh)', '가득 (lleno hasta el borde)') },
+      { ko: '함께', tr: R('함께 — 같이, 한데 모아서', 'together / along with', '함께（一緒に）', '함께（一起、共同）', '함께 (cùng với nhau)', '함께 (bersama-sama)', '함께 (juntos)') },
     ],
     hint: R(
-      '국물 = broth/soup · 따로 = separately · 같이 = together · 가득 = full → "국물은 따로 주세요"',
-      'Romanization: guk-mul-eun tta-ro ju-se-yo · 국물 = broth · 따로 = separately · 같이 = together · 가득 = full → "Please give me the broth on the side"',
-      '국물＝スープ・따로＝別に・같이＝一緒に・가득＝いっぱい →「スープは別にしてください」',
-      '국물＝汤 · 따로＝单独分开 · 같이＝一起 · 가득＝满 → “汤请分开装”',
-      '국물 = nước dùng · 따로 = riêng · 같이 = cùng nhau · 가득 = đầy → “Làm ơn cho nước dùng ra riêng”',
-      '국물 = kuah · 따로 = terpisah · 같이 = bersama · 가득 = penuh → “Tolong kuahnya dipisah”',
-      '국물 = caldo · 따로 = aparte · 같이 = juntos · 가득 = lleno → “Deme el caldo aparte, por favor”'
+      '밥에 말다 = mix into rice · -지 말고 = do not mix, instead… · 따로 = separately (↔ 같이·함께 = together) → "국물은 밥에 말지 말고 따로 주세요"',
+      'Romanization: guk-mul-eun bap-e mal-ji mal-go tta-ro ju-se-yo · 국물 = broth · 밥에 말다 = to mix into rice · -지 말고 = do not … but · 따로 = separately (↔ 같이/함께 = together) → "Please give me the broth separately, not mixed with the rice"',
+      '국물＝スープ・밥에 말다＝ご飯に混ぜる・-지 말고＝〜せずに・따로＝別に（↔ 같이／함께＝一緒に）→「スープはご飯に混ぜずに、別にしてください」',
+      '국물＝汤 · 밥에 말다＝拌进饭里 · -지 말고＝不要…而是 · 따로＝单独（↔ 같이／함께＝一起）→ “汤请不要和饭拌在一起，单独给我”',
+      '국물 = nước dùng · 밥에 말다 = trộn vào cơm · -지 말고 = đừng… mà · 따로 = riêng (↔ 같이/함께 = cùng nhau) → “Xin đừng trộn nước dùng vào cơm, cho tôi để riêng nhé”',
+      '국물 = kuah · 밥에 말다 = dicampur ke nasi · -지 말고 = jangan… melainkan · 따로 = terpisah (↔ 같이/함께 = bersama) → “Tolong jangan dicampur dengan nasi, kuahnya dipisah saja”',
+      '국물 = caldo · 밥에 말다 = mezclar con el arroz · -지 말고 = en vez de… · 따로 = aparte (↔ 같이/함께 = juntos) → “No mezcle el caldo con el arroz; démelo aparte, por favor”'
     ),
   },
 

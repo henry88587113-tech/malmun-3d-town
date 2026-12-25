@@ -408,24 +408,24 @@ export const QUESTIONS = [
   },
   {
     id: 'airport-A2', n: 2, zone: 'A', qi: 2, game: 'blank',
-    show: '가방 두 개 [ ___ ] 싶어요',
+    show: '큰 가방 두 개를 비행기에 [ ___ ] 싶어요',
     note: R('상황: 체크인 카운터에서 큰 가방 두 개를 보내고 싶어요', 'Situation: At the check-in counter, you want to check in two big bags', '状況：チェックインカウンターで大きい荷物を2つ預けたい', '情况：在值机柜台，想把两个大行李箱托运', 'Tình huống: Ở quầy check-in, bạn muốn gửi hai chiếc vali lớn', 'Situasi: Di konter check-in, kamu ingin menitipkan dua koper besar', 'Situación: En el mostrador de facturación, quieres facturar dos maletas grandes'),
-    ko: '가방 두 개 부치고 싶어요',
-    say: '가방 두 개 부치고 싶어요',
-    meaning: R('가방 두 개 부치고 싶어요', "I'd like to check in two bags", '荷物を2つ預けたいです', '我想托运两个包', 'Tôi muốn gửi hai cái túi', 'Saya ingin menitipkan dua tas', 'Quiero facturar dos maletas'),
+    ko: '큰 가방 두 개를 비행기에 부치고 싶어요',
+    say: '큰 가방 두 개를 비행기에 부치고 싶어요',
+    meaning: R('큰 가방 두 개를 비행기에 부치고 싶어요', "I'd like to check in two big bags on the plane", '大きい荷物を2つ飛行機に預けたいです', '我想把两个大行李箱托运上飞机', 'Tôi muốn gửi hai chiếc vali lớn lên máy bay', 'Saya ingin menitipkan dua koper besar ke pesawat', 'Quiero facturar dos maletas grandes en el avión'),
     options: [
       { ko: '부치고', tr: R('부치고 — 부치다 = 짐을 맡기다 (check in)', 'bu-chi-go — to check in (send baggage)', '부치고（預ける）', '부치고（托运、寄）', '부치고 (gửi, ký gửi)', '부치고 (menitipkan)', '부치고 (facturar, despachar)'), correct: true },
       { ko: '들고', tr: R('들고 — 들다 = 손에 가지다 (carry)', 'deul-go — to carry in hand', '들고（持って）', '들고（拿、提）', '들고 (cầm, mang)', '들고 (membawa)', '들고 (llevar en la mano)') },
       { ko: '찾고', tr: R('찾고 — 찾다 = 찾아가다 (find/claim)', 'chat-go — to find / pick up', '찾고（探す・受け取る）', '찾고（寻找、领取）', '찾고 (tìm, nhận)', '찾고 (mencari, mengambil)', '찾고 (buscar, recoger)') },
     ],
     hint: R(
-      '가방 = bag · 두 개 = two · 부치다 = to check in (baggage) → "가방 두 개 부치고 싶어요"',
-      'Romanization: ga-bang du gae bu-chi-go si-peo-yo · 가방 = bag · 두 개 = two · 부치다 = to check in (baggage) · 들다 = to carry · 찾다 = to find → "I\'d like to check in two bags"',
-      '가방＝荷物・두 개＝2つ・부치다＝預ける →「荷物を2つ預けたいです」',
-      '가방＝包 · 두 개＝两个 · 부치다＝托运 → “我想托运两个包”',
-      '가방 = túi · 두 개 = hai cái · 부치다 = gửi → “Tôi muốn gửi hai cái túi”',
-      '가방 = tas · 두 개 = dua · 부치다 = menitipkan → “Saya ingin menitipkan dua tas”',
-      '가방 = maleta · 두 개 = dos · 부치다 = facturar → “Quiero facturar dos maletas”'
+      '큰 가방 = big bag · 비행기에 = on the plane · 부치다 = to check in (baggage) · 들다 = to carry · 찾다 = to find → "큰 가방 두 개를 비행기에 부치고 싶어요"',
+      'Romanization: keun ga-bang du gae-reul bi-haeng-gi-e bu-chi-go sip-eo-yo · 큰 가방 = big bag · 비행기에 = on the plane · 부치다 = to check in (baggage) · 들다 = to carry in hand · 찾다 = to find → "I would like to check in two big bags on the plane"',
+      '가방＝荷物・비행기에 부치다＝飛行機に預ける・들다＝持つ・찾다＝探す →「大きい荷物を2つ飛行機に預けたいです」',
+      '가방＝包 · 비행기에 부치다＝托运上飞机 · 들다＝拿 · 찾다＝找 → “我想把两个大行李箱托运上飞机”',
+      '가방 = túi · 비행기에 부치다 = gửi lên máy bay · 들다 = cầm · 찾다 = tìm → “Tôi muốn gửi hai chiếc vali lớn lên máy bay”',
+      '가방 = koper · 비행기에 부치다 = menitipkan ke pesawat · 들다 = membawa · 찾다 = mencari → “Saya ingin menitipkan dua koper besar ke pesawat”',
+      '가방 = maleta · 비행기에 부치다 = facturar en el avión · 들다 = llevar en la mano · 찾다 = buscar → “Quiero facturar dos maletas grandes en el avión”'
     ),
   },
   {
@@ -610,16 +610,16 @@ export const QUESTIONS = [
     options: [
       { ko: '몇 시에', tr: R('몇 시에 — what time (몇 시 = what time)', 'myeot si-e — at what time', '몇 시에（何時に）', '몇 시에（几点）', '몇 시에 (mấy giờ)', '몇 시에 (jam berapa)', '몇 시에 (a qué hora)'), correct: true },
       { ko: '몇 개', tr: R('몇 개 — how many (몇 개 = how many items)', 'myeot gae — how many', '몇 개（いくつ）', '몇 개（几个）', '몇 개 (mấy cái)', '몇 개 (berapa buah)', '몇 개 (cuántos)') },
-      { ko: '누가', tr: R('nu-ga — who', 'nu-ga — who', '누가（誰が）', '누가（谁）', '누가 (ai)', '누가 (siapa)', '누가 (quién)') },
+      { ko: '어느', tr: R('어느 — which (뒤에 명사가 와야 해요: 어느 곳)', 'eo-neu — which (must be followed by a noun, e.g. which place)', '어느（どの — 名詞の前に付く言葉）', '어느（哪个 — 后面必须接名词）', '어느 (nào — phải đi cùng danh từ)', '어느 (yang mana — harus diikuti kata benda)', '어느 (cuál — debe ir antes de un sustantivo)') },
     ],
     hint: R(
-      '탑승 = boarding · 몇 시에 = what time · 시작해요? = does it start? → "탑승은 몇 시에 시작해요?"',
-      'Romanization: tap-seung-eun myeot si-e si-jak-hae-yo? · 탑승 = boarding · 몇 시에 = what time · 몇 개 = how many items · 누가 = who · 시작해요? = starts? → "What time does boarding start?"',
-      '탑승＝搭乗・몇 시에＝何時に・시작해요?＝始まりますか →「搭乗は何時に始まりますか？」',
-      '탑승＝登机 · 몇 시에＝几点 · 시작해요?＝开始吗 → “几点开始登机？”',
-      '탑승 = lên máy bay · 몇 시에 = mấy giờ · 시작해요? = bắt đầu? → “Mấy giờ bắt đầu lên máy bay?”',
-      '탑승 = boarding · 몇 시에 = jam berapa · 시작해요? = mulai? → “Jam berapa boarding dimulai?”',
-      '탑승 = embarque · 몇 시에 = a qué hora · 시작해요? = ¿empieza? → “¿A qué hora empieza el embarque?”'
+      '탑승 = boarding · 몇 시에 = what time · 몇 개 = how many items · 어느 = which (뒤에 명사가 와야 해요) · 시작해요? = does it start? → "탑승은 몇 시에 시작해요?"',
+      'Romanization: tap-seung-eun myeot si-e si-jak-hae-yo? · 탑승 = boarding · 몇 시에 = at what time · 몇 개 = how many items · 어느 = which (needs a noun after it) · 시작해요? = does it start? → "What time does boarding start?"',
+      '탑승＝搭乗・몇 시에＝何時に・몇 개＝いくつ・어느＝どの（名詞の前）・시작해요?＝始まりますか →「搭乗は何時に始まりますか？」',
+      '탑승＝登机 · 몇 시에＝几点 · 몇 개＝几个 · 어느＝哪个（要接名词）· 시작해요?＝开始吗 → “几点开始登机？”',
+      '탑승 = lên máy bay · 몇 시에 = mấy giờ · 몇 개 = mấy cái · 어느 = nào (cần danh từ đi kèm) · 시작해요? = bắt đầu? → “Mấy giờ bắt đầu lên máy bay?”',
+      '탑승 = boarding · 몇 시에 = jam berapa · 몇 개 = berapa buah · 어느 = yang mana (harus diikuti kata benda) · 시작해요? = mulai? → “Jam berapa boarding dimulai?”',
+      '탑승 = embarque · 몇 시에 = a qué hora · 몇 개 = cuántos · 어느 = cuál (necesita un sustantivo) · 시작해요? = ¿empieza? → “¿A qué hora empieza el embarque?”'
     ),
   },
   {

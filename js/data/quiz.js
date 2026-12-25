@@ -72,7 +72,7 @@ export const CAFE_ITEMS = [
 // kind:'choice' — show + promptKey + options[3] + answer
 export const INTER_QUESTIONS = [
   // 주문 표현 (order)
-  { id: 'io1', cat: 'order', show: '아이스 아메리카노 한 잔 ___', promptKey: 'play.quizBlankPrompt', options: ['주세요', '있어요', '아니에요'], answer: 0, tts: '아이스 아메리카노 한 잔 주세요' },
+  { id: 'io1', cat: 'order', show: '아이스 아메리카노 한 잔을 ___', promptKey: 'play.quizBlankPrompt', options: ['주세요', '있어요', '아니에요'], answer: 0, tts: '아이스 아메리카노 한 잔을 주세요' },
   { id: 'io2', cat: 'order', show: '포장해 주세요', promptKey: 'play.quizMeaningPrompt', options: ['🛍️ 들고 가요', '🍽️ 가게에서 먹어요', '🚚 배달해요'], answer: 0, tts: '포장해 주세요' },
   { id: 'io3', cat: 'order', show: '카페에서 차가운 커피를 시키고 싶어요. ___', promptKey: 'play.quizBlankPrompt', options: ['아이스로 주세요', '따뜻하게 주세요', '안 주셔도 돼요'], answer: 0, tts: '아이스로 주세요' },
   { id: 'io4', cat: 'order', show: '커피 두 잔을 주문할 때: "커피 ___ 주세요."', promptKey: 'play.quizBlankPrompt', options: ['두 잔', '두 명', '두 시'], answer: 0, tts: '커피 두 잔 주세요' },
@@ -85,7 +85,7 @@ export const INTER_QUESTIONS = [
   { id: 'ir3', cat: 'request', show: '와이파이 비밀번호가 뭐예요?', promptKey: 'play.quizMeaningPrompt', options: ['📶 인터넷 비밀번호를 물어봐요', '💳 돈을 물어봐요', '🕐 시간을 물어봐요'], answer: 0, tts: '와이파이 비밀번호가 뭐예요' },
   { id: 'ir4', cat: 'request', show: '자리 옮겨도 돼요?', promptKey: 'play.quizMeaningPrompt', options: ['다른 자리로 가도 돼요?', '여기 앉으면 안 돼요?', '계산해도 돼요?'], answer: 0, tts: '자리 옮겨도 돼요' },
   { id: 'ir5', cat: 'request', show: '트레이 정리해 주세요', promptKey: 'play.quizMeaningPrompt', options: ['🍽️ 쟁반을 치워 달라고 해요', '☕ 커피를 더 달라고 해요', '🧾 영수증을 달라고 해요'], answer: 0, tts: '트레이 정리해 주세요' },
-  { id: 'ir6', cat: 'request', show: '물 좀 더 ___', promptKey: 'play.quizBlankPrompt', options: ['주세요', '먹어요', '자요'], answer: 0, tts: '물 좀 더 주세요' },
+  { id: 'ir6', cat: 'request', show: '점원에게 부탁할 때: "물 좀 더 ___"', promptKey: 'play.quizBlankPrompt', options: ['주세요', '먹어요', '자요'], answer: 0, tts: '물 좀 더 주세요' },
 
   // 장소·시설 (place)
   { id: 'ip1', cat: 'place', show: '출구 문에 크게 쓰여 있는 영어: ___', promptKey: 'play.quizBlankPrompt', options: ['EXIT', 'OPEN', 'MENU'], answer: 0, tts: 'EXIT' },
