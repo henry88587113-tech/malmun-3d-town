@@ -1,30 +1,30 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
-import { mountHome } from './screens/home.js?v=20261226-tutorial1';
-import { mountMore } from './screens/more.js?v=20261226-tutorial1';
-import { mountCreate } from './screens/create.js?v=20261226-tutorial1';
+import { mountHome } from './screens/home.js?v=20261226-gostop1';
+import { mountMore } from './screens/more.js?v=20261226-gostop1';
+import { mountCreate } from './screens/create.js?v=20261226-gostop1';
 import { mountAdmin } from './screens/admin.js';
-import { mountPlay } from './screens/play.js?v=20261226-tutorial1';
-import { mountQuizOnly } from './screens/quizonly.js?v=20261226-tutorial1';
-import { mountVerbs } from './screens/verbs.js?v=20261226-tutorial1';
-import { mountSalon } from './screens/salon.js?v=20261226-tutorial1';
-import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261226-tutorial1';
-import { mountRestaurant } from './screens/restaurant.js?v=20261226-tutorial1';
-import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261226-tutorial1';
-import { mountAirport } from './screens/airport.js?v=20261226-tutorial1';
-import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261226-tutorial1';
-import { mountTwentyQ } from './screens/twentyq.js?v=20261226-tutorial1';
-import { mountSpeak } from './screens/speak.js?v=20261226-tutorial1';
-import { mountTopik } from './screens/topik.js?v=20261226-tutorial1';
-import { mountTopikBroadcast } from './screens/topik-broadcast.js?v=20261226-tutorial1';
-import { mountScramble } from './screens/scramble.js?v=20261226-tutorial1';
+import { mountPlay } from './screens/play.js?v=20261226-gostop1';
+import { mountQuizOnly } from './screens/quizonly.js?v=20261226-gostop1';
+import { mountVerbs } from './screens/verbs.js?v=20261226-gostop1';
+import { mountSalon } from './screens/salon.js?v=20261226-gostop1';
+import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261226-gostop1';
+import { mountRestaurant } from './screens/restaurant.js?v=20261226-gostop1';
+import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261226-gostop1';
+import { mountAirport } from './screens/airport.js?v=20261226-gostop1';
+import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261226-gostop1';
+import { mountTwentyQ } from './screens/twentyq.js?v=20261226-gostop1';
+import { mountSpeak } from './screens/speak.js?v=20261226-gostop1';
+import { mountTopik } from './screens/topik.js?v=20261226-gostop1';
+import { mountTopikBroadcast } from './screens/topik-broadcast.js?v=20261226-gostop1';
+import { mountScramble } from './screens/scramble.js?v=20261226-gostop1';
 import { closeModal } from './core/ui.js';
-import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261226-tutorial1';
+import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261226-gostop1';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
 import { normalizePlace } from './data/places.js';
 import * as store from './core/store.js';
-import * as tutorial from './core/tutorial-overlay.js?v=20261226-tutorial1';
+import * as tutorial from './core/tutorial-overlay.js?v=20261226-gostop1';
 import { buildClassroomContext, saveClassroomContext } from './core/classroom-bridge.js';
 
 const root = document.getElementById('app');
@@ -259,6 +259,21 @@ render();
 
 // 🏷️ 유입 꼬리표(?from= · ?ref=) 90일 기억 — 선택 기능 · 아주 가볍고 안전 (네트워크 전송 없음)
 try { captureRef(); } catch (_) {}
+
+// 🌐 2026-12-26 gostop1: PLAY ON 3D 허브로 돌아가는 링크(← PLAY ON 3D)에 지금 화면 언어를 붙여 보낸다.
+//   → 허브도 사용자가 고른 언어 그대로 열린다 (허브 ↔ 하위 3D 월드 언어 동기화).
+try {
+  document.addEventListener('click', (ev) => {
+    const t = ev.target;
+    const a = t && t.closest ? t.closest('a[href*="playon-3d"]') : null;
+    if (!a) return;
+    try {
+      const u = new URL(a.getAttribute('href'), location.href);
+      u.searchParams.set('lang', getLang());
+      a.setAttribute('href', u.toString());
+    } catch (_) {}
+  }, true);
+} catch (_) {}
 
 // 부트 로딩 숨김
 setTimeout(() => {

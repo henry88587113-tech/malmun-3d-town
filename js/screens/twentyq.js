@@ -17,12 +17,12 @@ import { getLang, esc } from '../core/i18n.js';
 import { toast, copyText, siteBase } from '../core/ui.js';
 import * as sfx from '../core/sfx.js';
 import { neuralSpeak, stopNeural, cleanForSpeech } from '../core/neural-tts.js';
-import { ATTRS, ATTR_BY_KEY, WORDS, WORD_BY_ID, CATS, wordName, wordExample, catLabel } from '../data/twentyq.js?v=20261226-tutorial1';
-import { filterCandidates, buildGuessOptions, aiDecide } from '../core/twentyq-engine.js?v=20261226-tutorial1';
+import { ATTRS, ATTR_BY_KEY, WORDS, WORD_BY_ID, CATS, wordName, wordExample, catLabel } from '../data/twentyq.js?v=20261226-gostop1';
+import { filterCandidates, buildGuessOptions, aiDecide } from '../core/twentyq-engine.js?v=20261226-gostop1';
 import {
   askTwentyQAI, judgeLocal, detectGuess, buildHistoryMessages,
   sanitizeReply, safeReplyText, localReply, containsSecret, isExactSecretWord,
-} from '../core/twentyq-ai.js?v=20261226-tutorial1';
+} from '../core/twentyq-ai.js?v=20261226-gostop1';
 
 const V = '20261222-twentyq-hotfix';
 const KEY_REC = 'mm3d_twentyq_v1';

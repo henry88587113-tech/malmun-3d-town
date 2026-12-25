@@ -33,7 +33,7 @@ import {
   completedVerbSet, placeStats, skillPct, speechDiff,
   continueInfo,
   sharePayload,
-} from '../core/verbs-habit.js?v=20261226-tutorial1';
+} from '../core/verbs-habit.js?v=20261226-gostop1';
 
 const V = '20261222-loop1';
 // 3단계 온보딩 문구 키 (동적 키 대신 표로 — i18n 감사가 모든 키 존재를 확인합니다)

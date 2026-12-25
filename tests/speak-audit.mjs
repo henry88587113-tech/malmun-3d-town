@@ -179,10 +179,10 @@ for (let i = 1; i < 7; i += 1) {
 const appSrc = read('js/app.js');
 check('app.js: #/speak 라우트', /path\.match\(\/\^\\\/speak/.test(appSrc) && appSrc.includes("route.name === 'speak'") && appSrc.includes('mountSpeak'));
 const swSrc = read('sw.js');
-check('sw.js: VERSION malmun3d-v41-2026-12-26-tutorial1', swSrc.includes("'malmun3d-v41-2026-12-26-tutorial1'"));
+check('sw.js: VERSION malmun3d-v42-2026-12-26-gostop1', swSrc.includes("'malmun3d-v42-2026-12-26-gostop1'"));
 check('sw.js: CORE 에 speak-core·speak.js·speak-hero', swSrc.includes('speak-core.js') && swSrc.includes('screens/speak.js') && swSrc.includes('assets/speak-hero.svg'));
 const htmlSrc = read('index.html');
-check('index.html: 스타일·앱 버전 natural1', htmlSrc.includes('style.css?v=20261226-tutorial1') && htmlSrc.includes('app.js?v=20261226-tutorial1'));
+check('index.html: 스타일·앱 버전 natural1', htmlSrc.includes('style.css?v=20261226-gostop1') && htmlSrc.includes('app.js?v=20261226-gostop1'));
 
 // ---------- 8) speak.js (화면) — English 문구 한글 누출 0 · 필수 요소 존재 ----------
 const speakSrc = read('js/screens/speak.js');
