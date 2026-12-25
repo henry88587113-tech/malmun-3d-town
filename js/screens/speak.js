@@ -21,9 +21,9 @@ import {
   buildSpeakPrompt, parseTutorResult, correctionSentence, normText, rateLabel,
   parseLoopVerbIds, buildLoopPrompt, buildLoopOpeningAsk,
   SPEAK_RATES, SPEAK_DEFAULT_RATE,
-} from '../core/speak-core.js?v=20261225-blank1';
-import { loopOpeningLocal } from '../data/loop-starters.js?v=20261225-blank1';
-import { loadVerbsData } from './verbs.js?v=20261225-blank1';
+} from '../core/speak-core.js?v=20261225-natural1';
+import { loopOpeningLocal } from '../data/loop-starters.js?v=20261225-natural1';
+import { loadVerbsData } from './verbs.js?v=20261225-natural1';
 import {
   writeSpeakStats, getActiveClassroomContext, DEFAULT_RETURN_URL,
 } from '../core/classroom-bridge.js';
@@ -63,7 +63,7 @@ const TXT = {
   inputPh: ['여기에 직접 써서 보내도 돼요 (예: 어제 카페에 가요)', 'Or type here and send (e.g., I go to a café yesterday)'],
   send: ['보내기', 'Send'],
   thinking: ['💭 AI 선생님이 생각 중…', '💭 The AI teacher is thinking…'],
-  fail: ['지금 연결이 좀 불안정해요. 다시 한 번 말해 주세요.', 'Sorry, the connection dropped for a second. Could you say that again?'],
+  fail: ['어, 잠깐 연결이 끊겼네요. 다시 한 번 말해 줄래요?', 'Oops, the connection dropped for a second. Say that again?'],
   emptyWarn: ['말하거나 써서 보내 주세요!', 'Please speak or type something first!'],
   startersTitle: ['💡 이렇게 말해 봐요', '💡 Try saying'],
   histTitle: ['📈 말하기 성장 이력', '📈 Speaking growth history'],
