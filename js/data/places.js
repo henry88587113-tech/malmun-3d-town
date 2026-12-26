@@ -1,6 +1,32 @@
 // 말문클릭 3D 한국어 타운 — 장소(탈출 테마) 목록
 // theme: 방(room).place 에 저장되는 테마 코드 (cafe | conv | hospital | subway) — 3D 빌더·문제은행과 1:1
 export const PLACES = [
+  // ── 🎮 2026-12-26 새 게임 공간 5곳 (13종 + 방탈출) — 홈의 '🎮 새 게임 공간 5곳' 섹션에 큰 카드로 1탭 직행 ──
+  {
+    id: 'studio', emoji: '🎧', nameKey: 'place.studio', descKey: 'place.studioD',
+    img: 'assets/studio-hero.svg?v=20261226-zones1', status: 'live', route: '#/studio', isNew: true, color: '#0e7490', createHidden: true, newZone: true,
+    scenes: ['3D 방송국 · 듣기 부스 → 받아쓰기 데스크', '① 듣기 게임 · ② 받아쓰기', 'ON AIR 간판 · 방음 유리 부스 · 믹싱 콘솔'],
+  },
+  {
+    id: 'classroom', emoji: '📚', nameKey: 'place.classroom', descKey: 'place.classroomD',
+    img: 'assets/classroom-hero.svg?v=20261226-zones1', status: 'live', route: '#/classroom', isNew: true, color: '#2f7f6f', createHidden: true, newZone: true,
+    scenes: ['3D 도서관·교실 3자리', '③ 빈칸 채우기 · ④ 문장 변환 · ⑤ 틀린 문장 찾기', '초록 칠판 · 책장 · 창가 교탁'],
+  },
+  {
+    id: 'arcade', emoji: '⌨️', nameKey: 'place.arcade', descKey: 'place.arcadeD',
+    img: 'assets/arcade-hero.svg?v=20261226-zones1', status: 'live', route: '#/arcade', isNew: true, color: '#6a2ea8', createHidden: true, newZone: true,
+    scenes: ['3D PC방·오락실 3자리', '⑥ 타이핑(초·중·고) · ⑦ 동사 활용 타이핑 · ⑧ 워드 러시 60초', '게이밍 모니터 · 네온 간판 · 아케이드 캐비닛'],
+  },
+  {
+    id: 'gallery', emoji: '🖼️', nameKey: 'place.gallery', descKey: 'place.galleryD',
+    img: 'assets/gallery-hero.svg?v=20261226-zones1', status: 'live', route: '#/gallery', isNew: true, color: '#b0563c', createHidden: true, newZone: true,
+    scenes: ['3D 갤러리·퍼즐방 3자리', '⑨ 단어 짝 맞추기 · ⑩ 초성 단어 퍼즐 · ⑪ 이미지 단어 타이핑', '단어 액자 · 중앙 퍼즐 테이블 · 나무 이젤'],
+  },
+  {
+    id: 'escape', emoji: '🔐', nameKey: 'place.escape', descKey: 'place.escapeD',
+    img: 'assets/escape-hero.svg?v=20261226-zones1', status: 'live', route: '#/escape', isNew: true, color: '#8c1f15', createHidden: true, newZone: true,
+    scenes: ['3D 방탈출 — 잠긴 문 3~5개 · 코스 4개(입문·초급·중급·TOPIK)', '객관식 · 빈칸 · 타이핑 · 문장 조합 · 👑 보스 3연속', '키패드 · 힌트 메모판 · 카운트다운 · 빛나는 출구'],
+  },
   {
     id: 'scramble', emoji: '🧩', nameKey: 'place.scramble', descKey: 'place.scrambleD',
     img: 'assets/scramble-hero.svg', status: 'live', route: '#/scramble', isNew: true, color: '#2563eb', createHidden: true,

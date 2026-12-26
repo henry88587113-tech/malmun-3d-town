@@ -1,5 +1,5 @@
 // 말문클릭 3D 한국어 타운 — 7개국어(i18n) 엔진 (KO · EN · JA · ZH · VI · ID · ES)
-import { DICT, LANGS } from '../data/i18n-dict.js?v=20261226-gostop1';
+import { DICT, LANGS } from '../data/i18n-dict.js?v=20261226-zones1';
 import { pickDefaultLangFromNavigator } from './lang-default.js?v=20261226-gostop1';
 
 const IDX = { en: 1, ja: 2, zh: 3, vi: 4, id: 5, es: 6 };

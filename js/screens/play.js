@@ -124,6 +124,7 @@ export function mountPlay(root, { room, onExit }) {
       <button class="pt-btn pt-home" id="pg-home">🏠 ${esc(t('nav.home'))}</button>
       <a class="pt-btn" id="pg-hub" href="${HUB_URL}">← PLAY ON 3D</a>
       <span class="pt-title">${esc(themeTitle)}</span>
+      <a class="pt-btn" id="pg-talk" href="#/talk" data-testid="play-talk-btn" title="${esc(t('home.talkBadge'))}">${esc(t('home.talkBadge'))}</a>
       <span class="pt-pill hide-sm">${esc(t('play.room'))} <b>${esc(roomCode)}</b></span>
       <span class="pt-pill hide-sm">👤 <b>${esc(learner)}</b></span>
       <span class="pt-pill">⭐ <b id="pg-score">0</b></span>

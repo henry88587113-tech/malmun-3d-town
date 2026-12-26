@@ -1,9 +1,9 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
-import { mountHome } from './screens/home.js?v=20261226-gostop1';
-import { mountMore } from './screens/more.js?v=20261226-gostop1';
+import { mountHome } from './screens/home.js?v=20261226-zones1';
+import { mountMore } from './screens/more.js?v=20261226-zones1';
 import { mountCreate } from './screens/create.js?v=20261226-gostop1';
 import { mountAdmin } from './screens/admin.js';
-import { mountPlay } from './screens/play.js?v=20261226-gostop1';
+import { mountPlay } from './screens/play.js?v=20261226-zones1';
 import { mountQuizOnly } from './screens/quizonly.js?v=20261226-gostop1';
 import { mountVerbs } from './screens/verbs.js?v=20261226-gostop1';
 import { mountSalon } from './screens/salon.js?v=20261226-gostop1';
@@ -17,12 +17,15 @@ import { mountSpeak } from './screens/speak.js?v=20261226-gostop1';
 import { mountTopik } from './screens/topik.js?v=20261226-gostop1';
 import { mountTopikBroadcast } from './screens/topik-broadcast.js?v=20261226-gostop1';
 import { mountScramble } from './screens/scramble.js?v=20261226-gostop1';
+// 🎮 2026-12-26 — 새 게임 공간 5곳 (#/studio · #/classroom · #/arcade · #/gallery · #/talk · #/escape)
+import { mountZone } from './screens/zone.js?v=20261226-zones1';
+import { mountEscape } from './screens/escape.js?v=20261226-zones1';
 import { closeModal } from './core/ui.js';
 import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261226-gostop1';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
-import { normalizePlace } from './data/places.js';
+import { normalizePlace } from './data/places.js?v=20261226-zones1';
 import * as store from './core/store.js';
 import * as tutorial from './core/tutorial-overlay.js?v=20261226-gostop1';
 import { buildClassroomContext, saveClassroomContext } from './core/classroom-bridge.js';
@@ -54,6 +57,9 @@ function parseHash() {
   if (path.match(/^\/airport\/?$/)) return { name: 'airport', query };
   if (path.match(/^\/twentyq\/?$/)) return { name: 'twentyq', query };
   if (path.match(/^\/speak\/?$/)) return { name: 'speak', query };
+  // 🎮 새 게임 공간 5곳 (2026-12-26)
+  if ((m = path.match(/^\/(studio|classroom|arcade|gallery|talk)\/?$/))) return { name: 'zone', query, params: { space: m[1] } };
+  if (path.match(/^\/escape\/?$/)) return { name: 'escape', query };
   if (path.match(/^\/salon\/?$/)) return { name: 'salon', query };
   if ((m = path.match(/^\/play\/([A-Za-z0-9_-]+)\/?$/))) return { name: 'play', query, params: { code: m[1] } };
   if (path.match(/^\/play\/?$/)) return { name: 'play', query, params: {} };
@@ -198,6 +204,22 @@ function render() {
       document.body.classList.remove('play-mode');
       cleanup = mountSpeak(root, { rerender, query: route.query });
       armTutorial('speak', { ready: () => !!root.querySelector('#sk-starters') });
+      return;
+    }
+    else if (route.name === 'zone') {
+      // 🎮 새 게임 공간 (#/studio · #/classroom · #/arcade · #/gallery · #/talk) — 자리마다 다른 게임 13종
+      document.body.classList.add('play-mode');
+      const inst = mountZone(root, { rerender, query: route.query, spaceId: route.params.space });
+      cleanup = () => inst.cleanup();
+      window.__zoneInst = inst;
+      return;
+    }
+    else if (route.name === 'escape') {
+      // 🔐 방탈출 3D (#/escape) — 잠긴 문 3~5개(보스 3연속) · 빛나는 출구
+      document.body.classList.add('play-mode');
+      const inst = mountEscape(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      window.__escapeInst = inst;
       return;
     }
     else { mountHome(root, { rerender }); cleanup = null; }

@@ -3,6 +3,40 @@
 // · 카드 문구는 7개국어 사전(js/data/i18n-dict.js)의 more.* 키를 씁니다.
 import { t, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
+import { PLACES } from '../data/places.js?v=20261226-zones1';
+import { zt } from '../data/zone-i18n.js?v=20261226-zones1';
+
+// 🎮 2026-12-26 — 말문 월드 안 새 게임 공간 5곳 + ☕ 카페 토크 테이블 (1탭 직행)
+function zoneCard(p) {
+  return `
+    <a class="more-card" href="${esc(p.route)}" data-game="${esc(p.id)}">
+      <div class="more-thumb" style="background-image:url('./${esc(p.img)}')">
+        <span class="chip live">${esc(t('home.live'))}</span>
+        <span class="more-emoji" aria-hidden="true">${p.emoji}</span>
+      </div>
+      <div class="more-body">
+        <span class="more-tag">🎮 ${esc(t('home.newZonesTitle'))}</span>
+        <h3>${esc(t(p.nameKey))}</h3>
+        <p>${esc(t(p.descKey))}</p>
+        <div class="more-foot"><span>${esc((p.scenes || [''])[0])}</span><b>${esc(t('home.enter'))}</b></div>
+      </div>
+    </a>`;
+}
+function talkCard() {
+  return `
+    <a class="more-card" href="#/talk" data-game="talk">
+      <div class="more-thumb" style="background-image:url('./assets/cafe-hero.jpg')">
+        <span class="chip live">${esc(t('home.live'))}</span>
+        <span class="more-emoji" aria-hidden="true">☕</span>
+      </div>
+      <div class="more-body">
+        <span class="more-tag">🎮 ${esc(t('home.newZonesTitle'))}</span>
+        <h3>${esc(zt('sp.talk'))}</h3>
+        <p>${esc(zt('gd.sentencechain'))} · ${esc(zt('gd.tikitaka'))}</p>
+        <div class="more-foot"><span>${esc(zt('talk.modeChain'))}</span><b>${esc(t('home.enter'))}</b></div>
+      </div>
+    </a>`;
+}
 
 export const MORE_GAMES = [
   {
@@ -56,6 +90,13 @@ export function mountMore(root, { rerender } = {}) {
       <span class="more-badge">${esc(t('more.badge'))}</span>
       <h1>🎮 ${esc(t('more.title'))}</h1>
       <p class="lead">${esc(t('more.sub'))}</p>
+    </section>
+    <section class="section" data-testid="more-new-zones">
+      <div class="sec-head"><div><h2>${esc(t('more.newTitle'))}</h2></div></div>
+      <div class="more-grid">
+        ${PLACES.filter((p) => p.newZone).map(zoneCard).join('')}
+        ${talkCard()}
+      </div>
     </section>
     <section class="section">
       <div class="more-grid">

@@ -563,6 +563,14 @@ export function buildCafe(scene, { tex }) {
   });
 
   // ---------- 정밀 이동 좌표(spots) · 장애물(obstacles) 등록 ----------
+  // ☕ 2026-12-26 — 💬 토크 테이블 스테이션 표시 (홈 카페 카드 [토크 테이블] 배지 · 플레이 상단 [💬 토크 테이블] 버튼 → #/talk)
+  {
+    const talkRing = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.64, 36), new THREE.MeshBasicMaterial({ color: '#ffd24a', transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+    talkRing.rotation.x = -Math.PI / 2; talkRing.position.set(-1.9, 0.03, 2.05); group.add(talkRing);
+    const talkSign = labelSprite('💬 토크 테이블', { size: 40, bg: 'rgba(70,40,16,.9)', color: '#fff4d6', border: 'rgba(255,210,110,.9)' });
+    talkSign.position.set(-1.9, 2.15, 1.2); group.add(talkSign);
+    updaters.push((dt, t) => { talkRing.material.opacity = 0.68 + 0.26 * Math.sin(t * 3); });
+  }
   const standSpots = [
     { id: 'counter', kind: 'stand', x: -2.2, z: -2.95, y: 0, faceYaw: Math.PI, label: '카운터', emoji: '☕' },
     { id: 'menu', kind: 'stand', x: 2.6, z: -4.55, y: 0, faceYaw: Math.PI, label: '메뉴판', emoji: '📋' },

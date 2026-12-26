@@ -50,6 +50,18 @@ export function mountHome(root, { rerender }) {
 
     ${wadizBannerHtml({ testid: 'wadiz-banner-home', cls: 'wadiz-home' })}
 
+    <section class="section new-zones" data-testid="new-zones-section">
+      <div class="sec-head">
+        <div>
+          <h2>${esc(t('home.newZonesTitle'))}</h2>
+          <p>${esc(t('home.newZonesSub'))}</p>
+        </div>
+      </div>
+      <div class="places-grid new-zones-grid">
+        ${PLACES.filter((p) => p.newZone).map((p, i) => placeCard(p, i)).join('')}
+      </div>
+    </section>
+
     <section class="verb-entry" data-testid="vb-entry-section">
       <div class="verb-entry-glow" aria-hidden="true"></div>
       <span class="verb-entry-emoji" aria-hidden="true">🎬</span>
@@ -80,7 +92,7 @@ export function mountHome(root, { rerender }) {
         </div>
       </div>
       <div class="places-grid">
-        ${PLACES.map((p, i) => placeCard(p, i)).join('')}
+        ${PLACES.filter((p) => !p.newZone).map((p, i) => placeCard(p, i)).join('')}
       </div>
       <p class="places-note">${esc(t('home.placesNote'))}</p>
     </section>
@@ -240,6 +252,7 @@ function placeCard(p, i) {
         <p>${esc(t(p.descKey))}</p>
         <div class="pc-actions">
           <span class="pc-go">${esc(go)}</span>
+          ${p.id === 'cafe' ? `<a class="pc-go pc-talk" href="#/talk" data-testid="cafe-talk-badge">${esc(t('home.talkBadge'))}</a>` : ''}
           ${p.status === 'live' && p.theme ? themeChipHtml(p.theme, { testid: `wz-theme-chip-${p.theme}` }) : ''}
         </div>
       </div>
