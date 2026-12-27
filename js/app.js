@@ -1,5 +1,5 @@
-// 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway)
-import { mountHome } from './screens/home.js?v=20261226-zones1';
+// 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway, #/tidy)
+import { mountHome } from './screens/home.js?v=20261227-tidy1';
 import { mountMore } from './screens/more.js?v=20261226-zones1';
 import { mountCreate } from './screens/create.js?v=20261226-gostop1';
 import { mountAdmin } from './screens/admin.js';
@@ -20,6 +20,8 @@ import { mountScramble } from './screens/scramble.js?v=20261226-gostop1';
 // 🎮 2026-12-26 — 새 게임 공간 5곳 (#/studio · #/classroom · #/arcade · #/gallery · #/talk · #/escape)
 import { mountZone } from './screens/zone.js?v=20261226-zones1';
 import { mountEscape } from './screens/escape.js?v=20261226-zones1';
+// 🧹 2026-12-27 — 싹 정리 단어 퍼즐 (#/tidy) · 4방 9세트 108장 · 성우 음성
+import { mountTidy } from './screens/tidy.js?v=20261227-tidy1';
 import { closeModal } from './core/ui.js';
 import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261226-gostop1';
 import { getLang, t, esc } from './core/i18n.js';
@@ -60,6 +62,7 @@ function parseHash() {
   // 🎮 새 게임 공간 5곳 (2026-12-26)
   if ((m = path.match(/^\/(studio|classroom|arcade|gallery|talk)\/?$/))) return { name: 'zone', query, params: { space: m[1] } };
   if (path.match(/^\/escape\/?$/)) return { name: 'escape', query };
+  if (path.match(/^\/tidy\/?$/)) return { name: 'tidy', query };
   if (path.match(/^\/salon\/?$/)) return { name: 'salon', query };
   if ((m = path.match(/^\/play\/([A-Za-z0-9_-]+)\/?$/))) return { name: 'play', query, params: { code: m[1] } };
   if (path.match(/^\/play\/?$/)) return { name: 'play', query, params: {} };
@@ -220,6 +223,14 @@ function render() {
       const inst = mountEscape(root, { rerender, query: route.query });
       cleanup = () => inst.cleanup();
       window.__escapeInst = inst;
+      return;
+    }
+    else if (route.name === 'tidy') {
+      // 🧹 싹 정리 단어 퍼즐 (#/tidy?room=kitchen|store|travel|verbs&set=1|2|3) — 4방 9세트 108장 · 성우 음성
+      document.body.classList.remove('play-mode');
+      const inst = mountTidy(root, { rerender, query: route.query });
+      cleanup = () => inst.cleanup();
+      window.__tidyPage = inst;
       return;
     }
     else { mountHome(root, { rerender }); cleanup = null; }
