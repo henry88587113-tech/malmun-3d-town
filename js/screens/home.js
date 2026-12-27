@@ -9,7 +9,7 @@ import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import { pick } from '../core/i18n.js';
 import * as store from '../core/store.js';
 import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261226-gostop1';
-import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261227-tidy2';
+import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261227-tidybig';
 
 const HOME_LEVEL_KEY = { 1: 'vb.level1Title', 2: 'vb.level2Title', 3: 'vb.level3Title' };
 
