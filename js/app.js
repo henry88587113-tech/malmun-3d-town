@@ -1,5 +1,5 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway, #/tidy)
-import { mountHome } from './screens/home.js?v=20261227-tidybig';
+import { mountHome } from './screens/home.js?v=20261228-tidy3';
 import { mountMore } from './screens/more.js?v=20261226-zones1';
 import { mountCreate } from './screens/create.js?v=20261226-gostop1';
 import { mountAdmin } from './screens/admin.js';
@@ -20,8 +20,8 @@ import { mountScramble } from './screens/scramble.js?v=20261226-gostop1';
 // 🎮 2026-12-26 — 새 게임 공간 5곳 (#/studio · #/classroom · #/arcade · #/gallery · #/talk · #/escape)
 import { mountZone } from './screens/zone.js?v=20261226-zones1';
 import { mountEscape } from './screens/escape.js?v=20261226-zones1';
-// 🧹 2026-12-27 — 싹 정리 단어 퍼즐 (#/tidy) · 7방 18세트 216장 · 성우 음성
-import { mountTidy } from './screens/tidy.js?v=20261227-tidybig';
+// 🧹 2026-12-28 — 싹 정리 단어 퍼즐 (#/tidy) · 11방 30세트 360장 · 성우 음성 · 쉬움/도전 60초 타이머
+import { mountTidy } from './screens/tidy.js?v=20261228-tidy3';
 import { closeModal } from './core/ui.js';
 import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261226-gostop1';
 import { getLang, t, esc } from './core/i18n.js';
@@ -226,7 +226,7 @@ function render() {
       return;
     }
     else if (route.name === 'tidy') {
-      // 🧹 싹 정리 단어 퍼즐 (#/tidy?room=kitchen|store|travel|school|market|hospital|verbs&set=1~6) — 7방 18세트 216장 · 성우 음성
+      // 🧹 싹 정리 단어 퍼즐 (#/tidy?room=kitchen|…|home|cafe|transit|feel|verbs&set=1~10) — 11방 30세트 360장 · 성우 음성
       document.body.classList.remove('play-mode');
       const inst = mountTidy(root, { rerender, query: route.query });
       cleanup = () => inst.cleanup();

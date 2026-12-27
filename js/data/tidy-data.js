@@ -1,5 +1,5 @@
 // 🧹 싹 정리 단어 퍼즐 (Tidy-Up Word Puzzle) — 말문 월드 (한국어 학습) 데이터
-// · 7방(부엌 정리 · 편의점 진열 · 여행 가방 · 학교·교실 · 마트 장보기 · 병원·약국 · 동사 시제) × 18세트 = 카드 216장
+// · 11방(부엌 정리 · 편의점 진열 · 여행 가방 · 학교·교실 · 마트 장보기 · 병원·약국 · 집·생활 · 카페·식당 · 교통·길찾기 · 감정·날씨 · 동사 시제) × 30세트 = 카드 360장
 // · 카드마다 정답 상자(분류)는 언제나 딱 1개 — 규칙: "무조건 정답은 한개야 두개가 없어"
 // · cards 배열 순서 = 화면 자리(0~11) 순서 (상자 색과 자리가 섞이도록 섞어 둠)
 // · word = 배우는 말(한국어) · gloss = 뜻 힌트(영어) · ex = 짧은 예문(한국어, 성우 음성 MP3에 들어감)
@@ -15,7 +15,7 @@ export const TIDY_CONF = {
   lastKey: 'mm3d.tidy.last.v1',
   audioBase: './audio/tidy/',
   howtoKey: 'game.tidy',
-  version: '2.0-prod',
+  version: '3.0-prod',
 };
 
 // 상자(분류) 이름 — 7개국어 [ko, en, ja, zh, vi, id, es]
@@ -48,6 +48,22 @@ export const TIDY_CATS = {
   symptoms:   { name: ['증상', 'Symptoms', '症状', '症状', 'Triệu chứng', 'Gejala', 'Síntomas'], icon: 'cat_symptoms', cls: 'tdcat-symptoms' },
   exam:       { name: ['진료·검사', 'Exam & Care', '診察・検査', '诊疗·检查', 'Khám & Kiểm tra', 'Pemeriksaan', 'Consulta y pruebas'], icon: 'cat_exam', cls: 'tdcat-exam' },
   medicine:   { name: ['약·치료', 'Medicine & First Aid', '薬・治療', '药·治疗', 'Thuốc & Sơ cứu', 'Obat & P3K', 'Medicina y botiquín'], icon: 'cat_medicine', cls: 'tdcat-medicine' },
+  // 🏠 집·생활
+  living:    { name: ['거실·침실', 'Living & Bedroom', 'リビング・寝室', '客厅·卧室', 'Phòng khách · Phòng ngủ', 'Ruang tamu & Kamar', 'Sala y dormitorio'], icon: 'cat_living', cls: 'tdcat-living' },
+  bath:      { name: ['욕실', 'Bathroom', 'お風呂場', '浴室', 'Phòng tắm', 'Kamar mandi', 'Baño'], icon: 'cat_bath', cls: 'tdcat-bath' },
+  clean:     { name: ['청소·세탁', 'Cleaning & Laundry', '掃除・洗濯', '清洁·洗涤', 'Dọn dẹp · Giặt giũ', 'Bersih-bersih & Cuci', 'Limpieza y lavado'], icon: 'cat_clean', cls: 'tdcat-clean' },
+  // ☕ 카페·식당
+  cafedrink: { name: ['음료', 'Drinks', '飲み物', '饮料', 'Đồ uống', 'Minuman', 'Bebidas'], icon: 'cat_cafedrink', cls: 'tdcat-cafedrink' },
+  dessert:   { name: ['디저트', 'Desserts', 'デザート', '甜点', 'Món tráng miệng', 'Hidangan penutup', 'Postres'], icon: 'cat_dessert', cls: 'tdcat-dessert' },
+  meal:      { name: ['식사', 'Meals', '食事', '正餐', 'Món ăn', 'Makanan', 'Comidas'], icon: 'cat_meal', cls: 'tdcat-meal' },
+  // 🚌 교통·길찾기
+  public:    { name: ['탈것', 'Vehicles', '乗り物', '交通工具', 'Phương tiện', 'Kendaraan', 'Vehículos'], icon: 'cat_public', cls: 'tdcat-public' },
+  road:      { name: ['도로·표지', 'Road & Signs', '道路・標識', '道路·标志', 'Đường · Biển báo', 'Jalan & Rambu', 'Calles y señales'], icon: 'cat_road', cls: 'tdcat-road' },
+  direction: { name: ['방향·위치', 'Directions', '方向・場所', '方向·位置', 'Phương hướng · Vị trí', 'Arah & Posisi', 'Direcciones'], icon: 'cat_direction', cls: 'tdcat-direction' },
+  // 🌈 감정·날씨
+  mood:      { name: ['기분', 'Feelings', '気持ち', '心情', 'Cảm xúc', 'Perasaan', 'Sentimientos'], icon: 'cat_mood', cls: 'tdcat-mood' },
+  express:   { name: ['표현', 'Expressions', '表現', '表达', 'Biểu cảm', 'Ekspresi', 'Expresiones'], icon: 'cat_express', cls: 'tdcat-express' },
+  weather:   { name: ['날씨·계절', 'Weather & Seasons', '天気・季節', '天气·季节', 'Thời tiết · Mùa', 'Cuaca & Musim', 'Clima y estaciones'], icon: 'cat_weather', cls: 'tdcat-weather' },
 };
 
 export const TIDY_CAT_ORDER = {
@@ -57,6 +73,10 @@ export const TIDY_CAT_ORDER = {
   school: ['stationery', 'books', 'classroom'],
   market: ['produce', 'meat', 'condiments'],
   hospital: ['symptoms', 'exam', 'medicine'],
+  home: ['living', 'bath', 'clean'],
+  cafe: ['cafedrink', 'dessert', 'meal'],
+  transit: ['public', 'road', 'direction'],
+  feel: ['mood', 'express', 'weather'],
   verbs: ['past', 'present', 'future'],
 };
 
@@ -374,7 +394,215 @@ export const TIDY_ROOMS = [
     ],
   },
   // ============================================================
-  // ⏰ 동사 시제 정리 — 6세트 (72장) · 24개 동사 × 3시제
+  // 🏠 home — 2세트 (24장)
+  // ============================================================
+  {
+    id: 'home', emoji: '🏠', kind: 'items',
+    sets: [
+      {
+        id: '1',
+        cards: [
+          { id: 'hm1_sofa', cat: 'living', word: '소파', gloss: 'sofa', ex: '소파에 앉아서 쉬어요.' },
+          { id: 'hm1_towel', cat: 'bath', word: '수건', gloss: 'towel', ex: '수건으로 손을 닦아요.' },
+          { id: 'hm1_broom', cat: 'clean', word: '빗자루', gloss: 'broom', ex: '빗자루로 바닥을 쓸어요.' },
+          { id: 'hm1_tv', cat: 'living', word: '텔레비전', gloss: 'television', ex: '텔레비전으로 드라마를 봐요.' },
+          { id: 'hm1_shampoo', cat: 'bath', word: '샴푸', gloss: 'shampoo', ex: '샴푸로 머리를 감아요.' },
+          { id: 'hm1_vacuum', cat: 'clean', word: '청소기', gloss: 'vacuum cleaner', ex: '청소기로 카펫을 청소해요.' },
+          { id: 'hm1_remote', cat: 'living', word: '리모컨', gloss: 'remote control', ex: '리모컨으로 채널을 바꿔요.' },
+          { id: 'hm1_soap', cat: 'bath', word: '비누', gloss: 'soap', ex: '비누로 손을 씻어요.' },
+          { id: 'hm1_sponge', cat: 'clean', word: '수세미', gloss: 'sponge', ex: '수세미로 그릇을 닦아요.' },
+          { id: 'hm1_cushion', cat: 'living', word: '쿠션', gloss: 'cushion', ex: '쿠션을 베고 편하게 앉아요.' },
+          { id: 'hm1_mirror', cat: 'bath', word: '거울', gloss: 'mirror', ex: '거울을 보며 머리를 빗어요.' },
+          { id: 'hm1_dustpan', cat: 'clean', word: '쓰레받기', gloss: 'dustpan', ex: '쓰레받기로 먼지를 담아요.' },
+        ],
+        bonus: {
+          living: { wordId: 'hm1_sofa', q: '___에 앉아서 쉬어요.', full: '소파에 앉아서 쉬어요.', ans: '소파', opts: ['소파', '수건', '빗자루'] },
+          bath: { wordId: 'hm1_towel', q: '___으로 손을 닦아요.', full: '수건으로 손을 닦아요.', ans: '수건', opts: ['수건', '소파', '청소기'] },
+          clean: { wordId: 'hm1_vacuum', q: '___로 카펫을 청소해요.', full: '청소기로 카펫을 청소해요.', ans: '청소기', opts: ['청소기', '거울', '샴푸'] },
+        },
+      },
+      {
+        id: '2',
+        cards: [
+          { id: 'hm2_bed', cat: 'living', word: '침대', gloss: 'bed', ex: '침대에서 아침에 일어나요.' },
+          { id: 'hm2_toothpaste', cat: 'bath', word: '치약', gloss: 'toothpaste', ex: '치약으로 이를 닦아요.' },
+          { id: 'hm2_bucket', cat: 'clean', word: '양동이', gloss: 'bucket', ex: '양동이에 물을 가득 받아요.' },
+          { id: 'hm2_pillow', cat: 'living', word: '베개', gloss: 'pillow', ex: '베개를 베고 잠을 자요.' },
+          { id: 'hm2_comb', cat: 'bath', word: '빗', gloss: 'comb', ex: '빗으로 머리를 빗어요.' },
+          { id: 'hm2_laundrybasket', cat: 'clean', word: '빨래 바구니', gloss: 'laundry basket', ex: '빨래 바구니에 옷을 넣어요.' },
+          { id: 'hm2_blanket', cat: 'living', word: '이불', gloss: 'blanket', ex: '추울 때는 이불을 덮어요.' },
+          { id: 'hm2_dryer', cat: 'bath', word: '헤어드라이어', gloss: 'hair dryer', ex: '헤어드라이어로 머리를 말려요.' },
+          { id: 'hm2_rag', cat: 'clean', word: '걸레', gloss: 'rag', ex: '걸레로 창문을 닦아요.' },
+          { id: 'hm2_wardrobe', cat: 'living', word: '옷장', gloss: 'wardrobe', ex: '옷장에 옷을 정리해요.' },
+          { id: 'hm2_bathtub', cat: 'bath', word: '욕조', gloss: 'bathtub', ex: '욕조에 따뜻한 물을 받아요.' },
+          { id: 'hm2_iron', cat: 'clean', word: '다리미', gloss: 'iron', ex: '다리미로 셔츠를 다려요.' },
+        ],
+        bonus: {
+          living: { wordId: 'hm2_bed', q: '___에서 아침에 일어나요.', full: '침대에서 아침에 일어나요.', ans: '침대', opts: ['침대', '빗', '다리미'] },
+          bath: { wordId: 'hm2_dryer', q: '___로 머리를 말려요.', full: '헤어드라이어로 머리를 말려요.', ans: '헤어드라이어', opts: ['헤어드라이어', '이불', '양동이'] },
+          clean: { wordId: 'hm2_iron', q: '___로 셔츠를 다려요.', full: '다리미로 셔츠를 다려요.', ans: '다리미', opts: ['다리미', '베개', '치약'] },
+        },
+      },
+    ],
+  },
+  // ============================================================
+  // ☕ cafe — 2세트 (24장)
+  // ============================================================
+  {
+    id: 'cafe', emoji: '☕', kind: 'items',
+    sets: [
+      {
+        id: '1',
+        cards: [
+          { id: 'cf1_americano', cat: 'cafedrink', word: '아메리카노', gloss: 'americano', ex: '아메리카노를 따뜻하게 주문해요.' },
+          { id: 'cf1_donut', cat: 'dessert', word: '도넛', gloss: 'donut', ex: '도넛에 초콜릿이 발려 있어요.' },
+          { id: 'cf1_pasta', cat: 'meal', word: '파스타', gloss: 'pasta', ex: '점심으로 파스타를 먹어요.' },
+          { id: 'cf1_latte', cat: 'cafedrink', word: '카페라떼', gloss: 'cafe latte', ex: '카페라떼에 우유 거품이 많아요.' },
+          { id: 'cf1_cake', cat: 'dessert', word: '케이크', gloss: 'cake', ex: '생일에 케이크를 먹어요.' },
+          { id: 'cf1_burger', cat: 'meal', word: '햄버거', gloss: 'hamburger', ex: '햄버거와 감자튀김을 주문해요.' },
+          { id: 'cf1_lemonade', cat: 'cafedrink', word: '레몬에이드', gloss: 'lemonade', ex: '레몬에이드가 시원하고 상큼해요.' },
+          { id: 'cf1_macaron', cat: 'dessert', word: '마카롱', gloss: 'macaron', ex: '마카롱은 작고 달콤해요.' },
+          { id: 'cf1_pizza', cat: 'meal', word: '피자', gloss: 'pizza', ex: '친구들과 피자를 나눠 먹어요.' },
+          { id: 'cf1_icedtea', cat: 'cafedrink', word: '아이스티', gloss: 'iced tea', ex: '점심에 아이스티를 마셔요.' },
+          { id: 'cf1_waffle', cat: 'dessert', word: '와플', gloss: 'waffle', ex: '와플 위에 아이스크림을 올려요.' },
+          { id: 'cf1_salad', cat: 'meal', word: '샐러드', gloss: 'salad', ex: '아침에는 가벼운 샐러드를 먹어요.' },
+        ],
+        bonus: {
+          cafedrink: { wordId: 'cf1_americano', q: '___를 따뜻하게 주문해요.', full: '아메리카노를 따뜻하게 주문해요.', ans: '아메리카노', opts: ['아메리카노', '도넛', '파스타'] },
+          dessert: { wordId: 'cf1_cake', q: '생일에 ___를 먹어요.', full: '생일에 케이크를 먹어요.', ans: '케이크', opts: ['케이크', '레몬에이드', '샐러드'] },
+          meal: { wordId: 'cf1_pasta', q: '점심으로 ___를 먹어요.', full: '점심으로 파스타를 먹어요.', ans: '파스타', opts: ['파스타', '마카롱', '아이스티'] },
+        },
+      },
+      {
+        id: '2',
+        cards: [
+          { id: 'cf2_smoothie', cat: 'cafedrink', word: '스무디', gloss: 'smoothie', ex: '딸기 스무디를 한 잔 마셔요.' },
+          { id: 'cf2_pudding', cat: 'dessert', word: '푸딩', gloss: 'pudding', ex: '푸딩이 흔들흔들 움직여요.' },
+          { id: 'cf2_bibimbap', cat: 'meal', word: '비빔밥', gloss: 'bibimbap', ex: '비빔밥을 잘 비벼서 먹어요.' },
+          { id: 'cf2_milktea', cat: 'cafedrink', word: '밀크티', gloss: 'milk tea', ex: '밀크티에 타피오카 펄이 들어 있어요.' },
+          { id: 'cf2_tiramisu', cat: 'dessert', word: '티라미수', gloss: 'tiramisu', ex: '티라미수는 커피 맛이 나요.' },
+          { id: 'cf2_steak', cat: 'meal', word: '스테이크', gloss: 'steak', ex: '스테이크를 미디엄으로 구워 달라고 해요.' },
+          { id: 'cf2_espresso', cat: 'cafedrink', word: '에스프레소', gloss: 'espresso', ex: '에스프레소는 양이 아주 적어요.' },
+          { id: 'cf2_brownie', cat: 'dessert', word: '브라우니', gloss: 'brownie', ex: '브라우니는 진한 초콜릿 맛이에요.' },
+          { id: 'cf2_cutlet', cat: 'meal', word: '돈가스', gloss: 'pork cutlet', ex: '바삭한 돈가스에 소스를 뿌려요.' },
+          { id: 'cf2_hotchoco', cat: 'cafedrink', word: '핫초코', gloss: 'hot chocolate', ex: '추운 날에는 핫초코가 좋아요.' },
+          { id: 'cf2_croissant', cat: 'dessert', word: '크루아상', gloss: 'croissant', ex: '크루아상은 겉이 바삭해요.' },
+          { id: 'cf2_udon', cat: 'meal', word: '우동', gloss: 'udon', ex: '따뜻한 우동 국물을 마셔요.' },
+        ],
+        bonus: {
+          cafedrink: { wordId: 'cf2_smoothie', q: '딸기 ___를 한 잔 마셔요.', full: '딸기 스무디를 한 잔 마셔요.', ans: '스무디', opts: ['스무디', '브라우니', '스테이크'] },
+          dessert: { wordId: 'cf2_pudding', q: '___이 흔들흔들 움직여요.', full: '푸딩이 흔들흔들 움직여요.', ans: '푸딩', opts: ['푸딩', '밀크티', '우동'] },
+          meal: { wordId: 'cf2_bibimbap', q: '___을 잘 비벼서 먹어요.', full: '비빔밥을 잘 비벼서 먹어요.', ans: '비빔밥', opts: ['비빔밥', '크루아상', '에스프레소'] },
+        },
+      },
+    ],
+  },
+  // ============================================================
+  // 🚌 transit — 2세트 (24장)
+  // ============================================================
+  {
+    id: 'transit', emoji: '🚌', kind: 'items',
+    sets: [
+      {
+        id: '1',
+        cards: [
+          { id: 'tr1_bus', cat: 'public', word: '버스', gloss: 'bus', ex: '버스를 타고 학교에 가요.' },
+          { id: 'tr1_crosswalk', cat: 'road', word: '횡단보도', gloss: 'crosswalk', ex: '횡단보도에서 초록불을 기다려요.' },
+          { id: 'tr1_left', cat: 'direction', word: '왼쪽', gloss: 'left', ex: '왼쪽으로 걸어가세요.' },
+          { id: 'tr1_subway', cat: 'public', word: '지하철', gloss: 'subway', ex: '지하철이 빠르고 편해요.' },
+          { id: 'tr1_trafficlight', cat: 'road', word: '신호등', gloss: 'traffic light', ex: '신호등이 빨간불이면 멈춰요.' },
+          { id: 'tr1_right', cat: 'direction', word: '오른쪽', gloss: 'right', ex: '오른쪽으로 가세요.' },
+          { id: 'tr1_taxi', cat: 'public', word: '택시', gloss: 'taxi', ex: '비가 와서 택시를 탔어요.' },
+          { id: 'tr1_streetlamp', cat: 'road', word: '가로등', gloss: 'street lamp', ex: '밤이 되면 가로등이 켜져요.' },
+          { id: 'tr1_straight', cat: 'direction', word: '직진', gloss: 'straight', ex: '신호등 앞에서 직진하세요.' },
+          { id: 'tr1_train', cat: 'public', word: '기차', gloss: 'train', ex: '기차를 타고 부산에 가요.' },
+          { id: 'tr1_overpass', cat: 'road', word: '육교', gloss: 'overpass', ex: '육교를 건너서 길을 넘어가요.' },
+          { id: 'tr1_uturn', cat: 'direction', word: '유턴', gloss: 'U-turn', ex: '모퉁이에서 유턴하세요.' },
+        ],
+        bonus: {
+          public: { wordId: 'tr1_subway', q: '___이 빠르고 편해요.', full: '지하철이 빠르고 편해요.', ans: '지하철', opts: ['지하철', '횡단보도', '왼쪽'] },
+          road: { wordId: 'tr1_crosswalk', q: '___에서 초록불을 기다려요.', full: '횡단보도에서 초록불을 기다려요.', ans: '횡단보도', opts: ['횡단보도', '택시', '오른쪽'] },
+          direction: { wordId: 'tr1_left', q: '___으로 걸어가세요.', full: '왼쪽으로 걸어가세요.', ans: '왼쪽', opts: ['왼쪽', '기차', '육교'] },
+        },
+      },
+      {
+        id: '2',
+        cards: [
+          { id: 'tr2_bicycle', cat: 'public', word: '자전거', gloss: 'bicycle', ex: '자전거를 타고 공원에 가요.' },
+          { id: 'tr2_underpass', cat: 'road', word: '지하도', gloss: 'underpass', ex: '지하도로 안전하게 길을 건너요.' },
+          { id: 'tr2_exit', cat: 'direction', word: '출구', gloss: 'exit', ex: '지하철 출구로 나가요.' },
+          { id: 'tr2_airplane', cat: 'public', word: '비행기', gloss: 'airplane', ex: '비행기가 구름 위로 날아가요.' },
+          { id: 'tr2_intersection', cat: 'road', word: '교차로', gloss: 'intersection', ex: '교차로에서 좌회전을 해요.' },
+          { id: 'tr2_entrance', cat: 'direction', word: '입구', gloss: 'entrance', ex: '건물 입구에서 친구를 만나요.' },
+          { id: 'tr2_boat', cat: 'public', word: '보트', gloss: 'boat', ex: '호수에서 보트를 타요.' },
+          { id: 'tr2_tunnel', cat: 'road', word: '터널', gloss: 'tunnel', ex: '터널 안은 어둡고 길어요.' },
+          { id: 'tr2_stairs', cat: 'direction', word: '계단', gloss: 'stairs', ex: '계단을 내려가면 지하철이 있어요.' },
+          { id: 'tr2_motorcycle', cat: 'public', word: '오토바이', gloss: 'motorcycle', ex: '오토바이가 빠르게 지나가요.' },
+          { id: 'tr2_sidewalk', cat: 'road', word: '인도', gloss: 'sidewalk', ex: '인도로 걸어가세요.' },
+          { id: 'tr2_across', cat: 'direction', word: '건너편', gloss: 'opposite side', ex: '건너편에 약국이 있어요.' },
+        ],
+        bonus: {
+          public: { wordId: 'tr2_bicycle', q: '___를 타고 공원에 가요.', full: '자전거를 타고 공원에 가요.', ans: '자전거', opts: ['자전거', '터널', '출구'] },
+          road: { wordId: 'tr2_tunnel', q: '___ 안은 어둡고 길어요.', full: '터널 안은 어둡고 길어요.', ans: '터널', opts: ['터널', '비행기', '입구'] },
+          direction: { wordId: 'tr2_exit', q: '지하철 ___로 나가요.', full: '지하철 출구로 나가요.', ans: '출구', opts: ['출구', '자전거', '교차로'] },
+        },
+      },
+    ],
+  },
+  // ============================================================
+  // 🌈 feel — 2세트 (24장)
+  // ============================================================
+  {
+    id: 'feel', emoji: '🌈', kind: 'items',
+    sets: [
+      {
+        id: '1',
+        cards: [
+          { id: 'fe1_joy', cat: 'mood', word: '기쁨', gloss: 'joy', ex: '시험을 잘 봐서 기쁨이 커요.' },
+          { id: 'fe1_smile', cat: 'express', word: '미소', gloss: 'smile', ex: '그는 따뜻한 미소를 지어요.' },
+          { id: 'fe1_spring', cat: 'weather', word: '봄', gloss: 'spring', ex: '봄에는 꽃이 많이 피어요.' },
+          { id: 'fe1_sadness', cat: 'mood', word: '슬픔', gloss: 'sadness', ex: '친구가 떠나서 슬픔이 밀려와요.' },
+          { id: 'fe1_tears', cat: 'express', word: '눈물', gloss: 'tears', ex: '기쁜 소식에 눈물이 나요.' },
+          { id: 'fe1_summer', cat: 'weather', word: '여름', gloss: 'summer', ex: '여름에는 바다에서 수영해요.' },
+          { id: 'fe1_worry', cat: 'mood', word: '걱정', gloss: 'worry', ex: '시험 전에 걱정이 많아요.' },
+          { id: 'fe1_laughter', cat: 'express', word: '웃음', gloss: 'laughter', ex: '교실에 웃음이 가득해요.' },
+          { id: 'fe1_autumn', cat: 'weather', word: '가을', gloss: 'autumn', ex: '가을에는 단풍이 곱게 물들어요.' },
+          { id: 'fe1_surprise', cat: 'mood', word: '놀람', gloss: 'surprise', ex: '놀람에 소리를 질렀어요.' },
+          { id: 'fe1_sigh', cat: 'express', word: '한숨', gloss: 'sigh', ex: '어려운 숙제 때문에 한숨을 쉬어요.' },
+          { id: 'fe1_winter', cat: 'weather', word: '겨울', gloss: 'winter', ex: '겨울에는 눈이 자주 와요.' },
+        ],
+        bonus: {
+          mood: { wordId: 'fe1_joy', q: '시험을 잘 봐서 ___이 커요.', full: '시험을 잘 봐서 기쁨이 커요.', ans: '기쁨', opts: ['기쁨', '미소', '봄'] },
+          express: { wordId: 'fe1_smile', q: '그는 따뜻한 ___를 지어요.', full: '그는 따뜻한 미소를 지어요.', ans: '미소', opts: ['미소', '슬픔', '한숨'] },
+          weather: { wordId: 'fe1_spring', q: '___에는 꽃이 많이 피어요.', full: '봄에는 꽃이 많이 피어요.', ans: '봄', opts: ['봄', '눈물', '웃음'] },
+        },
+      },
+      {
+        id: '2',
+        cards: [
+          { id: 'fe2_shyness', cat: 'mood', word: '부끄러움', gloss: 'shyness', ex: '발표할 때 부끄러움이 많아요.' },
+          { id: 'fe2_greeting', cat: 'express', word: '인사', gloss: 'greeting', ex: '아침마다 이웃에게 인사를 해요.' },
+          { id: 'fe2_rain', cat: 'weather', word: '비', gloss: 'rain', ex: '비가 와서 우산을 펴요.' },
+          { id: 'fe2_tiredness', cat: 'mood', word: '피곤함', gloss: 'tiredness', ex: '일이 많아서 피곤함이 느껴져요.' },
+          { id: 'fe2_handshake', cat: 'express', word: '악수', gloss: 'handshake', ex: '두 사람은 웃으며 악수를 했어요.' },
+          { id: 'fe2_snow', cat: 'weather', word: '눈', gloss: 'snow', ex: '창밖에 하얀 눈이 내려요.' },
+          { id: 'fe2_excitement', cat: 'mood', word: '설렘', gloss: 'excitement', ex: '여행을 앞두고 설렘이 가득해요.' },
+          { id: 'fe2_hug', cat: 'express', word: '포옹', gloss: 'hug', ex: '할머니와 따뜻한 포옹을 했어요.' },
+          { id: 'fe2_wind', cat: 'weather', word: '바람', gloss: 'wind', ex: '바람이 시원하게 불어요.' },
+          { id: 'fe2_fear', cat: 'mood', word: '무서움', gloss: 'fear', ex: '어두운 방에서 무서움을 느껴요.' },
+          { id: 'fe2_applause', cat: 'express', word: '박수', gloss: 'applause', ex: '공연이 끝나고 큰 박수가 나왔어요.' },
+          { id: 'fe2_cloud', cat: 'weather', word: '구름', gloss: 'cloud', ex: '하늘에 흰 구름이 떠 있어요.' },
+        ],
+        bonus: {
+          mood: { wordId: 'fe2_excitement', q: '여행을 앞두고 ___이 가득해요.', full: '여행을 앞두고 설렘이 가득해요.', ans: '설렘', opts: ['설렘', '인사', '바람'] },
+          express: { wordId: 'fe2_applause', q: '공연이 끝나고 큰 ___가 나왔어요.', full: '공연이 끝나고 큰 박수가 나왔어요.', ans: '박수', opts: ['박수', '부끄러움', '비'] },
+          weather: { wordId: 'fe2_snow', q: '창밖에 하얀 ___이 내려요.', full: '창밖에 하얀 눈이 내려요.', ans: '눈', opts: ['눈', '포옹', '피곤함'] },
+        },
+      },
+    ],
+  },
+  // ============================================================
+  // ⏰ 동사 시제 정리 — 10세트 (120장) · 40개 동사 × 3시제
   //   각 카드의 verb = 같은 동사 묶음(복습 퀴즈에서 그 동사의 3시제 중 고르기)
   // ============================================================
   {
@@ -512,11 +740,99 @@ export const TIDY_ROOMS = [
           future: { wordId: 'v6_fut_find', q: '내일 잃어버린 열쇠를 ___.', full: '내일 잃어버린 열쇠를 찾을 거예요.', ans: '찾을 거예요', opts: ['찾을 거예요', '찾아요', '찾았어요'] },
         },
       },
+      {
+        id: '7',
+        cards: [
+          { id: 'v7_past_getup', cat: 'past', verb: 'getup', icon: 'v_getup', word: '일어났어요', gloss: 'got up', ex: '아침 일곱 시에 일어났어요.' },
+          { id: 'v7_pres_brush', cat: 'present', verb: 'brush', icon: 'v_brush', word: '양치해요', gloss: 'brush', ex: '잠자기 전에 양치해요.' },
+          { id: 'v7_fut_wear', cat: 'future', verb: 'wear', icon: 'v_wear', word: '입을 거예요', gloss: 'will wear', ex: '내일 새 원피스를 입을 거예요.' },
+          { id: 'v7_pres_takeoff', cat: 'present', verb: 'takeoff', icon: 'v_takeoff', word: '벗어요', gloss: 'take off', ex: '집에 들어오면 신발을 벗어요.' },
+          { id: 'v7_past_brush', cat: 'past', verb: 'brush', icon: 'v_brush', word: '양치했어요', gloss: 'brushed', ex: '어제 저녁에 양치했어요.' },
+          { id: 'v7_pres_getup', cat: 'present', verb: 'getup', icon: 'v_getup', word: '일어나요', gloss: 'get up', ex: '매일 아침 일곱 시에 일어나요.' },
+          { id: 'v7_fut_getup', cat: 'future', verb: 'getup', icon: 'v_getup', word: '일어날 거예요', gloss: 'will get up', ex: '내일 일찍 일어날 거예요.' },
+          { id: 'v7_fut_takeoff', cat: 'future', verb: 'takeoff', icon: 'v_takeoff', word: '벗을 거예요', gloss: 'will take off', ex: '따뜻해지면 코트를 벗을 거예요.' },
+          { id: 'v7_past_wear', cat: 'past', verb: 'wear', icon: 'v_wear', word: '입었어요', gloss: 'wore', ex: '어제 새 코트를 입었어요.' },
+          { id: 'v7_pres_wear', cat: 'present', verb: 'wear', icon: 'v_wear', word: '입어요', gloss: 'wear', ex: '추울 때는 따뜻한 옷을 입어요.' },
+          { id: 'v7_fut_brush', cat: 'future', verb: 'brush', icon: 'v_brush', word: '양치할 거예요', gloss: 'will brush', ex: '오늘 밤에 양치할 거예요.' },
+          { id: 'v7_past_takeoff', cat: 'past', verb: 'takeoff', icon: 'v_takeoff', word: '벗었어요', gloss: 'took off', ex: '어제 집에 오자마자 신발을 벗었어요.' },
+        ],
+        bonus: {
+          past: { wordId: 'v7_past_getup', q: '아침 일곱 시에 ___.', full: '아침 일곱 시에 일어났어요.', ans: '일어났어요', opts: ['일어났어요', '일어나요', '일어날 거예요'] },
+          present: { wordId: 'v7_pres_getup', q: '매일 아침 일곱 시에 ___.', full: '매일 아침 일곱 시에 일어나요.', ans: '일어나요', opts: ['일어나요', '일어났어요', '일어날 거예요'] },
+          future: { wordId: 'v7_fut_getup', q: '내일 일찍 ___.', full: '내일 일찍 일어날 거예요.', ans: '일어날 거예요', opts: ['일어날 거예요', '일어나요', '일어났어요'] },
+        },
+      },
+      {
+        id: '8',
+        cards: [
+          { id: 'v8_past_tidy', cat: 'past', verb: 'tidy', icon: 'v_tidy', word: '치웠어요', gloss: 'tidied up', ex: '어제 방을 깨끗이 치웠어요.' },
+          { id: 'v8_pres_wipe', cat: 'present', verb: 'wipe', icon: 'v_wipe', word: '닦아요', gloss: 'wipe', ex: '식사 전에 손을 닦아요.' },
+          { id: 'v8_fut_laundry', cat: 'future', verb: 'laundry', icon: 'v_laundry', word: '빨래할 거예요', gloss: 'will do the laundry', ex: '내일 아침에 이불을 빨래할 거예요.' },
+          { id: 'v8_pres_dishes', cat: 'present', verb: 'dishes', icon: 'v_dishes', word: '설거지해요', gloss: 'do the dishes', ex: '저녁을 먹고 내가 설거지해요.' },
+          { id: 'v8_past_wipe', cat: 'past', verb: 'wipe', icon: 'v_wipe', word: '닦았어요', gloss: 'wiped', ex: '어제 책상을 깨끗이 닦았어요.' },
+          { id: 'v8_pres_tidy', cat: 'present', verb: 'tidy', icon: 'v_tidy', word: '치워요', gloss: 'tidy up', ex: '저녁을 먹고 바로 식탁을 치워요.' },
+          { id: 'v8_fut_tidy', cat: 'future', verb: 'tidy', icon: 'v_tidy', word: '치울 거예요', gloss: 'will tidy up', ex: '내일 대청소를 하고 방을 치울 거예요.' },
+          { id: 'v8_fut_dishes', cat: 'future', verb: 'dishes', icon: 'v_dishes', word: '설거지할 거예요', gloss: 'will do the dishes', ex: '오늘 밤에 그릇을 설거지할 거예요.' },
+          { id: 'v8_past_laundry', cat: 'past', verb: 'laundry', icon: 'v_laundry', word: '빨래했어요', gloss: 'did the laundry', ex: '어제 우리 가족의 옷을 빨래했어요.' },
+          { id: 'v8_pres_laundry', cat: 'present', verb: 'laundry', icon: 'v_laundry', word: '빨래해요', gloss: 'do the laundry', ex: '토요일마다 엄마와 빨래해요.' },
+          { id: 'v8_fut_wipe', cat: 'future', verb: 'wipe', icon: 'v_wipe', word: '닦을 거예요', gloss: 'will wipe', ex: '저녁에 창문을 닦을 거예요.' },
+          { id: 'v8_past_dishes', cat: 'past', verb: 'dishes', icon: 'v_dishes', word: '설거지했어요', gloss: 'did the dishes', ex: '어제 저녁에 식사 후 설거지했어요.' },
+        ],
+        bonus: {
+          past: { wordId: 'v8_past_tidy', q: '어제 방을 깨끗이 ___.', full: '어제 방을 깨끗이 치웠어요.', ans: '치웠어요', opts: ['치웠어요', '치워요', '치울 거예요'] },
+          present: { wordId: 'v8_pres_tidy', q: '저녁을 먹고 바로 식탁을 ___.', full: '저녁을 먹고 바로 식탁을 치워요.', ans: '치워요', opts: ['치워요', '치웠어요', '치울 거예요'] },
+          future: { wordId: 'v8_fut_tidy', q: '내일 대청소를 하고 방을 ___.', full: '내일 대청소를 하고 방을 치울 거예요.', ans: '치울 거예요', opts: ['치울 거예요', '치워요', '치웠어요'] },
+        },
+      },
+      {
+        id: '9',
+        cards: [
+          { id: 'v9_past_send', cat: 'past', verb: 'send', icon: 'v_send', word: '보냈어요', gloss: 'sent', ex: '어제 친구에게 사진을 보냈어요.' },
+          { id: 'v9_pres_receive', cat: 'present', verb: 'receive', icon: 'v_receive', word: '받아요', gloss: 'receive', ex: '생일에는 편지를 받아요.' },
+          { id: 'v9_fut_take', cat: 'future', verb: 'take', icon: 'v_take', word: '찍을 거예요', gloss: 'will take', ex: '내일 바다에서 사진을 찍을 거예요.' },
+          { id: 'v9_pres_press', cat: 'present', verb: 'press', icon: 'v_press', word: '눌러요', gloss: 'press', ex: '사진을 찍으려면 이 버튼을 눌러요.' },
+          { id: 'v9_past_receive', cat: 'past', verb: 'receive', icon: 'v_receive', word: '받았어요', gloss: 'received', ex: '어제 친구에게 선물을 받았어요.' },
+          { id: 'v9_pres_send', cat: 'present', verb: 'send', icon: 'v_send', word: '보내요', gloss: 'send', ex: '주말마다 할머니께 편지를 보내요.' },
+          { id: 'v9_fut_send', cat: 'future', verb: 'send', icon: 'v_send', word: '보낼 거예요', gloss: 'will send', ex: '내일 친구에게 메시지를 보낼 거예요.' },
+          { id: 'v9_fut_press', cat: 'future', verb: 'press', icon: 'v_press', word: '누를 거예요', gloss: 'will press', ex: '도착하면 문 종을 누를 거예요.' },
+          { id: 'v9_past_take', cat: 'past', verb: 'take', icon: 'v_take', word: '찍었어요', gloss: 'took', ex: '어제 공원에서 꽃 사진을 찍었어요.' },
+          { id: 'v9_pres_take', cat: 'present', verb: 'take', icon: 'v_take', word: '찍어요', gloss: 'take', ex: '친구와 함께 사진을 찍어요.' },
+          { id: 'v9_fut_receive', cat: 'future', verb: 'receive', icon: 'v_receive', word: '받을 거예요', gloss: 'will receive', ex: '내일 택배를 받을 거예요.' },
+          { id: 'v9_past_press', cat: 'past', verb: 'press', icon: 'v_press', word: '눌렀어요', gloss: 'pressed', ex: '어제 초인종을 눌렀어요.' },
+        ],
+        bonus: {
+          past: { wordId: 'v9_past_send', q: '어제 친구에게 사진을 ___.', full: '어제 친구에게 사진을 보냈어요.', ans: '보냈어요', opts: ['보냈어요', '보내요', '보낼 거예요'] },
+          present: { wordId: 'v9_pres_send', q: '주말마다 할머니께 편지를 ___.', full: '주말마다 할머니께 편지를 보내요.', ans: '보내요', opts: ['보내요', '보냈어요', '보낼 거예요'] },
+          future: { wordId: 'v9_fut_send', q: '내일 친구에게 메시지를 ___.', full: '내일 친구에게 메시지를 보낼 거예요.', ans: '보낼 거예요', opts: ['보낼 거예요', '보내요', '보냈어요'] },
+        },
+      },
+      {
+        id: '10',
+        cards: [
+          { id: 'v10_past_wait', cat: 'past', verb: 'wait', icon: 'v_wait', word: '기다렸어요', gloss: 'waited', ex: '어제 버스 정류장에서 20분을 기다렸어요.' },
+          { id: 'v10_pres_ride', cat: 'present', verb: 'ride', icon: 'v_ride', word: '타요', gloss: 'ride', ex: '날씨가 좋으면 자전거를 타요.' },
+          { id: 'v10_fut_getoff', cat: 'future', verb: 'getoff', icon: 'v_getoff', word: '내릴 거예요', gloss: 'will get off', ex: '다음 역에서 지하철에서 내릴 거예요.' },
+          { id: 'v10_pres_exercise', cat: 'present', verb: 'exercise', icon: 'v_exercise', word: '운동해요', gloss: 'exercise', ex: '건강을 위해 매일 아침 운동해요.' },
+          { id: 'v10_past_ride', cat: 'past', verb: 'ride', icon: 'v_ride', word: '탔어요', gloss: 'rode', ex: '어제 공원에서 자전거를 탔어요.' },
+          { id: 'v10_pres_wait', cat: 'present', verb: 'wait', icon: 'v_wait', word: '기다려요', gloss: 'wait', ex: '친구가 올 때까지 여기에서 기다려요.' },
+          { id: 'v10_fut_wait', cat: 'future', verb: 'wait', icon: 'v_wait', word: '기다릴 거예요', gloss: 'will wait', ex: '내일 역 앞에서 친구를 기다릴 거예요.' },
+          { id: 'v10_fut_exercise', cat: 'future', verb: 'exercise', icon: 'v_exercise', word: '운동할 거예요', gloss: 'will exercise', ex: '내일 저녁에 헬스장에서 운동할 거예요.' },
+          { id: 'v10_past_getoff', cat: 'past', verb: 'getoff', icon: 'v_getoff', word: '내렸어요', gloss: 'got off', ex: '어제 학교 앞 정류장에서 버스에서 내렸어요.' },
+          { id: 'v10_pres_getoff', cat: 'present', verb: 'getoff', icon: 'v_getoff', word: '내려요', gloss: 'get off', ex: '집 근처 정류장에서 버스에서 내려요.' },
+          { id: 'v10_fut_ride', cat: 'future', verb: 'ride', icon: 'v_ride', word: '탈 거예요', gloss: 'will ride', ex: '주말에 한강에서 자전거를 탈 거예요.' },
+          { id: 'v10_past_exercise', cat: 'past', verb: 'exercise', icon: 'v_exercise', word: '운동했어요', gloss: 'exercised', ex: '어제 공원에서 한 시간 동안 운동했어요.' },
+        ],
+        bonus: {
+          past: { wordId: 'v10_past_wait', q: '어제 버스 정류장에서 20분을 ___.', full: '어제 버스 정류장에서 20분을 기다렸어요.', ans: '기다렸어요', opts: ['기다렸어요', '기다려요', '기다릴 거예요'] },
+          present: { wordId: 'v10_pres_wait', q: '친구가 올 때까지 여기에서 ___.', full: '친구가 올 때까지 여기에서 기다려요.', ans: '기다려요', opts: ['기다려요', '기다렸어요', '기다릴 거예요'] },
+          future: { wordId: 'v10_fut_wait', q: '내일 역 앞에서 친구를 ___.', full: '내일 역 앞에서 친구를 기다릴 거예요.', ans: '기다릴 거예요', opts: ['기다릴 거예요', '기다려요', '기다렸어요'] },
+        },
+      },
     ],
   },
 ];
 
-// 세트를 펼친 전체 순서 (부엌1 → … → 병원2 → 동사6) = 18세트 · 216장
+// 세트를 펼친 전체 순서 (부엌1 → … → 감정·날씨2 → 동사10) = 30세트 · 360장
 export const TIDY_FLAT = TIDY_ROOMS.flatMap((r) => r.sets.map((s) => ({ roomId: r.id, setId: s.id })));
 export const TIDY_TOTAL_SETS = TIDY_FLAT.length;
 export const TIDY_TOTAL_CARDS = TIDY_ROOMS.reduce((n, r) => n + r.sets.reduce((m, s) => m + s.cards.length, 0), 0);
