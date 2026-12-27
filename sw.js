@@ -3,8 +3,8 @@
 // · HTML·CSS·JS(앱 껍데기)는 항상 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시 사용.
 //   (2026-12-20 more1: 옛 캐시가 폰에 남아 새 배포가 늦게 보이던 문제를 막기 위해 network-first로 전환)
 // · 나머지 요청(이미지 등)은 서비스 워커가 가로채지 않습니다.
-const VERSION = 'malmun3d-v44-2026-12-27-tidy1';
-const V = '20261227-tidy1';
+const VERSION = 'malmun3d-v45-2026-12-27-tidy2';
+const V = '20261227-tidy2';
 const CORE = [
   './',
   './index.html',
@@ -91,7 +91,7 @@ const CORE = [
   `./assets/arcade-hero.svg?v=${V}`,
   `./assets/gallery-hero.svg?v=${V}`,
   `./assets/escape-hero.svg?v=${V}`,
-  // 🧹 2026-12-27 — 싹 정리 단어 퍼즐 (#/tidy) · 4방 9세트 108장 · 성우 음성(audio/tidy/*.mp3 는 SW 가 가로채지 않음)
+  // 🧹 2026-12-27 — 싹 정리 단어 퍼즐 (#/tidy) · 7방 18세트 216장 · 성우 음성(audio/tidy/*.mp3 는 SW 가 가로채지 않음)
   `./css/tidy.css?v=${V}`,
   `./js/screens/tidy.js?v=${V}`,
   `./js/core/tidy-audio.js?v=${V}`,
@@ -100,7 +100,7 @@ const CORE = [
   `./js/data/tidy-art.js?v=${V}`,
   './js/data/move-commands.js',
   './js/core/webgl-fallback.js',
-  './js/core/error-reporter.js?v=20261227-tidy1',
+  './js/core/error-reporter.js?v=20261227-tidy2',
   './js/vendor/three.module.min.js',
   './js/vendor/xlsx.full.min.js',
   './manifest.webmanifest',
