@@ -20,7 +20,7 @@ import { mountScramble } from './screens/scramble.js?v=20261226-gostop1';
 // 🎮 2026-12-26 — 새 게임 공간 5곳 (#/studio · #/classroom · #/arcade · #/gallery · #/talk · #/escape)
 import { mountZone } from './screens/zone.js?v=20261226-zones1';
 import { mountEscape } from './screens/escape.js?v=20261226-zones1';
-// 🧹 2026-12-27 — 싹 정리 단어 퍼즐 (#/tidy) · 4방 9세트 108장 · 성우 음성
+// 🧹 2026-12-27 — 싹 정리 단어 퍼즐 (#/tidy) · 7방 18세트 216장 · 성우 음성
 import { mountTidy } from './screens/tidy.js?v=20261227-tidy2';
 import { closeModal } from './core/ui.js';
 import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261226-gostop1';
@@ -226,7 +226,7 @@ function render() {
       return;
     }
     else if (route.name === 'tidy') {
-      // 🧹 싹 정리 단어 퍼즐 (#/tidy?room=kitchen|store|travel|verbs&set=1|2|3) — 4방 9세트 108장 · 성우 음성
+      // 🧹 싹 정리 단어 퍼즐 (#/tidy?room=kitchen|store|travel|school|market|hospital|verbs&set=1~6) — 7방 18세트 216장 · 성우 음성
       document.body.classList.remove('play-mode');
       const inst = mountTidy(root, { rerender, query: route.query });
       cleanup = () => inst.cleanup();
