@@ -132,7 +132,7 @@ async function commit(key, write) {
   const t = await getToken(false);
   if (!t) return { ok: false };
   try {
-    const res = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/commit?key=${FB.apiKey}`, {
+    const res = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents:commit?key=${FB.apiKey}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
       body: JSON.stringify({ writes: [write] }),
     });
