@@ -8,9 +8,9 @@ import { openModal, closeModal, copyText, toast, siteBase } from '../core/ui.js'
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import { pick } from '../core/i18n.js';
 import * as store from '../core/store.js';
-import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261228-wave2';
-import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261228-wave2';
-import { openLingo } from '../core/lingo-overlay.js?v=20261228-wave2';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261228-wave2b';
+import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261228-wave2b';
+import { openLingo } from '../core/lingo-overlay.js?v=20261228-wave2b';
 
 const HOME_LEVEL_KEY = { 1: 'vb.level1Title', 2: 'vb.level2Title', 3: 'vb.level3Title' };
 

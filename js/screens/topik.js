@@ -5,9 +5,9 @@
 // · 훈련 모드: [🚶 자동 이동] (다음 장소까지 자동 · 문제는 내가 직접!) / 배틀 모드(?mode=battle · ?tournament=1): 자동 이동 금지 · 문제당 20초
 // · 완료: 예상/모의 급수 배지(공식 성적 아님!) · [📤 친구에게 공유하기 ?from=share] · [📝 틀린 문제 복습] · [🏛️ 다시 도전하기] · [🗣️ AI 1분 대화 #/speak]
 // · 같은 브라우저 0.1초 실시간 중계: js/core/topik-live.js → #/topik-broadcast
-import { createEngine, makeTextureLoader, attachOrbit, THREE, canvasTex, labelSprite } from '../three/engine.js?v=20261228-wave2';
-import { buildTopik } from '../three/topik.js?v=20261228-wave2';
-import { createAvatar } from '../three/avatar.js?v=20261228-wave2';
+import { createEngine, makeTextureLoader, attachOrbit, THREE, canvasTex, labelSprite } from '../three/engine.js?v=20261228-wave2b';
+import { buildTopik } from '../three/topik.js?v=20261228-wave2b';
+import { createAvatar } from '../three/avatar.js?v=20261228-wave2b';
 import {
   MAZE, GATES, DOOR_OPENING, APPROACH_RADIUS, START_CELL, ZONE_EMOJI, ZONE_NO, ZONE_IDS,
   CHECKPOINTS, checkpointForQuestion, questionFor, questionZoneInfo, questionsForTrack, gamePromptKey,
@@ -16,16 +16,17 @@ import {
   shuffleArr, fmtClock, normalizeTrack, trackLabel, trackShort, gradeBadgeText, estimateGrade,
   loadWrongBook, saveWrongToBook, clearWrongBook, wrongBookCount, LAST_RESULT_KEY,
   questionById, topikGameUrl, answerOf, completedPassage,
-} from '../data/topik.js?v=20261228-wave2';
-import { webzineUrl } from '../data/webzine-links.js?v=20261228-wave2';
-import { t, esc, getLang } from '../core/i18n.js?v=20261228-wave2';
+} from '../data/topik.js?v=20261228-wave2b';
+import { webzineUrl } from '../data/webzine-links.js?v=20261228-wave2b';
+import { summarizeTopikResult } from '../core/topik-summary.js?v=20261228-wave2b';
+import { t, esc, getLang } from '../core/i18n.js?v=20261228-wave2b';
 import { openModal, closeModal, toast, copyText, siteBase } from '../core/ui.js';
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261228-wave2';
+import { speak, stopSpeak } from '../core/tts.js?v=20261228-wave2b';
 import * as store from '../core/store.js';
-import { publishLive } from '../core/topik-live.js?v=20261228-wave2';
-import { drawTopikMap } from '../core/topik-map.js?v=20261228-wave2';
+import { publishLive } from '../core/topik-live.js?v=20261228-wave2b';
+import { drawTopikMap } from '../core/topik-map.js?v=20261228-wave2b';
 import { HUB_URL } from './common.js';
 
 const MOVE_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
@@ -850,12 +851,18 @@ export function mountTopik(root, { rerender, query = {} } = {}) {
 
   function gradeBadgeHtml(track, score) {
     const g = gradeBadgeText(track, score);
-    return `<div class="tp-cert-grade" data-testid="tp-grade-badge"><span class="tp-cert-glabel">${esc(st('done.gradeLabel'))}</span><b class="tp-cert-gval">${esc(st(g.gradeKey))}</b><span class="tp-cert-pct">${esc(st('done.pct', { p: g.pct }))}</span></div>`;
+    // 2026-12-28 Wave 2: g.pct 는 '점수율(점수/만점)'이다. '정답률'이라 쓰면 11/15=73%인데 89%로 잘못 보인다 → '점수율' 라벨로 분리.
+    return `<div class="tp-cert-grade" data-testid="tp-grade-badge"><span class="tp-cert-glabel">${esc(st('done.gradeLabel'))}</span><b class="tp-cert-gval">${esc(st(g.gradeKey))}</b><span class="tp-cert-pct" data-testid="tp-scorepct-badge">${esc(st('done.scorePct', { p: g.pct }))}</span></div>`;
   }
 
   function showComplete(play) {
     const time = fmtClock(play.durationMs);
-    const reviewQuizzes = (play.reviewLater || []).map((id) => questionById(id)).filter(Boolean);
+    // 2026-12-28 Wave 2 수리:
+    //  · 정답률(%) = 첫 시도 정답 수 / 15  (11/15 → 73%) — 예전에는 점수율(1335/1500=89%)을 정답률 자리에 표시했다.
+    //  · 오답 수 = 15 - 정답 수 (11/15 → 4개) · 복습 목록 = answers 중 !correct 인 문항 전부
+    //    — 예전에는 '나중에 복습'(공개·시간초과)만 세어 4개가 틀려도 '오답 0'으로 보였다.
+    const sum = summarizeTopikResult({ answers: play.answers, correct: play.correct, total: play.total || Q_TOTAL, score: play.score, maxScore: MAX_SCORE });
+    const reviewQuizzes = sum.wrongAnswers.map((a) => questionById(a.qid)).filter(Boolean);
     const trackName = trackLabel(play.track);
     openModal(`
       <div class="tp-complete" data-testid="topik-complete">
@@ -865,18 +872,21 @@ export function mountTopik(root, { rerender, query = {} } = {}) {
           <div class="tp-cert-track">${esc(trackName)} · ${esc(st('done.gradeLabel'))}</div>
           ${play.autoUsed ? `<span class="sal-badge auto" data-testid="topik-auto-badge">${esc(st('done.autoBadge'))}</span>` : `<span class="sal-badge manual">${esc(st('b.manual'))}</span>`}
           ${isBattle ? `<span class="sal-badge battle">${esc(st('topik.battleShort'))}</span>` : ''}
-          ${reviewQuizzes.length ? `<span class="sal-badge review">${esc(st('done.reviewBadge', { n: reviewQuizzes.length }))}</span>` : ''}
+          ${sum.wrongCount ? `<span class="sal-badge review" data-testid="topik-wrong-badge">${esc(st('done.reviewBadge', { n: sum.wrongCount }))}</span>` : ''}
           ${gradeBadgeHtml(play.track, play.score)}
           <div class="tp-cert-note" data-testid="tp-grade-note">${esc(st('done.gradeNote'))}</div>
         </div>
         <p class="sal-c-sub">${esc(st('done.sub'))}</p>
         <div class="sal-c-stats">
           <div class="sal-cstat"><b>${esc(time)}</b><span>${esc(st('done.time'))}</span></div>
-          <div class="sal-cstat"><b>${play.score} / ${MAX_SCORE}</b><span>${esc(st('done.score'))}</span></div>
-          <div class="sal-cstat"><b>${play.correct}/${Q_TOTAL}</b><span>${esc(st('done.correct'))}</span></div>
+          <div class="sal-cstat"><b>${sum.score} / ${sum.maxScore}</b><span>${esc(st('done.score'))}</span></div>
+          <div class="sal-cstat"><b>${sum.correctCount}/${sum.totalQ}</b><span>${esc(st('done.correct'))}</span></div>
+          <div class="sal-cstat" data-testid="topik-stat-accuracy"><b data-testid="topik-accuracy">${sum.accuracyPct}%</b><span>${esc(st('done.accuracy'))}</span></div>
+          <div class="sal-cstat" data-testid="topik-stat-wrong"><b data-testid="topik-wrong-count">${sum.wrongCount}</b><span>${esc(st('done.wrongCount'))}</span></div>
+          <div class="sal-cstat" data-testid="topik-stat-scorepct"><b data-testid="topik-scorepct">${sum.scorePct}%</b><span>${esc(st('done.scorePctLabel'))}</span></div>
         </div>
         ${reviewQuizzes.length ? `
-        <div class="sal-c-review" data-testid="topik-review-list">
+        <div class="sal-c-review" data-testid="topik-review-list" data-count="${reviewQuizzes.length}">
           <div class="sal-c-rtitle">${esc(st('done.reviewTitle'))}</div>
           <div class="sal-c-rnote">${esc(st('done.reviewNote'))}</div>
           ${reviewQuizzes.map((qq) => `<div class="sal-c-ritem"><b class="tp-content">${esc(answerOf(qq))}</b>${pickLang(qq.why) ? `<span class="${getLang() === 'ko' ? '' : 'tp-content'}">${esc(pickLang(qq.why))}</span>` : ''}</div>`).join('')}

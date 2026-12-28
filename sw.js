@@ -3,8 +3,8 @@
 // · HTML·CSS·JS(앱 껍데기)는 항상 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시 사용.
 //   (2026-12-20 more1: 옛 캐시가 폰에 남아 새 배포가 늦게 보이던 문제를 막기 위해 network-first로 전환)
 // · 나머지 요청(이미지 등)은 서비스 워커가 가로채지 않습니다.
-const VERSION = 'malmun3d-v50-2026-12-28-wave2';
-const V = '20261228-wave2';
+const VERSION = 'malmun3d-v51-2026-12-28-wave2b';
+const V = '20261228-wave2b';
 const CORE = [
   './',
   './index.html',
@@ -32,12 +32,13 @@ const CORE = [
   `./js/screens/salon.js?v=${V}`,
   `./js/screens/salon-broadcast.js?v=${V}`,
   `./js/data/topik.js?v=${V}`,
+  `./js/core/topik-summary.js?v=${V}`,
   `./js/core/topik-live.js?v=${V}`,
   `./js/core/topik-map.js?v=${V}`,
   `./js/three/topik.js?v=${V}`,
   `./js/screens/topik.js?v=${V}`,
   `./js/screens/topik-broadcast.js?v=${V}`,
-  `./assets/topik-hero.svg?v=20261228-wave2`,
+  `./assets/topik-hero.svg?v=20261228-wave2b`,
   `./js/core/scramble-core.js?v=${V}`,
   `./js/screens/scramble.js?v=${V}`,
   `./js/data/sentence-scramble.json?v=${V}`,
@@ -109,7 +110,7 @@ const CORE = [
   `./js/data/tidy-art.js?v=${V}`,
   './js/data/move-commands.js',
   './js/core/webgl-fallback.js',
-  './js/core/error-reporter.js?v=20261228-wave2',
+  './js/core/error-reporter.js?v=20261228-wave2b',
   './js/vendor/three.module.min.js',
   './js/vendor/xlsx.full.min.js',
   './manifest.webmanifest',

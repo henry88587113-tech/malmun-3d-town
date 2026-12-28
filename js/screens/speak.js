@@ -15,17 +15,17 @@ import { toast, copyText, siteBase } from '../core/ui.js';
 import * as sfx from '../core/sfx.js';
 import { neuralSpeak, stopNeural, cleanForSpeech } from '../core/neural-tts.js';
 import { AI_TUTOR_URL } from '../core/ai-command.js';
-import * as bgm from '../core/bgm.js?v=20261228-wave2';
-import { initialSuggestions, pickSuggestions } from '../core/speak-suggest.js?v=20261228-wave2';
+import * as bgm from '../core/bgm.js?v=20261228-wave2b';
+import { initialSuggestions, pickSuggestions } from '../core/speak-suggest.js?v=20261228-wave2b';
 import {
   loadSpeakHistory, saveSpeakHistory, recordSpeakTurn, currentStreak,
   loadSpeakRate, saveSpeakRate, loadSpeakLang, saveSpeakLang,
   buildSpeakPrompt, parseTutorResult, correctionSentence, normText, rateLabel,
   parseLoopVerbIds, buildLoopPrompt, buildLoopOpeningAsk,
   SPEAK_RATES, SPEAK_DEFAULT_RATE,
-} from '../core/speak-core.js?v=20261228-wave2';
-import { loopOpeningLocal } from '../data/loop-starters.js?v=20261228-wave2';
-import { loadVerbsData } from './verbs.js?v=20261228-wave2';
+} from '../core/speak-core.js?v=20261228-wave2b';
+import { loopOpeningLocal } from '../data/loop-starters.js?v=20261228-wave2b';
+import { loadVerbsData } from './verbs.js?v=20261228-wave2b';
 import {
   writeSpeakStats, getActiveClassroomContext, DEFAULT_RETURN_URL,
 } from '../core/classroom-bridge.js';

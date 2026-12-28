@@ -20,10 +20,10 @@ import { createEngine, THREE } from '../three/engine.js';
 import { createAvatar, AVATAR_LOOKS } from '../three/avatar.js';
 import { speak, stopSpeak } from '../core/tts.js';
 import * as sfx from '../core/sfx.js';
-import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261228-wave2';
+import { readLookPref, speechDiff } from '../core/verbs-habit.js?v=20261228-wave2b';
 import { toast, copyText, siteBase } from '../core/ui.js';
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
-import { loadVerbsData } from './verbs.js?v=20261228-wave2';
+import { loadVerbsData } from './verbs.js?v=20261228-wave2b';
 import {
   SCRAMBLE_STUDY_URL,
   scrambleMeaning,
@@ -36,7 +36,7 @@ import {
   saveScrambleProgress,
   resetScrambleProgress,
   progressOfLevel,
-} from '../core/scramble-core.js?v=20261228-wave2';
+} from '../core/scramble-core.js?v=20261228-wave2b';
 
 const V = '20261222-scramble1';
 const DATA_URL = new URL('../data/sentence-scramble.json', import.meta.url).href;
