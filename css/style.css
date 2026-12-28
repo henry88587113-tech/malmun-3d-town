@@ -715,17 +715,30 @@ table.data tr:hover td { background: #fffaf2; }
   .more-grid { grid-template-columns: 1fr; gap: 12px; }
 }
 
-/* ---------- 20261220-more4: 목표 앞 [👆 클릭하세요] 팝업 (편의점 · 병원 · 지하철 · 카페 공통) ---------- */
-.near-cta { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 12; display: flex; flex-direction: column; align-items: center; gap: 1px; border: 3px solid #ffffff; border-radius: 999px; padding: 8px 18px; background: linear-gradient(135deg, #ffe066, #f5a623); color: #5a3000; font-weight: 900; box-shadow: 0 10px 26px rgba(120,70,0,.42), 0 0 0 6px rgba(255,207,90,.28); animation: nearGlow 1.3s infinite; white-space: nowrap; max-width: 88vw; cursor: pointer; }
+/* ---------- 20261220-more4 → 20261228-bgm1: 목표 앞 [👆 클릭하세요] — 중앙 시야 가림 제거 ----------
+   모서리의 작은 칩(약 28px) · 3초 뒤 자동 페이드(.is-faded · 탭하면 즉시 페이드) · 3D 중앙/아바타는 절대 가리지 않음
+   · 데스크톱(≥981): 3D 스테이지 왼쪽 아래·패널 오른쪽 옆 · 모바일(≤980): 3D 스테이지 왼쪽 위 모서리(고정 음성바·이동패드·조준 위젯과 안 겹침) */
+.near-cta { position: absolute; left: 380px; bottom: 14px; z-index: 12; display: inline-flex; flex-direction: row; align-items: center; gap: 5px; border: 2px solid #ffffff; border-radius: 999px; padding: 4px 12px; min-height: 28px; background: rgba(255, 224, 102, .95); color: #5a3000; font-weight: 900; box-shadow: 0 3px 10px rgba(120, 70, 0, .32); white-space: nowrap; max-width: 46vw; overflow: hidden; cursor: pointer; transition: opacity .45s ease, transform .45s ease; }
 .near-cta[hidden] { display: none !important; }
-.near-cta .nc-main { font-size: 18px; letter-spacing: -.4px; line-height: 1.1; }
-.near-cta .nc-sub { font-size: 10.5px; font-weight: 800; opacity: .9; }
-.near-cta:active { transform: translate(-50%, -50%) scale(.95); }
-@keyframes nearGlow { 0% { box-shadow: 0 10px 26px rgba(120,70,0,.42), 0 0 0 0 rgba(255,196,60,.8) } 70% { box-shadow: 0 10px 26px rgba(120,70,0,.42), 0 0 0 12px rgba(255,196,60,0) } 100% { box-shadow: 0 10px 26px rgba(120,70,0,.42), 0 0 0 0 rgba(255,196,60,0) } }
+.near-cta.is-faded { opacity: 0; pointer-events: none; transform: translateY(6px); }
+.near-cta .nc-main { font-size: 12.5px; letter-spacing: -.2px; line-height: 1.15; }
+.near-cta .nc-sub { font-size: 10.5px; font-weight: 800; opacity: .85; }
+.near-cta .nc-sub:empty { display: none; }
+.near-cta:active { transform: scale(.96); }
 @media (max-width: 980px) {
-  .near-cta { padding: 8px 16px; }
-  .near-cta .nc-main { font-size: 17px; }
+  .near-cta { left: 8px; right: auto; top: 8px; bottom: auto; padding: 4px 10px; max-width: 60vw; }
+  .near-cta .nc-main { font-size: 12px; }
+  .near-cta.is-faded { transform: translateY(-6px); }
 }
+
+/* ---------- 20261228-bgm1: 상단 바 🎵/🔇 배경음악 토글 + 이렇게 말해 봐요 동적 보기 컨테이너 ---------- */
+.bgm-toggle { flex: 0 0 auto; width: 36px; height: 36px; min-width: 36px; padding: 0; border-radius: 999px; border: 1.5px solid rgba(150, 110, 70, .35); background: #fff8ee; color: #5a3418; font-size: 17px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; box-shadow: 0 2px 6px rgba(90, 52, 24, .12); }
+.bgm-toggle:hover { background: #fff1dd; }
+.bgm-toggle.off { opacity: .72; background: #f3ece4; }
+.topbar .bgm-toggle { margin-right: 2px; }
+.sal-top .bgm-toggle, .play-top .bgm-toggle { border-color: rgba(255, 255, 255, .24); background: rgba(255, 255, 255, .1); color: #ffe9c4; box-shadow: none; }
+.sal-top .bgm-toggle.off, .play-top .bgm-toggle.off { opacity: .65; }
+.sk-starter-chips { display: contents; }
 
 /* 20261220-more4: 1280 데스크톱에서 VI·ID 처럼 긴 언어 라벨이 헤더를 넓혀 앱 설치 버튼이 화면 밖으로 밀리던 가로 넘침(31~55px) 방지 */
 @media (min-width: 1000px) and (max-width: 1360px) {
@@ -2309,7 +2322,7 @@ body.sc-in-play .topbar { position: static; }
 .sal-c-cert::before { content: ''; display: block; width: 46px; height: 3px; margin: 0 auto 8px; border-radius: 2px; background: linear-gradient(90deg, #2f7fd0, #9fd3f2); }
 @media (prefers-reduced-motion: reduce) { .sal-btn-glow { animation: none; } }
 
-/* ================= 🎮 20261226-zones1: 새 게임 공간 5곳 · 게임 13종 · 방탈출 3D · '어떻게 하는지' 첫 안내 카드 ================= */
+/* ================= 🎮 20261228-bgm1: 새 게임 공간 5곳 · 게임 13종 · 방탈출 3D · '어떻게 하는지' 첫 안내 카드 ================= */
 /* ---- 홈: 새 게임 공간 5곳 섹션 ---- */
 .new-zones-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .new-zones-grid .place-card.live { grid-column: auto; min-height: 240px; }
@@ -2344,10 +2357,10 @@ body.sc-in-play .topbar { position: static; }
 @media (min-width: 981px) { .howto-card { padding: 18px 22px 14px; } .howto-title { font-size: 23px; } .howto-s-txt { font-size: 16.5px; } }
 
 /* ---- 새 게임 공간 공통 (zone · escape) ---- */
-.zn-clickhere, .es-clickhere { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 16; min-height: 60px; padding: 12px 22px; border-radius: 999px; border: 3px solid #fff3c4; background: linear-gradient(135deg, #ffd24a, #ff9a2a); color: #3a1c00; font-weight: 900; font-size: 17px; box-shadow: 0 10px 26px rgba(255, 150, 40, .5); cursor: pointer; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; font-family: inherit; animation: znBounce 1s ease-in-out infinite; }
+.zn-clickhere, .es-clickhere { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 16; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 2px solid #fff3c4; background: rgba(255, 210, 74, .95); color: #3a1c00; font-weight: 900; font-size: 14px; box-shadow: 0 4px 14px rgba(255, 150, 40, .4); cursor: pointer; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; font-family: inherit; transition: opacity .45s ease, transform .45s ease; }
+.zn-clickhere.is-faded, .es-clickhere.is-faded { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(6px); }
 .zn-clickhere[hidden], .es-clickhere[hidden] { display: none !important; }
-@keyframes znBounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
-@media (max-width: 980px) { .zn-clickhere, .es-clickhere { bottom: 70px; font-size: 15px; padding: 10px 16px; min-height: 54px; } }
+@media (max-width: 980px) { .zn-clickhere, .es-clickhere { bottom: 16px; font-size: 13px; padding: 7px 14px; min-height: 36px; } }
 .zn-st-list { display: flex; flex-direction: column; gap: 5px; margin: 6px 0 8px; }
 .zn-st-row { display: flex; align-items: center; gap: 8px; border: 2px solid #eadfc8; border-radius: 14px; padding: 6px 9px; background: #fbf6ea; font-size: 13.5px; font-weight: 800; color: #4a3520; }
 .zn-st-row.cur { border-color: #ffb347; background: #fff3d6; }

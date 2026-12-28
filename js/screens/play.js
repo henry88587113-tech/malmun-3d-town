@@ -9,17 +9,18 @@ import { createActionRunner } from '../three/action-queue.js';
 import { t, pick, getLang, esc, numUnit } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, generateThemeRound } from '../data/quiz.js';
-import { buildActionQuiz } from '../data/action-quiz.js?v=20261226-gostop1';
+import { buildActionQuiz } from '../data/action-quiz.js?v=20261228-bgm1';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261226-gostop1';
+import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261228-bgm1';
 import { CATEGORY_KEYS } from '../data/quiz.js';
 import { THEMES, getTheme, themeActions, themeDestMap, themeSpotOf } from '../data/themes.js';
 import { normalizePlace, placeTitleKey } from '../data/places.js';
 import { DICT } from '../data/i18n-dict.js';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261226-gostop1';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261226-gostop1';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261228-bgm1';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261228-bgm1';
 import * as sfx from '../core/sfx.js';
-import { speak, stopSpeak } from '../core/tts.js?v=20261226-gostop1';
+import { speak as ttsSpeak, stopSpeak } from '../core/tts.js?v=20261228-bgm1';
+import * as bgm from '../core/bgm.js?v=20261228-bgm1';
 import * as store from '../core/store.js';
 import { pwaButton, HUB_URL } from './common.js';
 import { getActiveClassroomContext, saveClassroomStamp, bumpShadowPractice } from '../core/classroom-bridge.js';
@@ -58,6 +59,17 @@ export function mountPlay(root, { room, onExit }) {
     return d.labelKey ? t(d.labelKey) : (d.label || d.id || '');
   }
   // 테마용 음성/빠른 명령 (카페는 기존 quickMoveCommands/quickActionCommands 그대로)
+
+  // 🎵 성우 TTS/듣기 재생 중 BGM 자동 덕킹(3.5%) — 재생이 끝나면(취소 포함) 부드럽게 복귀
+  function speak(text, opts) {
+    let release = null;
+    try { release = bgm.holdTts(Math.min(30000, 1500 + String(text || '').length * 400)); } catch (_) {}
+    const done = () => { if (!release) return; const r = release; release = null; try { r(); } catch (_) {} };
+    let p;
+    try { p = ttsSpeak(text, opts); } catch (e) { done(); throw e; }
+    if (p && typeof p.then === 'function') p.then(done, done);
+    return p;
+  }
   const THEME_DIRS = [
     { id: 'dir-forward', kind: 'dir', vec: [0, 1], emoji: '⬆️', labelKey: 'play.moveUp' },
     { id: 'dir-left', kind: 'dir', vec: [-1, 0], emoji: '⬅️', labelKey: 'play.moveLeft' },
@@ -185,7 +197,7 @@ export function mountPlay(root, { room, onExit }) {
         </div>
       </div>
       <div class="quick-chips" id="pg-quick" aria-label="${esc(t('play.quickMove'))}"></div>
-      <button type="button" class="near-cta" id="pg-clickhere" hidden>
+      <button type="button" class="near-cta" id="pg-clickhere" data-testid="play-clickhere" hidden>
         <span class="nc-main" id="pg-clickhere-main">${esc(t('play.clickHere'))}</span>
         <span class="nc-sub" id="pg-clickhere-sub"></span>
       </button>
@@ -245,9 +257,25 @@ export function mountPlay(root, { room, onExit }) {
   function onPanelResize() { applyPanelUi(); }
   window.addEventListener('resize', onPanelResize);
   applyPanelUi();
-  // ---------- 목표 앞 [👆 클릭하세요] 팝업 — 누르면 미션 카드 펼치기 + 행동 보기 선택지 ----------
+  // ---------- 목표 앞 [👆 클릭하세요] 칩 — 2026-12-28: 아바타/중앙 시야를 가리던 큰 버튼을 3D 스테이지 맨 아래의 작은 칩으로 옮김
+  //   · 목표가 바뀔 때만 3초쯤 보였다가 부드럽게 사라진다 (탭하면 즉시 사라짐) → 3D 화면 중앙은 항상 뻥 뚫림
   const clickHereBtn = root.querySelector('#pg-clickhere');
   const clickHereSub = root.querySelector('#pg-clickhere-sub');
+  const CLICKHERE_SHOW_MS = 3000;
+  let clickHereShowAt = 0;
+  let clickHereFaded = false;
+  function showClickHereBriefly() {
+    if (!clickHereBtn) return;
+    clickHereFaded = false;
+    clickHereShowAt = performance.now();
+    clickHereBtn.hidden = false;
+    clickHereBtn.classList.remove('is-faded');
+  }
+  function fadeClickHere() {
+    if (!clickHereBtn) return;
+    clickHereFaded = true;
+    clickHereBtn.classList.add('is-faded');
+  }
   clickHereBtn.addEventListener('click', () => {
     try { clickHereBtn.blur(); } catch (_) {}
     if (state.phase !== 'mission' || cancelled) return;
@@ -257,6 +285,7 @@ export function mountPlay(root, { room, onExit }) {
     try { sfx.sfxTap(); } catch (_) {}
     const cur = actions[state.idx];
     setBubble(`${t('play.clickHere')} → ${cur ? cur.ko : ''}`);
+    fadeClickHere();
   });
   const bubble = root.querySelector('#pg-bubble');
   const aiPill = root.querySelector('#pg-ai-pill');
@@ -900,7 +929,7 @@ export function mountPlay(root, { room, onExit }) {
     }
     if (cmdListening) { stopCmdListen(); return; }
     try {
-      cmdRecog = new SR();
+      cmdRecog = newRecog(SR);
       cmdRecog.lang = 'ko-KR';
       cmdRecog.interimResults = false;
       cmdRecog.maxAlternatives = 4;
@@ -963,11 +992,13 @@ export function mountPlay(root, { room, onExit }) {
       disc.rotation.x = -Math.PI / 2; disc.position.y = 0.015;
       g.add(disc);
       const sp = labelSprite(`${a.emoji} ${a.ko}`, { bg: 'rgba(255,255,255,.94)', color: '#4a2a10', size: 34, border: '#ffcf5a', pad: 16 });
-      sp.scale.multiplyScalar(0.46);
-      sp.position.y = 1.72;
+      const smallScreen = window.innerWidth <= 720;
+      sp.scale.multiplyScalar(smallScreen ? 0.36 : 0.46);
+      const spriteY = smallScreen ? 2.05 : 1.72;
+      sp.position.y = spriteY;
       g.add(sp);
       engine.scene.add(g);
-      markers.push({ group: g, ring, disc, sprite: sp, action: a, spot, stationId: a.spot || null });
+      markers.push({ group: g, ring, disc, sprite: sp, spriteY, action: a, spot, stationId: a.spot || null });
     });
   }
   buildMarkers();
@@ -982,31 +1013,14 @@ export function mountPlay(root, { room, onExit }) {
       m.sprite.material.opacity = on ? 1 : 0.4;
     });
   }
-  // [👆 클릭하세요] 팝업을 현재 목표 스테이션 위(화면 좌표)로 이동
-  const _ctaV = new THREE.Vector3();
+  // [👆 클릭하세요] 칩 — 2026-12-28: 중앙 가림 제거 · 스테이지 맨 아래 고정 칩 + 3초 뒤 자동 페이드
   function syncClickHere() {
     if (!clickHereBtn) return;
     const show = state.phase === 'mission' && !!markers[state.idx];
     if (!show) { if (!clickHereBtn.hidden) clickHereBtn.hidden = true; return; }
-    if (clickHereBtn.hidden) clickHereBtn.hidden = false;
-    const m = markers[state.idx];
-    _ctaV.set(m.group.position.x, 2.05, m.group.position.z).project(engine.camera);
-    const rect = stage.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    if (_ctaV.z > 1) { clickHereBtn.style.opacity = '0'; clickHereBtn.style.pointerEvents = 'none'; return; }
-    clickHereBtn.style.opacity = ''; clickHereBtn.style.pointerEvents = '';
-    let x = (_ctaV.x * 0.5 + 0.5) * rect.width;
-    let y = (-_ctaV.y * 0.5 + 0.5) * rect.height;
-    if (window.innerWidth >= 981) {
-      const pr = panel.getBoundingClientRect();
-      const minX = pr.right - rect.left + 92;
-      if (x < minX) x = minX;
-    }
-    const padX = Math.min(104, rect.width / 2 - 10);
-    x = Math.max(padX, Math.min(rect.width - padX, x));
-    y = Math.max(70, Math.min(rect.height - 96, y));
-    clickHereBtn.style.left = `${Math.round(x)}px`;
-    clickHereBtn.style.top = `${Math.round(y)}px`;
+    if (clickHereBtn.hidden) { showClickHereBriefly(); return; }
+    if (!clickHereFaded && clickHereShowAt && performance.now() - clickHereShowAt > CLICKHERE_SHOW_MS) fadeClickHere();
+    clickHereBtn.classList.toggle('is-faded', clickHereFaded);
   }
   let pulse = 0;
   engine.onUpdate((dt) => {
@@ -1014,7 +1028,7 @@ export function mountPlay(root, { room, onExit }) {
     markers.forEach((m, k) => {
       const on = k === state.idx;
       m.ring.scale.setScalar(on ? 1 + Math.sin(pulse * 3) * 0.08 : 1);
-      m.sprite.position.y = 1.72 + Math.sin(pulse * 1.8 + k) * 0.05;
+      m.sprite.position.y = (m.spriteY || 1.72) + Math.sin(pulse * 1.8 + k) * 0.05;
     });
   });
 
@@ -1211,6 +1225,24 @@ export function mountPlay(root, { room, onExit }) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recog = null;
   let recogSupported = !!SR;
+  // 🎵 마이크 음성 인식 중에는 BGM 0% (에코·오인식 방지) — 모든 SpeechRecognition 인스턴스를 감싸 시작/종료를 자동 추적
+  let micHolds = 0;
+  function micDuckBegin() { micHolds += 1; if (micHolds === 1) { try { bgm.setMicActive(true); } catch (_) {} } }
+  function micDuckEnd() { if (micHolds > 0) micHolds -= 1; if (micHolds === 0) { try { bgm.setMicActive(false); } catch (_) {} } }
+  function newRecog(Base) {
+    const r = new Base();
+    let held = false;
+    const hold = () => { if (!held) { held = true; micDuckBegin(); } };
+    const rel = () => { if (held) { held = false; micDuckEnd(); } };
+    const _start = r.start ? r.start.bind(r) : null;
+    const _stop = r.stop ? r.stop.bind(r) : null;
+    const _abort = r.abort ? r.abort.bind(r) : null;
+    r.start = (...a) => { hold(); try { return _start ? _start(...a) : undefined; } catch (e) { rel(); throw e; } };
+    if (_stop) r.stop = (...a) => { rel(); return _stop(...a); };
+    if (_abort) r.abort = (...a) => { rel(); return _abort(...a); };
+    try { r.addEventListener('end', rel); r.addEventListener('error', rel); } catch (_) {}
+    return r;
+  }
 
   function stopListen() {
     if (recog) { try { recog.stop(); } catch (_) {} }
@@ -1222,7 +1254,7 @@ export function mountPlay(root, { room, onExit }) {
     if (!recogSupported) { toast(t('play.noSpeech')); showFallback(); return; }
     if (state.listening) { stopListen(); return; }
     try {
-      recog = new SR();
+      recog = newRecog(SR);
       recog.lang = 'ko-KR';
       recog.interimResults = false;
       recog.maxAlternatives = 3;
@@ -1381,7 +1413,7 @@ export function mountPlay(root, { room, onExit }) {
     if (!recogSupported) { toast(t('play.noSpeech')); if (st) st.textContent = t('play.noSpeech'); return; }
     try {
       stopListen(); stopSpeak();
-      const r = new SR();
+      const r = newRecog(SR);
       r.lang = 'ko-KR';
       r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
       r.onstart = () => {
@@ -1508,6 +1540,7 @@ export function mountPlay(root, { room, onExit }) {
     if (first) setBubble(t('play.sayThis'));
     highlightMarker(state.idx);
     if (clickHereSub) clickHereSub.textContent = destOf(a.spot) ? destLabel(a.spot) : '';
+    showClickHereBriefly(); // 새 목표 → 아래쪽 작은 칩을 3초쯤 다시 보여 준다
     // 아바타는 스테이션 근처로 서서 대기 (정밀 동선 실행 중에는 방해하지 않음)
     if (!runner.busy && !avatar.seated) {
       if (theme) {
@@ -1974,7 +2007,7 @@ export function mountPlay(root, { room, onExit }) {
       if (!SRr) { el.status.textContent = t('review.noSpeech'); return; }
       try {
         stopReviewRecog(); stopSpeak();
-        const r = new SRr();
+        const r = newRecog(SRr);
         r.lang = 'ko-KR'; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
         r.onstart = () => { review.listening = true; el.speak.classList.add('listening'); el.speak.textContent = t('review.listening'); el.status.textContent = t('review.listening'); };
         r.onresult = (ev) => {
@@ -2082,6 +2115,7 @@ export function mountPlay(root, { room, onExit }) {
 
   function cleanup() {
     cancelled = true;
+    try { bgm.setMicActive(false); } catch (_) {}
     state.running = false;
     review.active = false;
     clearInterval(timerId);
@@ -2138,7 +2172,8 @@ export function mountPlay(root, { room, onExit }) {
       get avatar() { return avatar; },
       get cmdListening() { return cmdListening; },
       get ctrlMode() { return ctrlMode; },
-      get clickHereVisible() { return !!clickHereBtn && !clickHereBtn.hidden; },
+      get clickHereVisible() { return !!clickHereBtn && !clickHereBtn.hidden && !clickHereFaded; },
+      showClickHere: () => showClickHereBriefly(),
       navTarget,
       navGo,
       navGuide,

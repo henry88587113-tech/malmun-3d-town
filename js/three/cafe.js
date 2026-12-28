@@ -564,11 +564,13 @@ export function buildCafe(scene, { tex }) {
 
   // ---------- 정밀 이동 좌표(spots) · 장애물(obstacles) 등록 ----------
   // ☕ 2026-12-26 — 💬 토크 테이블 스테이션 표시 (홈 카페 카드 [토크 테이블] 배지 · 플레이 상단 [💬 토크 테이블] 버튼 → #/talk)
+  // 2026-12-28: 모바일 3D 화면 가운데서 아바타를 가리던 큰 라벨 → 작고 높게(천장 쪽) 축소
   {
     const talkRing = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.64, 36), new THREE.MeshBasicMaterial({ color: '#ffd24a', transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
     talkRing.rotation.x = -Math.PI / 2; talkRing.position.set(-1.9, 0.03, 2.05); group.add(talkRing);
-    const talkSign = labelSprite('💬 토크 테이블', { size: 40, bg: 'rgba(70,40,16,.9)', color: '#fff4d6', border: 'rgba(255,210,110,.9)' });
-    talkSign.position.set(-1.9, 2.15, 1.2); group.add(talkSign);
+    const talkSign = labelSprite('💬 토크 테이블', { size: 30, bg: 'rgba(70,40,16,.9)', color: '#fff4d6', border: 'rgba(255,210,110,.9)', pad: 14 });
+    talkSign.scale.multiplyScalar(0.62);
+    talkSign.position.set(-1.9, 2.5, 1.2); group.add(talkSign);
     updaters.push((dt, t) => { talkRing.material.opacity = 0.68 + 0.26 * Math.sin(t * 3); });
   }
   const standSpots = [

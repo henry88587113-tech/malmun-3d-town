@@ -2,10 +2,13 @@
 // · 1순위: younggo-voice-api 성우 음성 (ko-KR-SunHiNeural · 0원)
 // · 3초 타임아웃·오프라인·오류 → 즉시 브라우저 내장 speechSynthesis 폴백 (게임이 막히지 않음)
 // · 기본 0.92배속 → 성우 서버 rate 파라미터(-8%)로 반영
-import { neuralSpeak, stopNeural, cleanForSpeech } from './neural-tts.js?v=20261226-gostop1';
+import { neuralSpeak, stopNeural, cleanForSpeech } from './neural-tts.js?v=20261228-bgm1';
+import * as bgm from './bgm.js?v=20261228-bgm1';
 
 let koVoice = null;
 let seq = 0;
+let ttsHold = null; // 🎵 BGM 덕킹(3.5%) 해제 함수 — 성우/브라우저 음성 재생 중에만 유지
+function releaseTtsHold() { if (ttsHold) { const r = ttsHold; ttsHold = null; try { r(); } catch (_) {} } }
 
 function loadVoices() {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -28,6 +31,7 @@ export function stopSpeak() {
   seq += 1;
   try { stopNeural(); } catch (_) {}
   try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+  releaseTtsHold();
 }
 
 /** 2순위: 브라우저 내장 음성 (기존 동작 그대로 — 성우 음성 실패 시 즉시 폴백) */
@@ -70,21 +74,28 @@ export function speak(text, { rate = 0.92 } = {}) {
   stopSpeak(); // 이전 성우 음성·브라우저 음성 모두 중단 (겹침 방지)
   const my = ++seq;
   const alive = () => my === seq;
+  // 🎵 듣기/성우 재생 중에는 BGM 을 3.5% 로 부드럽게 낮춘다 (끝나면 복귀)
+  releaseTtsHold();
+  let hold = null;
+  try { hold = bgm.holdTts(Math.min(30000, 1500 + clean.length * 400)); ttsHold = hold; } catch (_) { hold = null; }
+  const doneHold = () => { if (hold && ttsHold === hold) ttsHold = null; if (hold) { try { hold(); } catch (_) {} } };
 
   return (async () => {
     // 1순위: 성우 음성 (younggo-voice-api)
     let result = 'failed';
     const onPlay = () => { try { meta.engine = 'neural'; } catch (_) {} };
     try { result = await neuralSpeak(clean, { lang: 'ko-KR', rate: r, onPlay }); } catch (_) { result = 'failed'; }
-    if (!alive() || result === 'cancelled') return false;
+    if (!alive() || result === 'cancelled') { doneHold(); return false; }
     if (result === 'neural') {
       try { meta.engine = 'neural'; } catch (_) {}
+      doneHold();
       return true;
     }
-    if (result === 'empty') return false;
+    if (result === 'empty') { doneHold(); return false; }
     // 2순위: 브라우저 내장 음성 — 오프라인·타임아웃·오류 시 즉시 폴백
     try { meta.engine = 'browser'; } catch (_) {}
     const spoke = await browserSpeak(clean, r, alive);
+    doneHold();
     if (!spoke && alive()) {
       // 🚨 성우 음성·브라우저 음성 모두 실패 — 관제탑 「사용자 실시간 막힘」에 신고
       try { if (typeof window !== 'undefined' && typeof window.bmnReportUserBlock === 'function') window.bmnReportUserBlock({ action: 'voice', code: 'tts-failed', message: '음성 재생 실패(성우+브라우저 모두)' }); } catch (_) {}

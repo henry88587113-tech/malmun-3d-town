@@ -15,15 +15,17 @@ import { toast, copyText, siteBase } from '../core/ui.js';
 import * as sfx from '../core/sfx.js';
 import { neuralSpeak, stopNeural, cleanForSpeech } from '../core/neural-tts.js';
 import { AI_TUTOR_URL } from '../core/ai-command.js';
+import * as bgm from '../core/bgm.js?v=20261228-bgm1';
+import { initialSuggestions, pickSuggestions } from '../core/speak-suggest.js?v=20261228-bgm1';
 import {
   loadSpeakHistory, saveSpeakHistory, recordSpeakTurn, currentStreak,
   loadSpeakRate, saveSpeakRate, loadSpeakLang, saveSpeakLang,
   buildSpeakPrompt, parseTutorResult, correctionSentence, normText, rateLabel,
   parseLoopVerbIds, buildLoopPrompt, buildLoopOpeningAsk,
   SPEAK_RATES, SPEAK_DEFAULT_RATE,
-} from '../core/speak-core.js?v=20261226-gostop1';
-import { loopOpeningLocal } from '../data/loop-starters.js?v=20261226-gostop1';
-import { loadVerbsData } from './verbs.js?v=20261226-gostop1';
+} from '../core/speak-core.js?v=20261228-bgm1';
+import { loopOpeningLocal } from '../data/loop-starters.js?v=20261228-bgm1';
+import { loadVerbsData } from './verbs.js?v=20261228-bgm1';
 import {
   writeSpeakStats, getActiveClassroomContext, DEFAULT_RETURN_URL,
 } from '../core/classroom-bridge.js';
@@ -104,6 +106,13 @@ let ttsSeq = 0;
 let rec = null;        // SpeechRecognition
 let tutorCtrl = null;
 let tutorTicket = 0;
+let ttsRelease = null; // 🎵 BGM 덕킹 해제 함수 (현재 말하는 중 1개)
+
+function releaseTtsDuck() {
+  if (!ttsRelease) return;
+  const r = ttsRelease; ttsRelease = null;
+  try { r(); } catch (_) {}
+}
 
 function greeting(lang) {
   return lang === 'en'
@@ -129,6 +138,9 @@ function freshState(practiceLang) {
     loopWords: [],
     loopStarted: false,
     loopOpeningSource: '',
+    // 💬 '이렇게 말해 봐요' 보기 3개 — 매 턴 AI 질문·주제에 맞춰 새로 바뀜
+    suggest: initialSuggestions(lang),
+    suggestTurn: 0,
   };
 }
 
@@ -137,10 +149,11 @@ function stopTts() {
   ttsSeq += 1;
   try { stopNeural(); } catch (_) {}
   try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+  releaseTtsDuck();
 }
-function browserSpeakLang(clean, langTag, rate) {
+function browserSpeakLang(clean, langTag, rate, onDone) {
   try {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) { try { onDone && onDone(); } catch (_) {} return; }
     const voices = window.speechSynthesis.getVoices() || [];
     const re = langTag === 'ko-KR' ? /^ko([-_]|$)/i : /^en([-_]|$)/i;
     const v = voices.find((x) => re.test(x.lang) && /female|yuna|heami|sora|jenny|aria|zira|samantha/i.test(x.name)) || voices.find((x) => re.test(x.lang)) || null;
@@ -149,8 +162,14 @@ function browserSpeakLang(clean, langTag, rate) {
     if (v) u.voice = v;
     u.rate = Number(rate) || 1;
     u.pitch = 1.03;
+    let done = false;
+    const finish = () => { if (done) return; done = true; try { onDone && onDone(); } catch (_) {} };
+    u.onend = finish;
+    u.onerror = finish;
     window.speechSynthesis.speak(u);
-  } catch (_) {}
+    // 브라우저가 onend 를 안 주는 경우를 대비한 안전 종료 (BGM 덕킹 해제 보장)
+    setTimeout(finish, Math.min(14000, 1200 + (clean.length * 260) / Math.max(0.5, Number(rate) || 1)));
+  } catch (_) { try { onDone && onDone(); } catch (__) {} }
 }
 function speakText(text, { rate = S ? S.rate : SPEAK_DEFAULT_RATE, lang = S ? S.practiceLang : 'ko' } = {}) {
   const clean = cleanForSpeech(text);
@@ -161,14 +180,19 @@ function speakText(text, { rate = S ? S.rate : SPEAK_DEFAULT_RATE, lang = S ? S.
   try { window.__skLastTts = meta; } catch (_) {}
   try { stopNeural(); } catch (_) {}
   try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+  // 🎵 성우 TTS/듣기 재생 중에는 BGM 을 3.5% 로 부드럽게 낮춘다 (끝나면 복귀)
+  releaseTtsDuck();
+  const release = bgm.holdTts(Math.min(30000, 1500 + clean.length * 400));
+  ttsRelease = release;
+  const done = () => { if (ttsRelease === release) ttsRelease = null; release(); };
   (async () => {
     let result = 'failed';
     try {
       result = await neuralSpeak(clean, { lang: langTag, rate: meta.rate, onPlay: () => { if (my === ttsSeq) meta.engine = 'neural'; } });
     } catch (_) { result = 'failed'; }
-    if (my !== ttsSeq || result === 'cancelled' || result === 'neural' || result === 'empty') return;
+    if (my !== ttsSeq || result === 'cancelled' || result === 'neural' || result === 'empty') { done(); return; }
     meta.engine = 'browser';
-    browserSpeakLang(clean, langTag, meta.rate);
+    browserSpeakLang(clean, langTag, meta.rate, done);
   })();
 }
 
@@ -310,8 +334,27 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
   }
 
   function startersHtml() {
-    const list = STARTERS[S.practiceLang] || STARTERS.ko;
+    return `<span class="sk-starter-chips" id="sk-starter-chips" data-testid="sk-starter-chips">${chipButtonsHtml()}</span>`;
+  }
+  // 💬 '이렇게 말해 봐요' 보기 3개 — 매 턴 AI 질문·주제에 맞춰 새로 바뀜 (고정 3개 X)
+  function chipButtonsHtml() {
+    const list = (S && Array.isArray(S.suggest) && S.suggest.length) ? S.suggest : initialSuggestions(S ? S.practiceLang : 'ko');
     return list.map((s) => `<button type="button" class="sk-starter" data-text="${esc(s)}" data-testid="sk-starter">${esc(s)}</button>`).join('');
+  }
+  function refreshChips() {
+    const box = root.querySelector('#sk-starter-chips');
+    if (!box) return;
+    box.innerHTML = chipButtonsHtml();
+    const wrap = root.querySelector('#sk-starters');
+    if (wrap) wrap.dataset.turn = String((S && S.suggestTurn) || 0);
+  }
+  // AI가 보낸 chips 1순위 → AI 직전 문장 주제 키워드 폴백 → 방금 내가 말한 문장·직전 3개는 제외
+  function applySuggest(aiText, aiChips, said) {
+    if (!S) return;
+    const prev = Array.isArray(S.suggest) ? S.suggest : [];
+    S.suggestTurn = (S.suggestTurn || 0) + 1;
+    S.suggest = pickSuggestions({ aiText, aiChips, lang: S.practiceLang, said: said || '', prev, turn: S.suggestTurn });
+    refreshChips();
   }
 
   // ---------- 🔁 오늘 배운 동사 배너 (칩을 누르면 발음 듣기) ----------
@@ -360,12 +403,12 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
         }),
         signal: ctrl ? ctrl.signal : undefined,
       });
-      if (!res || !res.ok) return '';
+      if (!res || !res.ok) return { reply: '', suggestions: [] };
       const body = await res.json().catch(() => null);
       const r = parseTutorResult(body, '');
-      return r && r.reply ? r.reply : '';
+      return r && r.reply ? { reply: r.reply, suggestions: r.suggestions || [] } : { reply: '', suggestions: [] };
     } catch (_) {
-      return '';
+      return { reply: '', suggestions: [] };
     } finally {
       clearTimeout(timer);
       if (tutorCtrl === ctrl) tutorCtrl = null;
@@ -388,7 +431,8 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     S.loopWords = verbs.map((v) => v.ko).filter(Boolean);
     refreshLoopChips();
     let opening = '';
-    if (S.loopWords.length) opening = await fetchLoopOpening(S.loopWords);
+    let openingSug = [];
+    if (S.loopWords.length) { const op = await fetchLoopOpening(S.loopWords); opening = op.reply || ''; openingSug = op.suggestions || []; }
     if (dead || !S || ticket !== tutorTicket) return;
     S.loopOpeningSource = opening ? 'ai' : 'local';
     if (!opening) opening = loopOpeningLocal(verbs, { lang: S.practiceLang }) || greeting(S.practiceLang);
@@ -396,6 +440,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     if (pend) { pend.text = opening; pend.pending = false; pend.greeting = false; pend.loopOpening = true; }
     else S.messages.push({ who: 'ai', text: opening, lang: S.practiceLang, loopOpening: true });
     S.busy = false;
+    applySuggest(opening, openingSug, '');
     refreshChat();
     refreshStatus();
     speakText(opening, { rate: S.rate, lang: S.practiceLang });
@@ -468,7 +513,12 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     root.querySelector('#sk-mic')?.addEventListener('click', toggleMic);
     root.querySelector('#sk-send')?.addEventListener('click', () => { const inp = root.querySelector('#sk-input'); submitTurn(inp ? inp.value : ''); });
     root.querySelector('#sk-input')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitTurn(e.target.value); } });
-    root.querySelectorAll('.sk-starter').forEach((b) => b.addEventListener('click', () => submitTurn(b.dataset.text || '')));
+    root.querySelector('#sk-starters')?.addEventListener('click', (e) => {
+      const b = e.target.closest('.sk-starter');
+      if (!b) return;
+      try { sfx.sfxTap(); } catch (_) {}
+      submitTurn(b.dataset.text || '');
+    });
     root.querySelector('#sk-share-top')?.addEventListener('click', onShare);
     root.querySelector('#sk-share-bottom')?.addEventListener('click', onShare);
     bindLoopChips();
@@ -495,6 +545,8 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
       submit: (text) => submitTurn(text),
       setRate: (r) => setRate(r),
       setLang: (l) => setPracticeLang(l),
+      suggest: () => (S ? S.suggest.slice() : []),
+      suggestTurn: () => (S ? (S.suggestTurn || 0) : 0),
       loop: () => (S ? { ids: S.loopIds || [], words: S.loopWords || [], verbs: (S.loopVerbs || []).map((v) => v.id), source: S.loopOpeningSource || '' } : null),
       shareUrl: () => `${siteBase()}?from=share#/speak`,
     };
@@ -510,6 +562,8 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     if (tutorCtrl) { try { tutorCtrl.abort(); } catch (_) {} tutorCtrl = null; }
     S.practiceLang = saveSpeakLang(next);
     S.messages = [{ who: 'ai', text: greeting(next), greeting: true, lang: next }];
+    S.suggest = initialSuggestions(next);
+    S.suggestTurn = 0;
     S.busy = false;
     S.error = '';
     try { sfx.sfxTap(); } catch (_) {}
@@ -591,12 +645,15 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
       userMsg.failed = true;
       S.messages.push({ who: 'ai', text: tx('fail'), error: true, lang });
       S.error = tx('fail');
+      applySuggest(tx('fail'), null, said);
       refreshChat();
       refreshStatus();
       return;
     }
     const r = out.result;
     S.messages.push({ who: 'ai', text: r.reply, natural: r.natural, tip: r.tip, issues: r.issues, lang });
+    // 💬 방금 AI 질문·주제에 맞춰 '이렇게 말해 봐요' 보기 3개를 새로 고른다 (AI chips → 키워드 폴백)
+    applySuggest(`${r.reply || ''} ${r.nextQuestion || ''}`.trim(), r.suggestions, said);
     // 📈 말하기 성장 이력 적립 (mm3d_speak_history_v1) + 교실 브리지(kcf.shadow_practice.v1.speakStats)
     const rec = recordSpeakTurn(loadSpeakHistory(), { said, natural: r.natural, tip: r.tip, lang, at: new Date() });
     saveSpeakHistory(rec.history);
@@ -621,6 +678,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     rec = null;
     if (r) { try { r.onresult = null; r.onerror = null; r.onend = null; r.abort && r.abort(); } catch (_) {} }
     if (S) { S.listening = false; S.interim = ''; S.micFinal = ''; }
+    bgm.setMicActive(false); // 🎵 마이크 끝 → BGM 복귀
   }
 
   function toggleMic() {
@@ -661,6 +719,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
       const code = (ev && ev.error) || '';
       if (code === 'not-allowed' || code === 'service-not-allowed') toast(tx('micDenied'), 3600);
       else if (code !== 'aborted' && code !== 'no-speech') toast(tx('micError'), 2400);
+      bgm.setMicActive(false);
     };
     r.onend = () => {
       if (rec === r) rec = null;
@@ -669,12 +728,14 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
       S.listening = false;
       S.interim = '';
       S.micFinal = '';
+      bgm.setMicActive(false); // 🎵 마이크 끝 → BGM 복귀
       refreshStatus();
       if (txt && !dead) submitTurn(txt);
     };
     S.listening = true;
     S.interim = '';
-    try { r.start(); } catch (_) { rec = null; S.listening = false; toast(tx('micError'), 2400); }
+    bgm.setMicActive(true); // 🎵 마이크 음성 인식 중 → BGM 0% (에코·오인식 방지)
+    try { r.start(); } catch (_) { rec = null; S.listening = false; bgm.setMicActive(false); toast(tx('micError'), 2400); }
     refreshStatus();
   }
 
@@ -700,6 +761,7 @@ export function mountSpeak(root, { rerender, query = {} } = {}) {
     if (tutorCtrl) { try { tutorCtrl.abort(); } catch (_) {} tutorCtrl = null; }
     cancelMic();
     stopTts();
+    releaseTtsDuck();
     // 다른 화면으로 나갔을 때만 세션 초기화 (같은 화면 언어 전환 재렌더는 유지)
     setTimeout(() => {
       try { if (!String(location.hash || '').startsWith('#/speak')) S = null; } catch (_) {}

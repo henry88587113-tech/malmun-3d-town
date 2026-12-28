@@ -1,35 +1,36 @@
 // 말문클릭 3D 한국어 타운 — 앱 라우터 (#/ , #/create, #/admin, #/play/:code, #/play?theme=conv|hospital|subway, #/tidy)
-import { mountHome } from './screens/home.js?v=20261228-tidy3';
-import { mountMore } from './screens/more.js?v=20261226-zones1';
-import { mountCreate } from './screens/create.js?v=20261226-gostop1';
+import { mountHome } from './screens/home.js?v=20261228-bgm1';
+import { mountMore } from './screens/more.js?v=20261228-bgm1';
+import { mountCreate } from './screens/create.js?v=20261228-bgm1';
 import { mountAdmin } from './screens/admin.js';
-import { mountPlay } from './screens/play.js?v=20261226-zones1';
-import { mountQuizOnly } from './screens/quizonly.js?v=20261226-gostop1';
-import { mountVerbs } from './screens/verbs.js?v=20261226-gostop1';
-import { mountSalon } from './screens/salon.js?v=20261226-gostop1';
-import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261226-gostop1';
-import { mountRestaurant } from './screens/restaurant.js?v=20261226-gostop1';
-import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261226-gostop1';
-import { mountAirport } from './screens/airport.js?v=20261226-gostop1';
-import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261226-gostop1';
-import { mountTwentyQ } from './screens/twentyq.js?v=20261226-gostop1';
-import { mountSpeak } from './screens/speak.js?v=20261226-gostop1';
-import { mountTopik } from './screens/topik.js?v=20261226-gostop1';
-import { mountTopikBroadcast } from './screens/topik-broadcast.js?v=20261226-gostop1';
-import { mountScramble } from './screens/scramble.js?v=20261226-gostop1';
+import { mountPlay } from './screens/play.js?v=20261228-bgm1';
+import { mountQuizOnly } from './screens/quizonly.js?v=20261228-bgm1';
+import { mountVerbs } from './screens/verbs.js?v=20261228-bgm1';
+import { mountSalon } from './screens/salon.js?v=20261228-bgm1';
+import { mountSalonBroadcast } from './screens/salon-broadcast.js?v=20261228-bgm1';
+import { mountRestaurant } from './screens/restaurant.js?v=20261228-bgm1';
+import { mountRestaurantBroadcast } from './screens/restaurant-broadcast.js?v=20261228-bgm1';
+import { mountAirport } from './screens/airport.js?v=20261228-bgm1';
+import { mountAirportBroadcast } from './screens/airport-broadcast.js?v=20261228-bgm1';
+import { mountTwentyQ } from './screens/twentyq.js?v=20261228-bgm1';
+import { mountSpeak } from './screens/speak.js?v=20261228-bgm1';
+import { mountTopik } from './screens/topik.js?v=20261228-bgm1';
+import { mountTopikBroadcast } from './screens/topik-broadcast.js?v=20261228-bgm1';
+import { mountScramble } from './screens/scramble.js?v=20261228-bgm1';
 // 🎮 2026-12-26 — 새 게임 공간 5곳 (#/studio · #/classroom · #/arcade · #/gallery · #/talk · #/escape)
-import { mountZone } from './screens/zone.js?v=20261226-zones1';
-import { mountEscape } from './screens/escape.js?v=20261226-zones1';
+import { mountZone } from './screens/zone.js?v=20261228-bgm1';
+import { mountEscape } from './screens/escape.js?v=20261228-bgm1';
 // 🧹 2026-12-28 — 싹 정리 단어 퍼즐 (#/tidy) · 11방 30세트 360장 · 성우 음성 · 쉬움/도전 60초 타이머
-import { mountTidy } from './screens/tidy.js?v=20261228-tidy3';
+import { mountTidy } from './screens/tidy.js?v=20261228-bgm1';
 import { closeModal } from './core/ui.js';
-import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261226-gostop1';
+import { captureRef, getRef as readRefTag } from './core/ref-tag.js?v=20261228-bgm1';
 import { getLang, t, esc } from './core/i18n.js';
 import { initPwa } from './core/pwa.js';
 import { isWebGLError, reportWebGLError, showWebGLFallback } from './core/webgl-fallback.js';
-import { normalizePlace } from './data/places.js?v=20261226-zones1';
+import { normalizePlace } from './data/places.js?v=20261228-bgm1';
 import * as store from './core/store.js';
-import * as tutorial from './core/tutorial-overlay.js?v=20261226-gostop1';
+import * as tutorial from './core/tutorial-overlay.js?v=20261228-bgm1';
+import * as bgm from './core/bgm.js?v=20261228-bgm1';
 import { buildClassroomContext, saveClassroomContext } from './core/classroom-bridge.js';
 
 const root = document.getElementById('app');
@@ -88,6 +89,10 @@ function render() {
   const route = parseHash();
   current = route;
   window.__mmRoute = route.name;
+  // 🎵 배경음악 분위기: 방탈출 3D(#/escape)는 라이트 미스터리, 나머지(카페·마을·싹 정리 등)는 밝은 캐주얼 루프
+  //    + 새 화면의 상단 바에 🎵/🔇 토글을 다시 붙인다
+  try { bgm.setMood(route.name === 'escape' ? 'mystery' : 'bright'); } catch (_) {}
+  setTimeout(() => { try { bgm.syncToggle(); } catch (_) {} }, 0);
   const rerender = () => render();
   let fallbackRoom = null;
 
@@ -289,6 +294,9 @@ window.addEventListener('DOMContentLoaded', () => {});
 })();
 
 render();
+
+// 🎵 2026-12-28: ₩0 Web Audio 절차적 배경음악 + TTS 덕킹 + 마이크 음소거 + 상단 바 🎵/🔇 토글 (localStorage mm3d_bgm_v1)
+try { bgm.initBgm({ storageKey: 'mm3d_bgm_v1' }); } catch (e) { console.warn('[bgm]', e && e.message); }
 
 // 🏷️ 유입 꼬리표(?from= · ?ref=) 90일 기억 — 선택 기능 · 아주 가볍고 안전 (네트워크 전송 없음)
 try { captureRef(); } catch (_) {}
