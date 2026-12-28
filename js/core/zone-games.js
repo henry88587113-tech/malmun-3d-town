@@ -13,7 +13,7 @@ export const levelKey = (level) => LEVEL_INDEX[level] || 'beginner';
 let bankPromise = null;
 export function loadZoneBank() {
   if (!bankPromise) {
-    bankPromise = fetch(new URL('../data/zone-bank.json?v=20261228-wave2b', import.meta.url).href)
+    bankPromise = fetch(new URL('../data/zone-bank.json?v=20261228-roulette1', import.meta.url).href)
       .then((r) => { if (!r.ok) throw new Error('zone-bank ' + r.status); return r.json(); })
       .then((b) => validateBank(b));
   }

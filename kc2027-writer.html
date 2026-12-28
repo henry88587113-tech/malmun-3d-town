@@ -12,8 +12,9 @@
        identitytoolkit 익명 토큰(signUp)이 403 → Firestore 에 직접 쓸 수 없다.
      · github.io(이 페이지 · 허용 referrer)에서 대신 쓴다. 우리 도메인(malmoonclick.com · younggo.kr)에서 온
        postMessage 만 처리 · 돌려주는 건 ok 불리언뿐(개인정보 응답 없음).
-     · 허용 필드: research_consent · research_consent_at · research_consent_version · placement · level_tests · updated_at
-       level_tests 는 단계(pre/mid4/mid8/post12) 별로 병합(다른 단계 결과는 보존). -->
+     · 허용 필드: research_consent · research_consent_at · research_consent_version · placement · level_tests · hangul_stamps · updated_at
+       level_tests 는 단계(pre/mid4/mid8/post12) 별로 병합(다른 단계 결과는 보존).
+       hangul_stamps(2026-12-28 · ⭐ 한글 소리 룰렛 140칸 마스터 도장)는 음절 키별로 병합 — 같은 음절은 먼저 익힌(더 이른) 시각을 남긴다. -->
 <script type="module">
 const FB = { projectId: 'playon-academy', apiKey: 'AIzaSyC9HzfiqS21HlJfK31lkr7YpIV4HLUTMqQ' };
 const ALLOW = new Set([
@@ -23,7 +24,7 @@ const ALLOW = new Set([
   'https://henry88587113-tech.github.io',
 ]);
 const KEY_RE = /^(e_[0-9a-f]{32}|c_[a-z0-9][a-z0-9_-]{1,19})$/i;
-const ALLOWED = ['research_consent', 'research_consent_at', 'research_consent_version', 'placement', 'level_tests', 'updated_at'];
+const ALLOWED = ['research_consent', 'research_consent_at', 'research_consent_version', 'placement', 'level_tests', 'hangul_stamps', 'updated_at'];
 const STAGES = ['pre', 'mid4', 'mid8', 'post12'];
 const docName = (p) => `projects/${FB.projectId}/databases/(default)/documents/${p}`;
 const TOKEN_KEY = 'kc2027_writer_token_v1';
@@ -99,6 +100,27 @@ async function readDoc(key) {
   }
   return null;
 }
+const SYL_RE = /^[\uAC00-\uD7A3]$/;
+function sanitizeStamps(v) {
+  const out = {};
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+  const keys = Object.keys(v);
+  for (let i = 0; i < keys.length && i < 140; i += 1) {
+    const k = keys[i];
+    if (!SYL_RE.test(k)) continue;
+    const at = v[k];
+    out[k] = (typeof at === 'string' && at.length > 0 && at.length <= 40) ? at : new Date().toISOString();
+  }
+  return out;
+}
+function mergeStamps(cur, inc) {
+  const out = sanitizeStamps(cur);
+  const add = sanitizeStamps(inc);
+  for (const k of Object.keys(add)) {
+    if (!out[k] || String(add[k]) < String(out[k])) out[k] = add[k];
+  }
+  return out;
+}
 function sanitize(fields) {
   const out = {};
   if (!fields || typeof fields !== 'object') return out;
@@ -122,6 +144,9 @@ function sanitize(fields) {
       };
     } else if (k === 'research_consent') {
       out.research_consent = v === true;
+    } else if (k === 'hangul_stamps') {
+      const hs = sanitizeStamps(v);
+      if (Object.keys(hs).length) out.hangul_stamps = hs;
     } else {
       out[k] = String(v == null ? '' : v);
     }
@@ -150,6 +175,7 @@ async function applyPatch(key, fields) {
     const cur = rd.doc || {};
     const next = { ...clean };
     if (clean.level_tests) next.level_tests = { ...(cur.level_tests || {}), ...clean.level_tests };
+    if (clean.hangul_stamps) next.hangul_stamps = mergeStamps(cur.hangul_stamps, clean.hangul_stamps);
     next.updated_at = new Date().toISOString();
     const fsFields = {};
     for (const [k, v] of Object.entries(next)) fsFields[k] = toFs(v);

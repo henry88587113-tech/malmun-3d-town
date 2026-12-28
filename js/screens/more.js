@@ -3,8 +3,9 @@
 // · 카드 문구는 7개국어 사전(js/data/i18n-dict.js)의 more.* 키를 씁니다.
 import { t, esc } from '../core/i18n.js';
 import { header, bindHeader, footer, bindSource } from './common.js';
-import { PLACES } from '../data/places.js?v=20261228-wave2b';
-import { zt } from '../data/zone-i18n.js?v=20261228-wave2b';
+import { PLACES } from '../data/places.js?v=20261228-roulette1';
+import { zt } from '../data/zone-i18n.js?v=20261228-roulette1';
+import { openRoulette } from '../core/roulette-overlay.js?v=20261228-roulette1';
 
 // 🎮 2026-12-26 — 말문 월드 안 새 게임 공간 5곳 + ☕ 카페 토크 테이블 (1탭 직행)
 function zoneCard(p) {
@@ -36,6 +37,22 @@ function talkCard() {
         <div class="more-foot"><span>${esc(zt('talk.modeChain'))}</span><b>${esc(t('home.enter'))}</b></div>
       </div>
     </a>`;
+}
+
+function rouletteCard() {
+  return `
+    <button type="button" class="more-card" data-roulette data-testid="more-roulette" data-game="hangul-roulette">
+      <div class="more-thumb" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe)">
+        <span class="chip live">${esc(t('home.live'))}</span>
+        <span class="more-emoji" aria-hidden="true">🎡</span>
+      </div>
+      <div class="more-body">
+        <span class="more-tag">${esc(t('more.rouletteTag'))}</span>
+        <h3>${esc(t('home.rouletteTitle'))}</h3>
+        <p>${esc(t('home.rouletteDesc'))}</p>
+        <div class="more-foot"><span>${esc(t('more.rouletteFoot'))}</span><b>${esc(t('home.enter'))}</b></div>
+      </div>
+    </button>`;
 }
 
 export const MORE_GAMES = [
@@ -94,6 +111,7 @@ export function mountMore(root, { rerender } = {}) {
     <section class="section" data-testid="more-new-zones">
       <div class="sec-head"><div><h2>${esc(t('more.newTitle'))}</h2></div></div>
       <div class="more-grid">
+        ${rouletteCard()}
         ${PLACES.filter((p) => p.newZone).map(zoneCard).join('')}
         ${talkCard()}
       </div>
@@ -108,4 +126,5 @@ export function mountMore(root, { rerender } = {}) {
 
   bindHeader(root, { rerender });
   bindSource(root);
+  root.querySelectorAll('[data-roulette]').forEach((b) => b.addEventListener('click', () => { try { openRoulette(); } catch (_) {} }));
 }

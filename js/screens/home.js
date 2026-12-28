@@ -8,9 +8,10 @@ import { openModal, closeModal, copyText, toast, siteBase } from '../core/ui.js'
 import { wadizBannerHtml } from '../core/wadiz-banner.js';
 import { pick } from '../core/i18n.js';
 import * as store from '../core/store.js';
-import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261228-wave2b';
-import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261228-wave2b';
-import { openLingo } from '../core/lingo-overlay.js?v=20261228-wave2b';
+import { readHabit, readLevel, streakInfo, dayStr } from '../core/verbs-habit.js?v=20261228-roulette1';
+import { TIDY_CONF, TIDY_TOTAL_SETS } from '../data/tidy-data.js?v=20261228-roulette1';
+import { openLingo } from '../core/lingo-overlay.js?v=20261228-roulette1';
+import { openRoulette } from '../core/roulette-overlay.js?v=20261228-roulette1';
 
 const HOME_LEVEL_KEY = { 1: 'vb.level1Title', 2: 'vb.level2Title', 3: 'vb.level3Title' };
 
@@ -51,6 +52,22 @@ export function mountHome(root, { rerender }) {
     </section>
 
     ${wadizBannerHtml({ testid: 'wadiz-banner-home', cls: 'wadiz-home' })}
+
+    <section class="rlt-entry" data-testid="roulette-entry-section">
+      <div class="rlt-entry-glow" aria-hidden="true"></div>
+      <span class="rlt-entry-emoji" aria-hidden="true">🎡</span>
+      <div class="rlt-entry-text">
+        <span class="rlt-entry-badge" data-testid="roulette-new-badge">${esc(t('home.rouletteBadge'))}</span>
+        <h2>${esc(t('home.rouletteTitle'))}</h2>
+        <p>${esc(t('home.rouletteDesc'))}</p>
+        <div class="rlt-entry-meta">
+          <span aria-hidden="true">🔊 → 🎯 → 🎤</span>
+          <span>${esc(t('home.rouletteMeta'))}</span>
+          <span id="home-roulette-progress" data-testid="roulette-home-progress"></span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-amber btn-big rlt-entry-cta" id="home-roulette" data-testid="roulette-entry-btn">${esc(t('home.rouletteCta'))}</button>
+    </section>
 
     <section class="verb-entry td-entry" data-testid="tidy-entry-section">
       <div class="verb-entry-glow" aria-hidden="true"></div>
@@ -215,6 +232,14 @@ export function mountHome(root, { rerender }) {
 
   root.querySelector('#home-start').addEventListener('click', () => startDemo(level));
   root.querySelectorAll('[data-lingo]').forEach((b) => b.addEventListener('click', () => { try { openLingo(b.dataset.lingo); } catch (_) {} }));
+  root.querySelector('#home-roulette').addEventListener('click', () => { try { openRoulette(); } catch (_) {} });
+  // ⭐ 140칸 도장 진행 — 있으면 입구 카드에 🏆 n/140 배지
+  try {
+    const hsRaw = JSON.parse(localStorage.getItem('hangul_roulette_stamps_v1') || '{}') || {};
+    const hn = Object.keys(hsRaw).filter((k) => /^[가-힣]$/.test(k)).length;
+    const hpel = root.querySelector('#home-roulette-progress');
+    if (hpel && hn > 0) hpel.textContent = t('home.rouletteDone', { n: Math.min(hn, 140) });
+  } catch (_) {}
   root.querySelector('#home-quiz').addEventListener('click', () => { location.hash = `#/quiz?level=${level}`; });
   root.querySelector('#home-how').addEventListener('click', openHowTo);
 

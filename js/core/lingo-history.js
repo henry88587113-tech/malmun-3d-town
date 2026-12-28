@@ -404,6 +404,72 @@ async function flushPending() {
     return { ok: true, flushed };
   } catch (e) { return { ok: false, flushed: 0 }; }
 }
+/* ───────────── ⭐ 한글 소리 룰렛 140칸 마스터 도장 (2026-12-28 · student_history.hangul_stamps) ───────────── */
+const HANGUL_STAMPS_LS = 'hangul_roulette_stamps_v1';
+const SYL_RE = /^[\uAC00-\uD7A3]$/;
+
+function sanitizeHangulStamps(v) {
+  const out = {};
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+  const keys = Object.keys(v);
+  for (let i = 0; i < keys.length && i < 140; i += 1) {
+    const k = keys[i];
+    if (!SYL_RE.test(k)) continue;
+    const at = v[k];
+    out[k] = (typeof at === 'string' && at.length > 0 && at.length <= 40) ? at : new Date().toISOString();
+  }
+  return out;
+}
+function mergeHangulStamps(cur, inc) {
+  const out = sanitizeHangulStamps(cur);
+  const add = sanitizeHangulStamps(inc);
+  for (const k of Object.keys(add)) {
+    if (!out[k] || String(add[k]) < String(out[k])) out[k] = add[k];
+  }
+  return out;
+}
+function readLocalHangulStamps() {
+  try { return sanitizeHangulStamps(JSON.parse(localStorage.getItem(HANGUL_STAMPS_LS) || '{}')); } catch (e) { return {}; }
+}
+
+/** 이 기기(localStorage · 같은 출처라 게임 HTML 과 공유)의 도장 맵 */
+export function getLocalHangulStamps() { return readLocalHangulStamps(); }
+
+/** student_history/{key}.hangul_stamps 읽기 — 없거나 실패하면 {} */
+export async function readHangulStamps(key) {
+  try {
+    const k = key || getStudentKey();
+    if (!k) return {};
+    const doc = await fsFetchOne(`${COLLECTION}/${k}`);
+    if (!doc) return {};
+    return sanitizeHangulStamps(docToObject(doc).hangul_stamps);
+  } catch (e) { return {}; }
+}
+
+/**
+ * 도장 맵을 student_history/{key}.hangul_stamps 에 병합 저장 (github.io 직접 commit · 절대 throw 하지 않는다)
+ * @param {object} stamps { "가": "2026-12-28T…", … }
+ * @param {object} [opts] { key }
+ */
+export async function saveHangulStamps(stamps, opts = {}) {
+  try {
+    const clean = sanitizeHangulStamps(stamps);
+    if (!Object.keys(clean).length) return { ok: false, skipped: true };
+    connectKeyFromAuth();
+    const key = opts.key || getStudentKey();
+    if (!key) return { ok: false, noKey: true };
+    const res = await fsUpdateDoc(`${COLLECTION}/${key}`, (cur) => ({
+      key,
+      v: 1,
+      hangul_stamps: mergeHangulStamps(cur && cur.hangul_stamps, clean),
+      updated_at: new Date().toISOString(),
+    }), ['key', 'v', 'hangul_stamps', 'updated_at'], 3);
+    return { ok: !!res.ok, count: Object.keys(clean).length };
+  } catch (e) {
+    return { ok: false, error: String((e && e.message) || e) };
+  }
+}
+
 export { recordUnifiedSession, flushPending, readStudent, emailToKey, getStudentKey, getKeyInfo, setKeyFromEmail };
 
 
