@@ -93,7 +93,7 @@ for (const rect of [{ left: 8, top: 700, width: 350, height: 56 }, { left: 8, to
   if (p.arrow.left < 4 || p.arrow.top < 4 || p.arrow.left + p.arrow.size > vp.width - 4 + 0.01 || p.arrow.top + p.arrow.size > vp.height - 4 + 0.01) placeOk = false;
 }
 check('⑦ 스포트라이트·말풍선·화살표가 화면 밖으로 안 나감', placeOk);
-check('⑧ sw.js VERSION = malmun3d-v53-2026-12-29-cafefix1', sw.includes("'malmun3d-v53-2026-12-29-cafefix1'") && sw.includes("const V = '20261229-cafefix1'"));
+check('⑧ sw.js VERSION = malmun3d-v54-2026-12-29-roulettecourse1', sw.includes("'malmun3d-v54-2026-12-29-roulettecourse1'") && sw.includes("const V = '20261229-roulettecourse1'"));
 check('⑧ sw.js CORE 에 tutorial-overlay.js', sw.includes('tutorial-overlay.js'));
 console.log(`\nTUTORIAL AUDIT 말문클릭 3D 타운: PASS ${pass} · FAIL ${fail}`);
 if (fail) process.exit(1);

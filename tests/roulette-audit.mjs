@@ -4,7 +4,7 @@
 //  · 오버레이 모듈(닫기 → 3D 복귀 · 3D BGM 정지/복원 · postMessage 출처 확인)
 //  · ⭐ 140칸 도장 — localStorage(hangul_roulette_stamps_v1) + student_history.hangul_stamps 병합 저장
 //  · 통합 학생 이력(student_history · site malmun · game hangul_roulette) 합산
-//  · i18n 7개국어 · SW malmun3d-v53-2026-12-29-cafefix1 + CORE 등록
+//  · i18n 7개국어 · SW malmun3d-v54-2026-12-29-roulettecourse1 + CORE 등록
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,8 +68,8 @@ for (const k of ['home.rouletteBadge', 'home.rouletteTitle', 'home.rouletteDesc'
 }
 const enRow = (k) => DICT[k][1];
 check('⑥ EN 문구 한글 누출 0 (home.rouletteTitle · home.rouletteCta · rl.toast)', !/[가-힣]/.test(enRow('home.rouletteTitle')) && !/[가-힣]/.test(enRow('home.rouletteCta')) && !/[가-힣]/.test(enRow('rl.toast')) && !/[가-힣]/.test(enRow('zone.roulette')));
-check('⑥ SW VERSION malmun3d-v53-2026-12-29-cafefix1 + 룰렛 CORE 등록', SW.includes("'malmun3d-v53-2026-12-29-cafefix1'") && SW.includes('const V = \'20261229-cafefix1\'') && SW.includes('roulette-overlay.js') && SW.includes('./games/hangul-roulette.html'));
-check('⑥ index.html 새 버전 태그 ?v=20261229-cafefix1', HTML.includes('style.css?v=20261229-cafefix1') && HTML.includes('app.js?v=20261229-cafefix1'));
+check('⑥ SW VERSION malmun3d-v54-2026-12-29-roulettecourse1 + 룰렛 CORE 등록', SW.includes("'malmun3d-v54-2026-12-29-roulettecourse1'") && SW.includes('const V = \'20261229-roulettecourse1\'') && SW.includes('roulette-overlay.js') && SW.includes('./games/hangul-roulette.html'));
+check('⑥ index.html 새 버전 태그 ?v=20261229-roulettecourse1', HTML.includes('style.css?v=20261229-roulettecourse1') && HTML.includes('app.js?v=20261229-roulettecourse1'));
 check('⑥ 기존 기능 보존 (BGM 덕킹 · 링고 오버레이 · 싹 정리 · #/speak)', exists('js/core/bgm.js') && exists('js/core/lingo-overlay.js') && exists('js/screens/tidy.js') && exists('js/screens/speak.js') && read('js/core/lingo-overlay.js').includes('openLingo'));
 
 console.log(`🎡 ROULETTE 3D AUDIT (malmun): PASS ${pass} · FAIL ${fails.length}`);

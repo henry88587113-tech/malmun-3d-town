@@ -107,12 +107,12 @@ const appSrc = read('js/app.js');
 for (const r of ['studio', 'classroom', 'arcade', 'gallery', 'talk']) check('④ app.js 라우트 #/' + r, appSrc.includes('(studio|classroom|arcade|gallery|talk)') && appSrc.includes('mountZone'));
 check('④ app.js 라우트 #/escape', /\\\/escape/.test(appSrc) && appSrc.includes("route.name === 'escape'") && appSrc.includes('mountEscape'));
 const sw = read('sw.js');
-check('④ sw.js VERSION malmun3d-v53-2026-12-29-cafefix1', sw.includes("'malmun3d-v53-2026-12-29-cafefix1'") && sw.includes("const V = '20261229-cafefix1'"));
+check('④ sw.js VERSION malmun3d-v54-2026-12-29-roulettecourse1', sw.includes("'malmun3d-v54-2026-12-29-roulettecourse1'") && sw.includes("const V = '20261229-roulettecourse1'"));
 for (const f of ['screens/zone.js', 'screens/escape.js', 'three/zone-rooms.js', 'three/escape.js', 'core/zone-stage.js', 'core/zone-games.js', 'core/howto-card.js', 'data/zone-data.js', 'data/zone-i18n.js', 'data/escape-data.js', 'data/zone-bank.json', 'data/escape-bank.json']) {
   check('④ sw.js CORE 에 ' + f, sw.includes(f));
 }
 const html = read('index.html');
-check('④ index.html style/app zones1', html.includes('style.css?v=20261229-cafefix1') && html.includes('app.js?v=20261229-cafefix1'));
+check('④ index.html style/app zones1', html.includes('style.css?v=20261229-roulettecourse1') && html.includes('app.js?v=20261229-roulettecourse1'));
 check('④ 홈: 새 게임 공간 5곳 섹션', read('js/screens/home.js').includes('new-zones-section') && read('js/screens/home.js').includes('cafe-talk-badge'));
 check('④ #/more: 새 공간 목록', read('js/screens/more.js').includes('more-new-zones'));
 check('④ 카페 상단 토크 테이블 버튼', read('js/screens/play.js').includes('play-talk-btn') && read('js/three/cafe.js').includes('토크 테이블'));

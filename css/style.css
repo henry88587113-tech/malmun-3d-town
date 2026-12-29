@@ -715,7 +715,7 @@ table.data tr:hover td { background: #fffaf2; }
   .more-grid { grid-template-columns: 1fr; gap: 12px; }
 }
 
-/* ---------- 20261220-more4 → 20261229-cafefix1: 목표 앞 [👆 클릭하세요] — 중앙 시야 가림 제거 ----------
+/* ---------- 20261220-more4 → 20261229-roulettecourse1: 목표 앞 [👆 클릭하세요] — 중앙 시야 가림 제거 ----------
    모서리의 작은 칩(약 28px) · 3초 뒤 자동 페이드(.is-faded · 탭하면 즉시 페이드) · 3D 중앙/아바타는 절대 가리지 않음
    · 데스크톱(≥981): 3D 스테이지 왼쪽 아래·패널 오른쪽 옆 · 모바일(≤980): 3D 스테이지 왼쪽 위 모서리(고정 음성바·이동패드·조준 위젯과 안 겹침) */
 .near-cta { position: absolute; left: 380px; bottom: 14px; z-index: 12; display: inline-flex; flex-direction: row; align-items: center; gap: 5px; border: 2px solid #ffffff; border-radius: 999px; padding: 4px 12px; min-height: 28px; background: rgba(255, 224, 102, .95); color: #5a3000; font-weight: 900; box-shadow: 0 3px 10px rgba(120, 70, 0, .32); white-space: nowrap; max-width: 46vw; overflow: hidden; cursor: pointer; transition: opacity .45s ease, transform .45s ease; }
@@ -731,7 +731,7 @@ table.data tr:hover td { background: #fffaf2; }
   .near-cta.is-faded { transform: translateY(-6px); }
 }
 
-/* ---------- 20261229-cafefix1: 상단 바 🎵/🔇 배경음악 토글 + 이렇게 말해 봐요 동적 보기 컨테이너 ---------- */
+/* ---------- 20261229-roulettecourse1: 상단 바 🎵/🔇 배경음악 토글 + 이렇게 말해 봐요 동적 보기 컨테이너 ---------- */
 .bgm-toggle { flex: 0 0 auto; width: 36px; height: 36px; min-width: 36px; padding: 0; border-radius: 999px; border: 1.5px solid rgba(150, 110, 70, .35); background: #fff8ee; color: #5a3418; font-size: 17px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; box-shadow: 0 2px 6px rgba(90, 52, 24, .12); }
 .bgm-toggle:hover { background: #fff1dd; }
 .bgm-toggle.off { opacity: .72; background: #f3ece4; }
@@ -2344,7 +2344,7 @@ body.sc-in-play .topbar { position: static; }
 .sal-c-cert::before { content: ''; display: block; width: 46px; height: 3px; margin: 0 auto 8px; border-radius: 2px; background: linear-gradient(90deg, #2f7fd0, #9fd3f2); }
 @media (prefers-reduced-motion: reduce) { .sal-btn-glow { animation: none; } }
 
-/* ================= 🎮 20261229-cafefix1: 새 게임 공간 5곳 · 게임 13종 · 방탈출 3D · '어떻게 하는지' 첫 안내 카드 ================= */
+/* ================= 🎮 20261229-roulettecourse1: 새 게임 공간 5곳 · 게임 13종 · 방탈출 3D · '어떻게 하는지' 첫 안내 카드 ================= */
 /* ---- 홈: 새 게임 공간 5곳 섹션 ---- */
 .new-zones-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .new-zones-grid .place-card.live { grid-column: auto; min-height: 240px; }
