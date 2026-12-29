@@ -192,7 +192,7 @@ export function planRoute(from, target, obstacles = [], bounds = null) {
   return out;
 }
 
-export function createActionRunner({ avatar, engine, spots = [], obstacles = [], bounds = { minX: -7, maxX: 7, minZ: -5.5, maxZ: 5.5 }, onBubble = () => {}, onSpeak = () => {}, onStep = () => {}, speed = 2.05 }) {
+export function createActionRunner({ avatar, engine, spots = [], obstacles = [], bounds = { minX: -7, maxX: 7, minZ: -5.5, maxZ: 5.5 }, onBubble = () => {}, onSpeak = () => {}, onStep = () => {}, onSeat = () => {}, onStand = () => {}, speed = 2.05 }) {
   const byId = new Map(spots.map((s) => [s.id, s]));
   const st = {
     token: 0, busy: false, stepIndex: -1, total: 0, current: null, lastSteps: [],
@@ -413,6 +413,7 @@ export function createActionRunner({ avatar, engine, spots = [], obstacles = [],
       st.lastSeat = seat; st.lastSeatId = seat.id;
       // 4) 정확한 좌판 높이로 앉기 (바닥 무릎 꿇기 없음!)
       await sitPose(seat.seatY ?? 0.485);
+      if (my === st.token) { try { onSeat(seat); } catch (_) {} }
       return;
     }
     if (type === 'stand') {
@@ -487,6 +488,7 @@ export function createActionRunner({ avatar, engine, spots = [], obstacles = [],
           await glideTo(appr.x, appr.z, my, 0.4, { faceYaw: seat.faceYaw ?? 0 });
         }
       }
+      try { onStand(); } catch (_) {}
     } else {
       await playAnim('stand', { dur: 1.0 });
     }

@@ -138,8 +138,10 @@ export function buildCafe(scene, { tex }) {
     st.position.set(x, 1.05, z); st.castShadow = true; group.add(st);
     const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.16, 1.02, 10), std('#3a2b20', { rough: 0.5, metal: 0.35 }));
     p2.position.set(x, 0.52, z); group.add(p2);
-    const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.044, 0.1, 12), std('#ffffff', { rough: 0.3 }));
-    c2.position.set(x + 0.12, 1.13, z - 0.08); group.add(c2);
+    // ☕ 2026-12-29 cafefix1: 시작부터 테이블 위에 커피잔이 놓여 있으면 "주문해서 받아온다"는 느낌이 안 살아서
+    //   장식용 컵은 치우고 작은 냄킨·메뉴 카드로 바꿨다. 커피잔은 주문 후에만 생긴다.
+    const menuCard = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.012, 0.22), std('#fff7e8', { rough: 0.8 }));
+    menuCard.position.set(x + 0.12, 1.086, z - 0.08); menuCard.rotation.y = 0.35; group.add(menuCard);
   });
   // 옷걸이 (문 옆)
   const rack = new THREE.Group();
@@ -311,22 +313,8 @@ export function buildCafe(scene, { tex }) {
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.74, 10), std('#3a2b20', { rough: 0.6, metal: 0.3 }));
     leg.position.set(x, 0.37, z); leg.castShadow = true;
     tableGroup.add(leg);
-    // 테이블 위 컵 & 케이크 접시
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.046, 0.11, 14), std('#ffffff', { rough: 0.28 }));
-    cup.position.set(x + 0.22, 0.855, z - 0.14); cup.castShadow = true;
-    tableGroup.add(cup);
-    const coffeeSurf = new THREE.Mesh(new THREE.CircleGeometry(0.045, 12), std('#6b3f21', { rough: 0.35 }));
-    coffeeSurf.rotation.x = -Math.PI / 2; coffeeSurf.position.set(x + 0.22, 0.912, z - 0.14);
-    tableGroup.add(coffeeSurf);
-    if (idx % 2 === 0) {
-      const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.018, 20), std('#f4efe6', { rough: 0.35 }));
-      plate.position.set(x - 0.24, 0.8, z + 0.16);
-      tableGroup.add(plate);
-      const slice = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.12, 3), std('#ffd0a0', { rough: 0.9 }));
-      slice.position.set(x - 0.24, 0.87, z + 0.16);
-      slice.rotation.y = 0.4;
-      tableGroup.add(slice);
-    }
+    // ☕ 2026-12-29 cafefix1: 테이블 위 기본 커피잔·케이크 접시 제거 — 빈 테이블에서 시작하고,
+    //   카운터에서 주문해 받은 커피가 이 테이블 위에 놓인다(addCoffeeCup).
     // 의자 2개 (등받이가 바깥쪽 → 사람은 테이블 정면을 바라보고 앉음)
     [[0.86, 0], [-0.86, 0]].forEach(([dx, dz], ci) => {
       const ch = new THREE.Group();
@@ -352,7 +340,15 @@ export function buildCafe(scene, { tex }) {
     });
   });
 
-  // 창가 바 좌석 (높은 스툴 — 좌판 y=0.75, 창문 쪽(-x)을 바라봄)
+  // 창가 바 좌석 (높은 스툴 — 좌판 y=0.75, 창문 쪽(-x)을 바라봄) + 창가 바 테이블 선반
+  const WIN_BAR_Y = 0.96;
+  const winBar = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.06, 5.4), std('#8a5f38', { rough: 0.65 }));
+  winBar.position.set(-7.32, WIN_BAR_Y - 0.03, 0.75); winBar.castShadow = winBar.receiveShadow = true;
+  group.add(winBar);
+  [-1.4, 0.1, 1.6, 2.9].forEach((bz) => {
+    const br = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.05, 0.05), std('#3a2b20', { rough: 0.5, metal: 0.4 }));
+    br.position.set(-7.3, WIN_BAR_Y - 0.1, bz); group.add(br);
+  });
   const stoolSpots = [];
   for (let i = 0; i < 4; i++) {
     const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.17, 0.06, 16), std('#6b4726', { rough: 0.7 }));
@@ -365,6 +361,7 @@ export function buildCafe(scene, { tex }) {
       id: `stool-${i}`, kind: 'seat', tag: 'window',
       x: -W / 2 + 1.05, z: -1.2 + i * 1.3, y: 0, seatY: 0.75,
       faceYaw: -Math.PI / 2, label: '창가 의자', emoji: '🪟',
+      barX: -7.25, barY: WIN_BAR_Y, barZ: -1.2 + i * 1.3,
     });
   }
 
@@ -482,9 +479,9 @@ export function buildCafe(scene, { tex }) {
   });
 
   // ---------- 커피 김 파티클 ----------
-  const steamSpots = [];
-  tableSpots.forEach(([x, z]) => steamSpots.push(new THREE.Vector3(x + 0.22, 0.95, z - 0.14)));
-  steamSpots.push(new THREE.Vector3(-3.2, 1.55, -4.35)); // 에스프레소 머신 스팀
+  // ☕ 2026-12-29 cafefix1: 테이블 위 커피잔이 없어졌으므로 김은 에스프레소 머신에서만 피어오른다.
+  //   주문해 받은 커피잔을 테이블에 놓으면 addCoffeeCup 이 그 컵 위로 따뜻한 김을 따로 띄운다.
+  const steamSpots = [new THREE.Vector3(-3.2, 1.55, -4.35)]; // 에스프레소 머신 스팀
 
   const steamTex = canvasTex(64, 64, (ctx, w, h) => {
     const g = ctx.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w / 2);
@@ -493,7 +490,7 @@ export function buildCafe(scene, { tex }) {
     g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   });
-  const steamCount = 70;
+  const steamCount = 16;
   const steamGeo = new THREE.BufferGeometry();
   const sPos = new Float32Array(steamCount * 3);
   const sMeta = [];
@@ -594,8 +591,106 @@ export function buildCafe(scene, { tex }) {
   ];
   const walkBounds = { minX: -7.0, maxX: 7.0, minZ: -5.5, maxZ: 5.5 };
 
+  // ---------- ☕ 주문 후 생기는 커피잔 (손에 들고 오다가 테이블/창가 바에 놓으면 여기에 만든다) ----------
+  const coffees = [];
+  const TABLE_TOP_Y = 0.795; // 테이블 상판 윗면 (원통 y=0.76 · 두께 0.07)
+  const cupSteamTex = canvasTex(64, 64, (ctx, w, h) => {
+    const g = ctx.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w / 2);
+    g.addColorStop(0, 'rgba(255,255,255,.9)');
+    g.addColorStop(0.5, 'rgba(255,250,240,.38)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  });
+  function addCoffeeCup({ x, y = TABLE_TOP_Y, z, ice = false, sparkle = true } = {}) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    group.add(g);
+    // 받침 접시 + 컵 + 커피 + 손잡이 (가벼운 원통 4개 — 성능 부담 0)
+    const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.098, 0.012, 20), std('#f4efe6', { rough: 0.3 }));
+    saucer.position.y = 0.006; g.add(saucer);
+    const cupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.042, 0.105, 18), std('#ffffff', { rough: 0.22 }));
+    cupBody.position.y = 0.012 + 0.0525; cupBody.castShadow = true; g.add(cupBody);
+    const surfCol = ice ? '#c98a52' : '#5a3216';
+    const sur = new THREE.Mesh(new THREE.CircleGeometry(0.046, 16), std(surfCol, { rough: 0.3 }));
+    sur.rotation.x = -Math.PI / 2; sur.position.y = 0.114; g.add(sur);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.005, 6, 20), std('#ffffff', { rough: 0.25 }));
+    rim.rotation.x = Math.PI / 2; rim.position.y = 0.1165; g.add(rim);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.007, 6, 14, Math.PI * 1.35), std('#ffffff', { rough: 0.25 }));
+    handle.position.set(0.06, 0.066, 0); handle.rotation.y = Math.PI / 2; g.add(handle);
+    if (ice) {
+      for (const [ix, iz, ry] of [[-0.012, 0.008, 0.3], [0.014, -0.01, 0.9]]) {
+        const cube = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.02, 0.026), new THREE.MeshStandardMaterial({ color: '#eaf6ff', transparent: true, opacity: 0.75, roughness: 0.1 }));
+        cube.position.set(ix, 0.118, iz); cube.rotation.y = ry; g.add(cube);
+      }
+    }
+    // 따뜻한 김 — 컵 위로 6개 입자 (뜨거운 커피만)
+    let steamFn = null;
+    if (!ice) {
+      const N = 6;
+      const sg = new THREE.BufferGeometry();
+      const sp = new Float32Array(N * 3);
+      const meta = [];
+      for (let i = 0; i < N; i++) {
+        meta.push({ life: i / N, sp: 0.32 + Math.random() * 0.2, wb: Math.random() * 6.28 });
+        sp[i * 3] = x; sp[i * 3 + 1] = y + 0.13; sp[i * 3 + 2] = z;
+      }
+      sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+      const sm = new THREE.PointsMaterial({ map: cupSteamTex, size: 0.17, transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending, color: '#fff8ec' });
+      const pts = new THREE.Points(sg, sm);
+      pts.renderOrder = 5;
+      group.add(pts);
+      steamFn = (dt, t) => {
+        const a = sg.attributes.position.array;
+        for (let i = 0; i < N; i++) {
+          const m = meta[i];
+          m.life += dt * m.sp; if (m.life > 1) m.life -= 1;
+          const l = m.life;
+          a[i * 3] = x + Math.sin(t * 1.4 + m.wb) * 0.05 * l;
+          a[i * 3 + 1] = y + 0.13 + l * 0.5;
+          a[i * 3 + 2] = z + Math.cos(t * 1.2 + m.wb) * 0.05 * l;
+        }
+        sg.attributes.position.needsUpdate = true;
+        sm.opacity = 0.5 + Math.sin(t * 2.1) * 0.08;
+      };
+      updaters.push(steamFn);
+    }
+    // ✨ 놓는 순간 반짝 — 바닥 링이 퍼지며 사라짐
+    let ring = null; let ringFn = null;
+    if (sparkle) {
+      ring = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.16, 28), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.set(x, y + 0.02, z); ring.renderOrder = 21;
+      group.add(ring);
+      let rt = 0;
+      ringFn = (dt) => {
+        rt += dt; const k = Math.min(1, rt / 0.8);
+        ring.scale.setScalar(1 + k * 3.2);
+        ring.material.opacity = (1 - k) * 0.9;
+        if (k >= 1) {
+          ring.visible = false; ring.material.opacity = 0;
+          const i1 = updaters.indexOf(ringFn); if (i1 >= 0) updaters.splice(i1, 1);
+          ringFn = null;
+        }
+      };
+      updaters.push(ringFn);
+    }
+    const handleObj = {
+      group: g, x, y, z, ice,
+      dispose() {
+        group.remove(g);
+        if (steamFn) { const i = updaters.indexOf(steamFn); if (i >= 0) updaters.splice(i, 1); steamFn = null; }
+        if (ringFn) { const i = updaters.indexOf(ringFn); if (i >= 0) updaters.splice(i, 1); ringFn = null; }
+        g.traverse((o) => { if (o.isMesh) { o.geometry?.dispose?.(); o.material?.dispose?.(); } });
+        const ci = coffees.indexOf(handleObj); if (ci >= 0) coffees.splice(ci, 1);
+      },
+    };
+    coffees.push(handleObj);
+    return handleObj;
+  }
+  function removeAllCoffeeCups() { [...coffees].forEach((c) => c.dispose()); }
+
   return {
     group, updaters, setExitOpen, isExitOpen: () => exitOpen,
+    addCoffeeCup, removeAllCoffeeCups, coffees, tableTopY: TABLE_TOP_Y, windowBarY: WIN_BAR_Y,
     exitPosition: new THREE.Vector3(5.4, 0, -D / 2 + 1.5),
     center: new THREE.Vector3(0, 0, 0),
     bounds: { W, D, H },

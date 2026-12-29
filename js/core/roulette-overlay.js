@@ -19,7 +19,7 @@ import {
   readHangulStamps,
   getLocalHangulStamps,
   getLingoHistoryKey,
-} from './lingo-history.js?v=20261228-roulette1';
+} from './lingo-history.js?v=20261229-cafefix1';
 
 const SITE = 'malmun';
 const FILE = 'games/hangul-roulette.html';

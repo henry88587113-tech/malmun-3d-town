@@ -55,7 +55,7 @@ for (const k of ['done.scorePct', 'done.scorePctLabel', 'done.accuracy', 'done.w
 }
 ok('⑤ ko: 정답률/점수율/오답 라벨', dict.includes("'done.accuracy': R('정답률'") && dict.includes("'done.scorePct': R('점수율 {p}%'") && dict.includes("'done.wrongCount': R('오답'"));
 const ver = read('sw.js').match(/const VERSION = '([^']+)'/);
-ok('⑤ SW 버전 v51 wave2b', ver && ver[1] === 'malmun3d-v52-2026-12-28-roulette1', ver && ver[1]);
+ok('⑤ SW 버전 v51 wave2b', ver && ver[1] === 'malmun3d-v53-2026-12-29-cafefix1', ver && ver[1]);
 
 if (fails.length) { console.log(`TOPIK 완료 요약 감사: ${pass} PASS · ${fails.length} FAIL`); fails.forEach((f) => console.log('  ✗ ' + f)); process.exit(1); }
 console.log(`🏛️ TOPIK 완료 요약 감사: ${pass} PASS · FAIL 0 — 11/15 → 73% · 오답 4개 · 복습 4문항 · 점수율 89%`);

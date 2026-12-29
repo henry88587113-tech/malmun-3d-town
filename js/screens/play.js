@@ -9,24 +9,34 @@ import { createActionRunner } from '../three/action-queue.js';
 import { t, pick, getLang, esc, numUnit } from '../core/i18n.js';
 import { openModal, closeModal, toast, fmtTime } from '../core/ui.js';
 import { generateRound, generateThemeRound } from '../data/quiz.js';
-import { buildActionQuiz } from '../data/action-quiz.js?v=20261228-roulette1';
+import { buildActionQuiz } from '../data/action-quiz.js?v=20261229-cafefix1';
 import { getActions, matchSpoken, buildActionChoices } from '../data/actions.js';
-import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261228-roulette1';
+import { parseChain, quickMoveCommands, quickActionCommands, quickChainCommands, findQuickCommand, DEST } from '../data/move-commands.js?v=20261229-cafefix1';
 import { CATEGORY_KEYS } from '../data/quiz.js';
 import { THEMES, getTheme, themeActions, themeDestMap, themeSpotOf } from '../data/themes.js';
 import { normalizePlace, placeTitleKey } from '../data/places.js';
 import { DICT } from '../data/i18n-dict.js';
-import { pickReviewExpressions } from '../data/review-expressions.js?v=20261228-roulette1';
-import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261228-roulette1';
+import { pickReviewExpressions } from '../data/review-expressions.js?v=20261229-cafefix1';
+import { requestAI, readCache, writeCache, cancelAI } from '../core/ai-command.js?v=20261229-cafefix1';
 import * as sfx from '../core/sfx.js';
-import { speak as ttsSpeak, stopSpeak } from '../core/tts.js?v=20261228-roulette1';
-import * as bgm from '../core/bgm.js?v=20261228-roulette1';
+import { speak as ttsSpeak, stopSpeak } from '../core/tts.js?v=20261229-cafefix1';
+import * as bgm from '../core/bgm.js?v=20261229-cafefix1';
 import * as store from '../core/store.js';
 import { pwaButton, HUB_URL } from './common.js';
 import { getActiveClassroomContext, saveClassroomStamp, bumpShadowPractice } from '../core/classroom-bridge.js';
 import { themeWebzineKey, webzineUrl, studyBackBoxHtml, missedWebzinesHtml, resolveWebzineKey, WEBZINES } from '../data/webzine-links.js';
 
 const THEME_BUILDERS = { conv: buildConv, hospital: buildHospital, subway: buildSubway };
+
+// ☕ 2026-12-29 cafefix1 — 카페 초보 미션 순서를 실제 카페 동선대로 고정:
+//   ① 주문 → ② 받아서 앉기 → ③ 감사 인사 → (나머지 7개 미션은 자유 연습)
+const CAFE_FLOW = ['order', 'sit', 'thank', 'greet', 'liftCup', 'stand', 'drinkWater', 'eatCake', 'wait', 'pay'];
+// 카페 미션 마커·안내 위치를 실제 장소로 매핑 (예전엔 방 가운데 임의 좌표 SPOTS)
+const CAFE_ACT_SPOT = {
+  order: 'counter', orderIced: 'counter', pay: 'counter', askReceipt: 'counter', askWifi: 'counter', addSugar: 'counter',
+  sit: 'table', thank: 'table', greet: 'table', liftCup: 'table', drinkWater: 'table', eatCake: 'table', stand: 'table', moveSeat: 'table', tidyTray: 'table',
+  wait: 'window', waitBuzzer: 'pickup', takeout: 'pickup', bringStraw: 'pickup', bye: 'exit',
+};
 
 const MOVE_KEY_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const WALK_BOUNDS = { minX: -7.0, maxX: 7.0, minZ: -5.5, maxZ: 5.5 };
@@ -95,7 +105,19 @@ export function mountPlay(root, { room, onExit }) {
 
   // ---------- 상태 ----------
   const actionPool = theme ? themeActions(theme, level) : getActions(level);
-  let actions = shuffle(actionPool.slice(0, goal));
+  // ☕ 카페 초보는 셔플 대신 카페 동선 순서(주문→앉기→감사 인사→…)로 고정 — 처음 하는 사람이 흐름을 따라갈 수 있게
+  function initialActions() {
+    if (!theme && level === 'beginner') {
+      const byId = new Map(actionPool.map((a) => [a.id, a]));
+      const ordered = CAFE_FLOW.map((id) => byId.get(id)).filter(Boolean);
+      const rest = actionPool.filter((a) => !ordered.includes(a));
+      return [...ordered, ...rest].slice(0, goal);
+    }
+    return shuffle(actionPool.slice(0, goal));
+  }
+  let actions = initialActions();
+  // ☕ 카페 커피 동선 상태 머신: none(미주문) → carrying(받아서 손에 들고 있음) → placed(테이블에 놓음) → done(감사 인사까지)
+  const coffee = { status: 'none', ice: false, placed: [] };
   const makeRound = (seed = null) => (theme
     ? generateThemeRound(theme, { level, count: goal, lang: getLang(), seed })
     : generateRound({ level, count: goal, lang: getLang(), custom: store.listCustom(), seed }));
@@ -179,6 +201,14 @@ export function mountPlay(root, { room, onExit }) {
       <span class="nav-info" id="pg-nav-info"></span>
       <button type="button" class="nav-go" id="pg-nav-go">${esc(t('nav.go'))}</button>
     </div>
+    <div class="play-guide" id="pg-guide" data-testid="play-guide" aria-live="polite" hidden>
+      <div class="pg-main">
+        <span class="pg-num" id="pg-guide-num">①</span>
+        <span class="pg-text" id="pg-guide-text"></span>
+        <button type="button" class="pg-go" id="pg-guide-go" data-testid="play-guide-go"></button>
+      </div>
+      <div class="pg-rescue" id="pg-rescue" data-testid="play-rescue" hidden></div>
+    </div>
     <div class="play-stage" id="pg-stage">
       <div class="play-canvas-wrap" id="pg-canvas"></div>
       <div class="level-badge ${level}" id="pg-level">${esc(level === 'inter' ? t('level.inter') : t('level.beginner'))} · ${esc(numUnit(goal, 'create.stampsUnit'))}</div>
@@ -257,7 +287,95 @@ export function mountPlay(root, { room, onExit }) {
   function onPanelResize() { applyPanelUi(); }
   window.addEventListener('resize', onPanelResize);
   applyPanelUi();
-  // ---------- 목표 앞 [👆 클릭하세요] 칩 — 2026-12-28: 아바타/중앙 시야를 가리던 큰 버튼을 3D 스테이지 맨 아래의 작은 칩으로 옮김
+
+  // ---------- ☕ 2026-12-29 cafefix1: 초보자 1줄 안내 바 + 1탭 큰 버튼 + 못 알아들은 말 구제 칩 ----------
+  //   ① 카운터에 가서 커피를 주문하세요! [☕ 주문하러 가기]
+  //   ② 주문한 커피를 받아 들고 빈 자리로 가세요! [🪑 빈 자리에 앉기]
+  //   ③ 자리에 앉아 커피를 놓고 감사 인사하세요! [🙏 감사 인사하기]
+  const guideEl = root.querySelector('#pg-guide');
+  const guideNumEl = root.querySelector('#pg-guide-num');
+  const guideTextEl = root.querySelector('#pg-guide-text');
+  const guideGoEl = root.querySelector('#pg-guide-go');
+  const rescueEl = root.querySelector('#pg-rescue');
+  let guideAction = null;
+  let lastGuideKey = '';
+
+  function expandPanel() {
+    if (window.innerWidth <= 980 && !panelExpanded) { panelExpanded = true; applyPanelUi(); }
+    try { panel.scrollTop = 0; } catch (_) {}
+  }
+  function hideRescue() {
+    if (!rescueEl) return;
+    rescueEl.hidden = true;
+    rescueEl.innerHTML = '';
+  }
+  function rescueList() {
+    if (state.phase !== 'mission') return [];
+    const list = [];
+    if (!theme) {
+      if (coffee.status === 'none') list.push({ label: t('cafeGuide.r1'), run: () => handleCommandHeard(['커피 주문해']) });
+      else if (coffee.status === 'carrying') list.push({ label: t('cafeGuide.b2'), run: () => handleCommandHeard(['자리에 앉아']) });
+      else if (coffee.status === 'placed') list.push({ label: t('cafeGuide.b3'), run: () => handleCommandHeard(['감사 인사해']) });
+    }
+    const a = actions[state.idx];
+    if (a) list.push({ label: `${a.emoji} ${a.ko}`, run: () => handleCommandHeard([a.ko]) });
+    if (theme) list.push({ label: t('cafeGuide.helpBtn'), run: () => { expandPanel(); showFallback(); } });
+    if (!theme) list.push({ label: t('cafeGuide.b2'), run: () => handleCommandHeard(['자리에 앉아']) });
+    const seen = new Set(); const out = [];
+    list.forEach((x) => { if (!seen.has(x.label) && out.length < 3) { seen.add(x.label); out.push(x); } });
+    return out;
+  }
+  function showRescue() {
+    const items = rescueList();
+    if (!rescueEl || !items.length) return;
+    rescueEl.hidden = false;
+    rescueEl.innerHTML = `<span class="pg-rescue-tip">${esc(t('cafeGuide.unknown'))}</span>`
+      + items.map((x, i) => `<button type="button" class="pg-chip" data-ri="${i}">${esc(x.label)}</button>`).join('');
+    rescueEl.querySelectorAll('.pg-chip').forEach((b) => b.addEventListener('click', () => {
+      try { b.blur(); } catch (_) {}
+      try { sfx.sfxTap(); } catch (_) {}
+      const it = items[Number(b.dataset.ri)];
+      hideRescue();
+      if (it) it.run();
+    }));
+  }
+  function guideInfo() {
+    if (state.phase === 'done') return null;
+    if (state.phase === 'exit') return { num: '🚪', text: t('cafeGuide.exit'), btn: t('cafeGuide.exitBtn'), run: () => navGo() };
+    if (state.phase === 'quiz' || state.phase === 'answered') return { num: '🧩', text: t('cafeGuide.quiz'), btn: t('cafeGuide.quizBtn'), run: () => { expandPanel(); try { sfx.sfxTap(); } catch (_) {} } };
+    if (state.phase === 'acting') return { num: '⏳', text: t('cafeGuide.acting'), btn: '', run: null };
+    const a = actions[state.idx];
+    if (!a) return null;
+    if (theme) return { num: '🙋', text: t('cafeGuide.mission', { say: a.ko }), btn: t('cafeGuide.helpBtn'), run: () => { expandPanel(); showFallback(); } };
+    if (coffee.status === 'none') return { num: '①', text: t('cafeGuide.s1'), btn: t('cafeGuide.b1'), run: () => handleCommandHeard(['커피 주문해']) };
+    if (coffee.status === 'carrying') return { num: '②', text: t('cafeGuide.s2'), btn: t('cafeGuide.b2'), run: () => handleCommandHeard(['자리에 앉아']) };
+    if (coffee.status === 'placed') return { num: '③', text: t('cafeGuide.s3'), btn: t('cafeGuide.b3'), run: () => handleCommandHeard(['감사 인사해']) };
+    return { num: '🙋', text: t('cafeGuide.mission', { say: a.ko }), btn: t('cafeGuide.helpBtn'), run: () => { expandPanel(); showFallback(); } };
+  }
+  function updateGuide() {
+    if (!guideEl) return;
+    const g = guideInfo();
+    if (!g) {
+      if (!guideEl.hidden) { guideEl.hidden = true; try { layoutDesktopPanel(); } catch (_) {} }
+      lastGuideKey = ''; return;
+    }
+    const key = [g.num, g.text, g.btn].join('|');
+    if (key === lastGuideKey) { if (guideEl.hidden) { guideEl.hidden = false; try { layoutDesktopPanel(); } catch (_) {} } return; }
+    lastGuideKey = key;
+    guideEl.hidden = false;
+    guideNumEl.textContent = g.num;
+    guideTextEl.textContent = g.text;
+    guideAction = g.run;
+    guideGoEl.hidden = !g.run;
+    guideGoEl.textContent = g.btn || '';
+    try { layoutDesktopPanel(); } catch (_) {}
+  }
+  guideGoEl?.addEventListener('click', () => {
+    try { guideGoEl.blur(); } catch (_) {}
+    try { sfx.sfxTap(); } catch (_) {}
+    hideRescue();
+    if (typeof guideAction === 'function') guideAction();
+  });
   //   · 목표가 바뀔 때만 3초쯤 보였다가 부드럽게 사라진다 (탭하면 즉시 사라짐) → 3D 화면 중앙은 항상 뻥 뚫림
   const clickHereBtn = root.querySelector('#pg-clickhere');
   const clickHereSub = root.querySelector('#pg-clickhere-sub');
@@ -376,7 +494,10 @@ export function mountPlay(root, { room, onExit }) {
   function layoutDesktopPanel() {
     if (!panel.classList.contains('desktop')) return;
     const bar = root.querySelector('#pg-nav') || root.querySelector('#pg-ctrlbar');
-    const top = Math.round((bar ? bar.getBoundingClientRect().bottom : 100) + 8);
+    const guide = root.querySelector('#pg-guide');
+    let bottom = bar ? bar.getBoundingClientRect().bottom : 100;
+    if (guide && !guide.hidden) bottom = Math.max(bottom, guide.getBoundingClientRect().bottom);
+    const top = Math.round(bottom + 8);
     panel.style.top = top + 'px';
     panel.style.maxHeight = `calc(100vh - ${top + 14}px)`;
   }
@@ -393,26 +514,108 @@ export function mountPlay(root, { room, onExit }) {
     spots: cafe.spots, obstacles: cafe.obstacles, bounds: cafe.walkBounds || WALK_BOUNDS,
     onBubble: (txt) => { if (txt) setBubble(txt); },
     onSpeak: (txt) => { if (txt) speak(txt); },
+    onSeat: (seat) => { frameSeated(seat); },
+    onStand: () => { frameStanding(); },
   });
   runner.setCameraTarget(orbit.state.target);
+
+  // ---------- 🎥 2026-12-29 cafefix1: 착석해도 화면이 가리지 않는 카메라 ----------
+  //  · 목표(tgt)는 항상 아바타를 따라간다 (예전엔 목표를 방 안쪽으로 clamp 해서, 앞쪽 자리에 앉으면 아바타가 화면 밖으로 밀려났다)
+  //  · 앉으면 의자 정면(테이블 방향) 뒤에서 어깨 너머로 보이도록 시선을 부드럽게 돌린다 (frameSeated)
+  //  · 카메라가 벽 밖으로 나가려 하면 각도를 바꾸거나 시선 선을 따라 당겨서(ray) 절대 벽을 뚫지 않는다
+  const ROOM = { minX: -7.45, maxX: 7.45, minZ: -5.95, maxZ: 5.95, minY: 0.55, maxY: 3.85 };
+  const CAM_HOME_DIST = orbit.state.dist;
+  let camTween = null;
+  let seatedView = false;
+  function camMaxDist(theta, phi, tx, ty, tz) {
+    const sp = Math.sin(phi);
+    const dx = sp * Math.sin(theta), dy = Math.cos(phi), dz = sp * Math.cos(theta);
+    let d = 60;
+    if (dx > 1e-4) d = Math.min(d, (ROOM.maxX - tx) / dx); else if (dx < -1e-4) d = Math.min(d, (ROOM.minX - tx) / dx);
+    if (dz > 1e-4) d = Math.min(d, (ROOM.maxZ - tz) / dz); else if (dz < -1e-4) d = Math.min(d, (ROOM.minZ - tz) / dz);
+    if (dy > 1e-4) d = Math.min(d, (ROOM.maxY - ty) / dy); else if (dy < -1e-4) d = Math.min(d, (ROOM.minY - ty) / dy);
+    return Math.max(0.8, d - 0.15);
+  }
+  function swingCamera(to, dur = 0.55) {
+    camTween = { from: { theta: orbit.state.theta, phi: orbit.state.phi, dist: orbit.state.dist }, to, t: 0, dur };
+  }
+  function frameSeated(seat) {
+    if (cancelled) return;
+    seatedView = true;
+    const pos = avatar.root.position;
+    const f = seat && seat.faceYaw != null ? seat.faceYaw : avatar.root.rotation.y;
+    const tx = pos.x + Math.sin(f) * 0.35, ty = 1.02, tz = pos.z + Math.cos(f) * 0.35;
+    const want = window.innerWidth <= 720 ? 5.0 : 4.6;
+    const phi = 1.16;
+    let best = null;
+    [0, 0.5, -0.5, 1.0, -1.0, 1.55, -1.55].forEach((off) => {
+      const th = f + Math.PI + off;
+      const d = Math.min(want, camMaxDist(th, phi, tx, ty, tz));
+      const score = d - Math.abs(off) * 0.35;
+      if (!best || score > best.score) best = { theta: th, phi, dist: Math.max(2.2, d), score };
+    });
+    if (!best) return;
+    orbit.state.target.set(tx, ty, tz);
+    swingCamera({ theta: best.theta, phi: best.phi, dist: best.dist }, 0.55);
+  }
+  function frameStanding() {
+    seatedView = false;
+    const want = window.innerWidth <= 720 ? 7.6 : 6.2;
+    const tx = avatar.root.position.x, ty = window.innerWidth <= 720 ? 1.30 : 1.15, tz = avatar.root.position.z;
+    let best = null;
+    [CAM_HOME.theta, CAM_HOME.theta + 0.5, CAM_HOME.theta - 0.5, CAM_HOME.theta + 1.0, CAM_HOME.theta - 1.0].forEach((th, i) => {
+      const d = Math.max(2.6, Math.min(want, camMaxDist(th, CAM_HOME.phi, tx, ty, tz)));
+      const score = d - i * 0.4;
+      if (!best || score > best.score) best = { theta: th, phi: CAM_HOME.phi, dist: d, score };
+    });
+    if (best) swingCamera({ theta: best.theta, phi: best.phi, dist: best.dist }, 0.45);
+  }
+  function placeCamera(tgt, dt) {
+    if (seatedView && !avatar.seated) seatedView = false;
+    const pos = avatar.root.position;
+    const seat = seatedView ? (runner.state.lastSeat || null) : null;
+    const f = seat && seat.faceYaw != null ? seat.faceYaw : avatar.root.rotation.y;
+    const ahead = seatedView ? 0.35 : 0.0;
+    const ty = seatedView ? 1.02 : (isSmall ? 1.30 : 1.15);
+    tgt.lerp(new THREE.Vector3(pos.x + Math.sin(f) * ahead, ty, pos.z + Math.cos(f) * ahead), Math.min(1, dt * 2.6));
+    if (camTween) {
+      camTween.t += dt;
+      const k = Math.min(1, camTween.t / camTween.dur);
+      const e = k * k * (3 - 2 * k);
+      const fr = camTween.from, to = camTween.to;
+      let dth = to.theta - fr.theta;
+      while (dth > Math.PI) dth -= Math.PI * 2;
+      while (dth < -Math.PI) dth += Math.PI * 2;
+      orbit.state.theta = fr.theta + dth * e;
+      orbit.state.phi = fr.phi + (to.phi - fr.phi) * e;
+      orbit.state.dist = fr.dist + (to.dist - fr.dist) * e;
+      if (k >= 1) camTween = null;
+    }
+    orbit.apply();
+    // 벽 밖으로 나가지 않게: 목표→카메라 선을 따라 안쪽으로 당긴다 (방향·시선 유지)
+    const cam = engine.camera;
+    const ox = cam.position.x - tgt.x, oy = cam.position.y - tgt.y, oz = cam.position.z - tgt.z;
+    let f2 = 1;
+    if (cam.position.x > ROOM.maxX) f2 = Math.min(f2, (ROOM.maxX - tgt.x) / ox);
+    if (cam.position.x < ROOM.minX) f2 = Math.min(f2, (ROOM.minX - tgt.x) / ox);
+    if (cam.position.z > ROOM.maxZ) f2 = Math.min(f2, (ROOM.maxZ - tgt.z) / oz);
+    if (cam.position.z < ROOM.minZ) f2 = Math.min(f2, (ROOM.minZ - tgt.z) / oz);
+    if (cam.position.y > ROOM.maxY) f2 = Math.min(f2, (ROOM.maxY - tgt.y) / oy);
+    if (cam.position.y < ROOM.minY) f2 = Math.min(f2, (ROOM.minY - tgt.y) / oy);
+    if (f2 < 0.999) {
+      f2 = Math.max(0.12, f2);
+      cam.position.set(tgt.x + ox * f2, tgt.y + oy * f2, tgt.z + oz * f2);
+    }
+    cam.lookAt(tgt);
+  }
   engine.onUpdate((dt, time) => {
     if (rotHold) { const nowRot = performance.now(); const rdt = Math.min(0.12, Math.max(0, (nowRot - (rotHold.last || nowRot)) / 1000)); rotHold.last = nowRot; const d = rotHold.dir * ROT_SPEED * rdt; orbit.state.theta += d; rotHold.applied += Math.abs(d); }
     updateMove(dt, time);
     avatar.update(dt, time);
     cafe.update(dt, time);
     syncClickHere();
-    // 카메라 목표를 아바타 쪽으로 부드럽게 (정밀 동선 중에도 아바타가 화면 가운데 보이게)
-    const tgt = orbit.state.target;
-    const ax = Math.max(-5.0, Math.min(5.0, avatar.root.position.x * 0.85 + 0.25));
-    const az = Math.max(-2.6, Math.min(3.2, avatar.root.position.z * 0.55 + 0.35));
-    tgt.lerp(new THREE.Vector3(ax, isSmall ? 1.35 : 1.15, az), Math.min(1, dt * 1.6));
-    orbit.apply();
-    // 카메라가 벽 밖으로 나가지 않게 실내로 제한
-    const cam = engine.camera;
-    cam.position.x = Math.max(-6.8, Math.min(6.8, cam.position.x));
-    cam.position.z = Math.max(-5.6, Math.min(5.6, cam.position.z));
-    cam.position.y = Math.max(0.9, Math.min(3.7, cam.position.y));
-    cam.lookAt(tgt);
+    updateGuide();
+    placeCamera(orbit.state.target, dt);
   });
 
   // ---------- 자유 이동: WASD · 방향키 · 바닥 클릭 · 방향 패드 · 음성 명령 ----------
@@ -681,7 +884,60 @@ export function mountPlay(root, { room, onExit }) {
     const steps = [];
     if (destOf('counter')) steps.push({ type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${destLabel('counter')}` });
     steps.push({ type: 'anim', name: anim, faceCamera: false, bubble: `🙋 ${item}`, say: item });
+    // ☕ 카페: 주문이 끝나면 바리스타에게서 커피를 받아 손에 들고 다닌다 (동선 상태 머신 → carrying)
+    if (!theme) steps.push({ type: 'call', fn: () => receiveCoffee(anim === 'orderIced') });
     return steps;
+  }
+
+  // ---------- ☕ 카페 동선: 주문 → 커피 받아 들고 → 빈 자리 앉아 테이블에 놓기 → 감사 인사 ----------
+  function receiveCoffee(ice = false) {
+    if (theme) return;
+    coffee.status = 'carrying'; coffee.ice = !!ice;
+    try { avatar.setCarry(ice ? 'iceCup' : 'cup'); } catch (_) {}
+    setBubble(t('cafeGuide.received'));
+    try { toast(t('cafeGuide.received')); } catch (_) {}
+    try { sfx.sfxCorrect(); } catch (_) {}
+    hideRescue(); updateGuide();
+  }
+  function tableCupSpot(seat) {
+    if (!seat) return null;
+    if (seat.tableX != null && seat.tableZ != null) {
+      const dx = seat.x - seat.tableX, dz = seat.z - seat.tableZ;
+      const len = Math.hypot(dx, dz) || 1;
+      return { x: seat.tableX + (dx / len) * 0.30, y: cafe.tableTopY != null ? cafe.tableTopY : 0.795, z: seat.tableZ + (dz / len) * 0.30 };
+    }
+    if (seat.barY != null) return { x: seat.barX ?? -7.25, y: seat.barY, z: seat.barZ ?? seat.z };
+    return null;
+  }
+  function placeCoffee(seat) {
+    if (theme || coffee.status !== 'carrying') return false;
+    const sp = tableCupSpot(seat);
+    if (!sp) return false;
+    try {
+      if (typeof cafe.addCoffeeCup === 'function') coffee.placed.push(cafe.addCoffeeCup({ x: sp.x, y: sp.y, z: sp.z, ice: coffee.ice }));
+    } catch (e) { console.warn('[coffee]', e && e.message); }
+    try { avatar.setCarry(null); } catch (_) {}
+    coffee.status = 'placed';
+    setBubble(t('cafeGuide.placed'));
+    try { toast(t('cafeGuide.placed')); } catch (_) {}
+    try { sfx.sfxStamp(); } catch (_) {}
+    burstEmoji('✨');
+    hideRescue(); updateGuide();
+    return true;
+  }
+  function markThanked() {
+    if (theme) return;
+    if (coffee.status === 'placed') { coffee.status = 'done'; updateGuide(); }
+  }
+  // 앉기(sit) 스텝이 끝나면 — 커피를 들고 있으면 그 자리 테이블 위에 커피잔을 놓는다
+  function withCoffeeSteps(steps) {
+    if (theme) return steps;
+    const out = [];
+    steps.forEach((s) => {
+      out.push(s);
+      if (s && s.type === 'sit') out.push({ type: 'call', fn: () => { if (coffee.status === 'carrying') placeCoffee(runner.state.lastSeat || null); } });
+    });
+    return out;
   }
   function tokenSteps(tk) {
     if (!tk) return [];
@@ -715,6 +971,18 @@ export function mountPlay(root, { room, onExit }) {
         return [{ type: 'anim', name: 'look', faceCamera: true, bubble: `👀 ${t('play.looking')}` }];
       }
       case 'order': return orderSteps(tk.item || '아메리카노 한 잔 주세요!');
+      case 'place': {
+        if (theme) return [];
+        if (coffee.status === 'carrying' && !avatar.seated) {
+          const seat = seatSpotFor(null);
+          return [{ type: 'sit', spot: seat ? seat.id : null, bubble: `🪑 ${t('play.sitting')}` }, { type: 'call', fn: () => { if (coffee.status === 'carrying') placeCoffee(runner.state.lastSeat || null); } }];
+        }
+        return [{ type: 'call', fn: () => {
+          if (coffee.status === 'carrying') placeCoffee(runner.state.lastSeat || null);
+          else if (coffee.status === 'placed' || coffee.status === 'done') setBubble(t('cafeGuide.alreadyPlaced'));
+          else setBubble(t('cafeGuide.needOrder'));
+        } }];
+      }
       case 'wave': return [{ type: 'anim', name: 'greet', faceCamera: true, bubble: `👋 ${t('play.waving')}`, say: '안녕하세요!' }];
       case 'greet': return [{ type: 'anim', name: 'greet', faceCamera: true, bubble: `👋 ${t('play.greeting')}`, say: '안녕하세요!' }];
       case 'bow': return [{ type: 'anim', name: 'bow', faceCamera: true, bubble: `🙇 ${label}` }];
@@ -730,7 +998,7 @@ export function mountPlay(root, { room, onExit }) {
         st.push({ type: 'anim', name: 'pay', faceCamera: false, bubble: `💳 ${t('play.pay')}`, say: '카드로 계산할게요.' });
         return st;
       }
-      case 'thank': return [{ type: 'anim', name: 'thank', faceCamera: true, bubble: `🙏 ${t('play.thanks')}`, say: '감사합니다!' }];
+      case 'thank': return [{ type: 'anim', name: 'thank', faceCamera: true, bubble: `🙏 ${t('play.thanks')}`, say: '감사합니다!' }, ...(theme ? [] : [{ type: 'call', fn: markThanked }])];
       case 'wait': return [{ type: 'anim', name: 'wait', faceCamera: true, bubble: `⏳ ${label}` }];
       case 'turn': return [{ type: 'faceCamera', bubble: `🔄 ${label}` }, { type: 'anim', name: 'look', dur: 1.6, bubble: `🔄 ${label}` }];
       case 'action': {
@@ -768,7 +1036,7 @@ export function mountPlay(root, { room, onExit }) {
     if (!steps.length) return;
     stopMoving();
     runner.state.hold = false;
-    runner.run(steps, { onDone: opts.onDone || null });
+    runner.run(withCoffeeSteps(steps), { onDone: opts.onDone || null });
   }
 
   // 미션 문장과 체인 토큰 매칭 (예: 미션 '일어나' + "일어나서 커피 주문해" → 일어서고 주문까지 이어서!)
@@ -811,11 +1079,19 @@ export function mountPlay(root, { room, onExit }) {
     const text = list[0] || '';
     if (voiceHeardEl) voiceHeardEl.textContent = text ? `🗣️ ${text}` : '';
     if (!list.length) return;
+    hideRescue();
     if (state.phase === 'mission') {
       const a = actions[state.idx];
       for (const alt of list) {
         const tokens = parseThemeChain(alt);
         if (a && matchSpoken(alt, a)) {
+          const { missionToken, before, extra } = splitMissionTokens(a, tokens);
+          successAction(alt, { beforeTokens: before, extraTokens: extra, missionToken });
+          return;
+        }
+        // ☕ 2026-12-29: 미션 문장이 아니어도 '지금 미션과 같은 동작'을 하는 말이면 미션 성공으로 인정
+        //   (예: 주문 미션에서 "커피 가져와", 앉기 미션에서 "자리에 앉아")
+        if (a && tokens.length && tokens.some((tk) => isMissionToken(a.id, tk))) {
           const { missionToken, before, extra } = splitMissionTokens(a, tokens);
           successAction(alt, { beforeTokens: before, extraTokens: extra, missionToken });
           return;
@@ -833,9 +1109,11 @@ export function mountPlay(root, { room, onExit }) {
         if (tokens.length) { runTokens(tokens); return; }
       }
     }
-    // 규칙 파서가 못 알아든 자유 문장 → AI 명령 해석 (0원 /api/tutor · 4초 타임아웃 · 실패 시 안내 문구 + 0.75x 격려 카드)
+    // 못 알아들은 문장 — 가만히 멈추지 않게 추천 칩을 즉시 띄우고, 규칙 파서가 못 읽은 자유 문장은 AI에게도 물어본다 (0원 /api/tutor · 4초)
+    showRescue();
     return handleAiCommand(text).then((r) => {
       if (!r || r.ok || cancelled || state.phase !== 'mission') return r;
+      showRescue();
       showShadow();
       return r;
     });
@@ -882,6 +1160,7 @@ export function mountPlay(root, { room, onExit }) {
     if (!list.length) { setAiPill(''); setBubble(t('ai.failed')); return false; }
     const say = String(reply || '').trim() || t('ai.ack');
     setAiPill(`🤖 ${say}`, { ms: 5000 });
+    hideRescue();
     stopListen(); stopCmdListen();
     if (state.phase === 'acting') return true;
     if (list.length === 1 && list[0].t === 'stop') { cancelCommands(); stopMoving(); setBubble(`⏹️ ${t('play.cmdStop')}`); return true; }
@@ -977,11 +1256,19 @@ export function mountPlay(root, { room, onExit }) {
 
   // ---------- 스테이션 마커 ----------
   const markers = [];
+  // 카페: 미션별로 실제 장소(카운터·테이블·창가·픽업대·출구)에 마커·비컨을 띄운다
+  function cafeSpotInfo(a, i) {
+    const key = CAFE_ACT_SPOT[a && a.id];
+    const d = key ? DEST[key] : null;
+    if (d) return { x: d.x, z: d.z, faceYaw: d.faceYaw };   
+    const s = SPOTS[i % SPOTS.length];
+    return { x: s.x, z: s.z, faceYaw: null };
+  }
   function buildMarkers() {
     markers.forEach((m) => engine.scene.remove(m.group));
     markers.length = 0;
     actions.forEach((a, i) => {
-      const spot = theme ? (themeSpotOf(theme, a) || { x: 0, z: 0 }) : SPOTS[i % SPOTS.length];
+      const spot = theme ? (themeSpotOf(theme, a) || { x: 0, z: 0 }) : cafeSpotInfo(a, i);
       const g = new THREE.Group();
       g.position.set(spot.x, 0, spot.z);
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 32), new THREE.MeshBasicMaterial({ color: '#ffcf5a', transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
@@ -1304,6 +1591,7 @@ export function mountPlay(root, { room, onExit }) {
     const heardEl = panel.querySelector('#pg-heard');
     if (heardEl) heardEl.textContent = text ? t('play.heard') + text : '';
     const list = alts.length ? alts : [text];
+    hideRescue();
     for (const alt of list) {
       const matched = action && state.phase === 'mission' && matchSpoken(alt, action);
       const tokens = parseThemeChain(alt);
@@ -1320,13 +1608,20 @@ export function mountPlay(root, { room, onExit }) {
         return;
       }
       if (tokens.length && state.phase === 'mission' && !matched) {
+        // ☕ 미션 문장이 아니어도 같은 동작을 하는 말이면 미션 성공으로 인정 (예: 주문 미션 + "커피 가져와")
+        if (action && tokens.some((tk) => isMissionToken(action.id, tk))) {
+          const { missionToken, before, extra } = splitMissionTokens(action, tokens);
+          if (voiceHeardEl) voiceHeardEl.textContent = `🗣️ ${alt}`;
+          successAction(alt, { beforeTokens: before, extraTokens: extra, missionToken });
+          return;
+        }
         // 자유 이동·동작 명령 (미션 성공 아님 — 실패 횟수에도 넣지 않음)
         if (voiceHeardEl) voiceHeardEl.textContent = `🗣️ ${alt}`;
         runTokens(tokens);
         return;
       }
     }
-    // 규칙 파서가 못 알아든 자유 문장 → AI 명령 해석 (0원 /api/tutor · 4초 타임아웃). 실패하면 기존처럼 다시 말해 달라고 안내
+    // 규칙 파서가 못 알아든 자유 문장 → AI 명령 해석 (0원 /api/tutor · 4초 타임아웃). 실패하면 추천 칩으로 구제 + 다시 말해 달라고 안내
     const phrase = String(list[0] || text || '').trim();
     if (phrase) {
       handleAiCommand(phrase).then((r) => {
@@ -1334,6 +1629,7 @@ export function mountPlay(root, { room, onExit }) {
         state.attempts++;
         sfx.sfxWrong();
         avatar.stop();
+        showRescue();
         showShadow();
       });
       return;
@@ -1342,6 +1638,7 @@ export function mountPlay(root, { room, onExit }) {
     setBubble(`${t('play.tryAgain')} (${text || '—'})`);
     sfx.sfxWrong();
     avatar.stop();
+    showRescue();
     showShadow();
   }
 
@@ -1501,6 +1798,8 @@ export function mountPlay(root, { room, onExit }) {
     const lang = getLang();
     state.phase = 'mission';
     resetShadow();
+    hideRescue();
+    updateGuide();
     const trText = pick(a.tr);
     panel.innerHTML = `
       <div class="pp-head">
@@ -1551,9 +1850,9 @@ export function mountPlay(root, { room, onExit }) {
           avatar.faceAngle(ts.faceYaw, true);
         }
       } else {
-        const spot = SPOTS[state.idx % SPOTS.length];
+        const spot = cafeSpotInfo(a, state.idx);
         avatar.walkTo(spot.x, spot.z + 0.55, {});
-        avatar.faceTo(0, 0, true);
+        if (spot.faceYaw != null) avatar.faceAngle(spot.faceYaw, true); else avatar.faceTo(0, 0, true);
       }
     }
   }
@@ -1609,7 +1908,7 @@ export function mountPlay(root, { room, onExit }) {
         { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${destLabel('counter')}` },
         { type: 'anim', name: 'pay', faceCamera: false, bubble: `💳 ${say}`, say: '카드로 계산할게요.' },
       ];
-      case 'thank': return [{ type: 'anim', name: 'thank', faceCamera: true, bubble: `🙏 ${say}`, say }];
+      case 'thank': return [{ type: 'anim', name: 'thank', faceCamera: true, bubble: `🙏 ${say}`, say }, ...(theme ? [] : [{ type: 'call', fn: markThanked }])];
       case 'orderIced': return orderSteps((missionToken && missionToken.item) || '아이스 아메리카노 한 잔 주세요!', 'orderIced');
       case 'askReceipt': return [
         { type: 'walk', spot: 'counter', face: 'counter', bubble: `☕ ${t('play.cmdGoing')} ${destLabel('counter')}` },
@@ -1691,7 +1990,7 @@ export function mountPlay(root, { room, onExit }) {
     setBubble(`${a.emoji} ${t('play.avatarDoing')}`);
     stopMoving();
     runner.state.hold = true;
-    const steps = [...tokensToSteps(opts.beforeTokens || []), ...(theme ? themeActionSteps(a) : actionSteps(a, opts.missionToken || null))];
+    const steps = withCoffeeSteps([...tokensToSteps(opts.beforeTokens || []), ...(theme ? themeActionSteps(a) : actionSteps(a, opts.missionToken || null))]);
     let finished = false;
     const finish = () => {
       if (finished || cancelled) return;
@@ -1735,6 +2034,7 @@ export function mountPlay(root, { room, onExit }) {
   function renderQuiz() {
     state.phase = 'quiz';
     panel.scrollTop = 0;
+    hideRescue(); updateGuide();
     // 🎯 미션 직후 확인 문제는 "방금 한 미션과 같은 맥락" 문제를 먼저 고릅니다 (예: 일어나 → '일어서요' 뜻).
     //    (예전에는 랜덤 문제은행에서 뽑아 '일어서기' 직후 '요일: 토요일'처럼 엉뚱한 문제가 나왔습니다.)
     const curAct = actions[state.idx] || null;
@@ -1812,12 +2112,14 @@ export function mountPlay(root, { room, onExit }) {
       if (actions.length <= state.idx) { openExit(); return; }
     }
     // 셔플된 액션 순서에 맞춰 마커 갱신은 생략(같은 10개 재사용)
+    updateGuide();
     renderMission();
   }
 
   function openExit() {
     state.phase = 'exit';
     cafe.setExitOpen(true);
+    hideRescue(); updateGuide();
     sfx.sfxDoor();
     exitHint.textContent = t('play.exitOpen');
     exitHint.classList.add('open');
@@ -2076,18 +2378,27 @@ export function mountPlay(root, { room, onExit }) {
     state.answers = []; state.missions = []; state.phase = 'mission'; state.finished = false; state.attempts = 0;
     review.active = false; review.items = []; review.done = new Set(); review.completed = false;
     stopReviewRecog(); cancelAI(); setAiPill('');
-    actions = shuffle(actionPool.slice(0, goal));
+    actions = initialActions();
     round = makeRound();
     cafe.setExitOpen(false);
     exitHint.textContent = t('play.exitLocked');
     exitHint.classList.remove('open');
     root.querySelector('#pg-score').textContent = '0';
     navLastKey = ''; navLastText = ''; navArrived = false;
+    // ☕ 커피 동선·카메라 초기화 (테이블 위에 놓았던 커피잔 제거 · 손에 든 컵 해제 · 시점 복귀)
+    if (!theme) {
+      try { avatar.setCarry(null); } catch (_) {}
+      try { if (typeof cafe.removeAllCoffeeCups === 'function') cafe.removeAllCoffeeCups(); } catch (_) {}
+      coffee.status = 'none'; coffee.ice = false; coffee.placed = [];
+    }
+    seatedView = false; camTween = null;
+    orbit.state.theta = CAM_HOME.theta; orbit.state.phi = CAM_HOME.phi; orbit.state.dist = CAM_HOME_DIST;
     buildMarkers(); renderStamps(); renderMission();
     stopMoving(); cancelCommands(); move.keys.clear();
     avatar.standInstant();
     avatar.root.position.set(START.x, 0, START.z);
     avatar.root.rotation.y = START.rot || 0;
+    orbit.state.target.set(START.x, isSmall ? 1.30 : 1.15, START.z);
     avatar.play('idle');
   }
 
@@ -2161,7 +2472,7 @@ export function mountPlay(root, { room, onExit }) {
   return {
     cleanup,
     debug: {
-      state, engine, move, runner, orbit,
+      state, engine, move, runner, orbit, coffee,
       get question() { return currentQ; },
       get round() { return round; },
       get actions() { return actions; },
@@ -2197,6 +2508,12 @@ export function mountPlay(root, { room, onExit }) {
       debugShadowSpoken(said) { finishShadowAttempt(String(said || ''), [String(said || '')]); return this.shadow; },
       debugShadowSkip() { skipShadow(); return this.shadow; },
       skipToExit() { if (cancelled || state.finished) return; state.stamps = goal; state.idx = actions.length; renderStamps(); openExit(); },
+      // ☕ 카페 동선 QA 훅
+      frameSeated, frameStanding,
+      showRescue, hideRescue, updateGuide,
+      get cameraSettled() { return !camTween; }, get seatedView() { return seatedView; },
+      get guide() { const g = root.querySelector('#pg-guide'); return g ? { hidden: g.hidden, num: (root.querySelector('#pg-guide-num') || {}).textContent || '', text: (root.querySelector('#pg-guide-text') || {}).textContent || '', btn: (root.querySelector('#pg-guide-go') || {}).textContent || '', rescueHidden: !root.querySelector('#pg-rescue') || root.querySelector('#pg-rescue').hidden, rescue: [...root.querySelectorAll('#pg-rescue .pg-chip')].map((b) => b.textContent) } : null; },
+      get chairCups() { return (cafe.coffees || []).map((c) => ({ x: +c.x.toFixed(2), y: +c.y.toFixed(2), z: +c.z.toFixed(2), ice: c.ice })); },
     },
   };
 }

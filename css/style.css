@@ -715,7 +715,7 @@ table.data tr:hover td { background: #fffaf2; }
   .more-grid { grid-template-columns: 1fr; gap: 12px; }
 }
 
-/* ---------- 20261220-more4 → 20261228-roulette1: 목표 앞 [👆 클릭하세요] — 중앙 시야 가림 제거 ----------
+/* ---------- 20261220-more4 → 20261229-cafefix1: 목표 앞 [👆 클릭하세요] — 중앙 시야 가림 제거 ----------
    모서리의 작은 칩(약 28px) · 3초 뒤 자동 페이드(.is-faded · 탭하면 즉시 페이드) · 3D 중앙/아바타는 절대 가리지 않음
    · 데스크톱(≥981): 3D 스테이지 왼쪽 아래·패널 오른쪽 옆 · 모바일(≤980): 3D 스테이지 왼쪽 위 모서리(고정 음성바·이동패드·조준 위젯과 안 겹침) */
 .near-cta { position: absolute; left: 380px; bottom: 14px; z-index: 12; display: inline-flex; flex-direction: row; align-items: center; gap: 5px; border: 2px solid #ffffff; border-radius: 999px; padding: 4px 12px; min-height: 28px; background: rgba(255, 224, 102, .95); color: #5a3000; font-weight: 900; box-shadow: 0 3px 10px rgba(120, 70, 0, .32); white-space: nowrap; max-width: 46vw; overflow: hidden; cursor: pointer; transition: opacity .45s ease, transform .45s ease; }
@@ -731,7 +731,7 @@ table.data tr:hover td { background: #fffaf2; }
   .near-cta.is-faded { transform: translateY(-6px); }
 }
 
-/* ---------- 20261228-roulette1: 상단 바 🎵/🔇 배경음악 토글 + 이렇게 말해 봐요 동적 보기 컨테이너 ---------- */
+/* ---------- 20261229-cafefix1: 상단 바 🎵/🔇 배경음악 토글 + 이렇게 말해 봐요 동적 보기 컨테이너 ---------- */
 .bgm-toggle { flex: 0 0 auto; width: 36px; height: 36px; min-width: 36px; padding: 0; border-radius: 999px; border: 1.5px solid rgba(150, 110, 70, .35); background: #fff8ee; color: #5a3418; font-size: 17px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; box-shadow: 0 2px 6px rgba(90, 52, 24, .12); }
 .bgm-toggle:hover { background: #fff1dd; }
 .bgm-toggle.off { opacity: .72; background: #f3ece4; }
@@ -914,6 +914,28 @@ table.data tr:hover td { background: #fffaf2; }
 .nav-strip .nav-go:active { transform: scale(.96); }
 .nav-strip .nav-go:disabled { opacity: .45; cursor: default; }
 .nav-strip.nav-empty .nav-go { display: none; }
+
+/* ================= ☕ 2026-12-29 cafefix1 — 초보자 1줄 안내 바 + 1탭 큰 버튼 + 구제 칩 ================= */
+.play-guide { flex: 0 0 auto; z-index: 29; position: relative; display: flex; flex-direction: column; gap: 5px; padding: 6px 10px; background: linear-gradient(180deg, #fff8e7, #ffe9c4); border-bottom: 2px solid #ffcf5a; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
+.play-guide[hidden] { display: none !important; }
+.play-guide .pg-main { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.play-guide .pg-num { flex: 0 0 auto; font-weight: 900; font-size: 17px; line-height: 1; color: #b45309; }
+.play-guide .pg-text { flex: 1 1 140px; min-width: 0; font-weight: 900; font-size: 14px; line-height: 1.28; color: #4a2a10; word-break: keep-all; }
+.play-guide .pg-go { flex: 0 0 auto; border: 0; border-radius: 999px; padding: 9px 13px; font-weight: 900; font-size: 13px; line-height: 1.15; color: #fff; background: linear-gradient(135deg, #ff9a3c, #f0691a); box-shadow: 0 4px 12px rgba(240,105,26,.38), 0 2px 0 #b45309; cursor: pointer; white-space: nowrap; }
+.play-guide .pg-go:active { transform: scale(.96); }
+.play-guide .pg-go[hidden] { display: none !important; }
+.play-guide .pg-rescue { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.play-guide .pg-rescue[hidden] { display: none !important; }
+.play-guide .pg-rescue-tip { flex: 1 1 100%; font-size: 11.5px; font-weight: 800; color: #8a4a00; line-height: 1.25; }
+.play-guide .pg-chip { flex: 0 0 auto; border: 1.5px solid #f0691a; background: #fffdf8; color: #5a2f08; border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 900; line-height: 1.15; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.14); }
+.play-guide .pg-chip:active { transform: scale(.96); }
+@media (max-width: 720px) {
+  .play-guide { padding: 5px 8px; gap: 4px; }
+  .play-guide .pg-num { font-size: 15px; }
+  .play-guide .pg-text { font-size: 12.5px; flex: 1 1 100px; }
+  .play-guide .pg-go { padding: 8px 10px; font-size: 12px; }
+  .play-guide .pg-chip { padding: 6px 9px; font-size: 11.5px; }
+}
 @media (max-width: 720px) {
   .nav-strip { gap: 5px; padding: 4px 8px; min-height: 30px; }
   .nav-strip .nav-badge { font-size: 10px; padding: 2px 6px; }
@@ -2322,7 +2344,7 @@ body.sc-in-play .topbar { position: static; }
 .sal-c-cert::before { content: ''; display: block; width: 46px; height: 3px; margin: 0 auto 8px; border-radius: 2px; background: linear-gradient(90deg, #2f7fd0, #9fd3f2); }
 @media (prefers-reduced-motion: reduce) { .sal-btn-glow { animation: none; } }
 
-/* ================= 🎮 20261228-roulette1: 새 게임 공간 5곳 · 게임 13종 · 방탈출 3D · '어떻게 하는지' 첫 안내 카드 ================= */
+/* ================= 🎮 20261229-cafefix1: 새 게임 공간 5곳 · 게임 13종 · 방탈출 3D · '어떻게 하는지' 첫 안내 카드 ================= */
 /* ---- 홈: 새 게임 공간 5곳 섹션 ---- */
 .new-zones-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .new-zones-grid .place-card.live { grid-column: auto; min-height: 240px; }

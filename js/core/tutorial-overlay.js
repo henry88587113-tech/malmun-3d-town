@@ -59,42 +59,42 @@ export const GAME_TUTORIALS = {
   play: {
     steps: [
       {
-        selector: '#pg-ctrl-keys',
+        selector: '#pg-guide-go',
         arrow: 'click',
         text: [
-          '이동 방법을 골라요. [⌨️ 키보드로 이동]을 누르면 이동 패드가 열려요!',
-          'Choose how to move. Tap [Move with keyboard] to open the move pad!',
-          '移動方法を選びましょう。[⌨️ キーボードで移動] を押すと移動パッドが開きます！',
-          '选择移动方式。按[⌨️ 键盘移动]就会打开移动键！',
-          'Chọn cách di chuyển. Nhấn [⌨️ Di chuyển bằng bàn phím] để mở bàn phím di chuyển!',
-          'Pilih cara bergerak. Tekan [⌨️ Gerak dengan keyboard] untuk membuka tombol gerak!',
-          '¡Elige cómo moverte! Pulsa [⌨️ Moverse con teclado] para abrir el pad de movimiento.'
+          '① 노란 안내 줄의 큰 버튼을 누르면 아바타가 알아서 해 줘요! 카운터에 가서 커피를 주문해요.',
+          '① Tap the big button on the yellow guide line — the avatar does it for you! Go to the counter and order a coffee.',
+          '① 黄色い案内ラインの大きなボタンを押すと、アバターがやってくれます！カウンターへ行ってコーヒーを注文しましょう。',
+          '① 按黄色引导栏上的大按钮，虚拟形象会帮你做！去柜台点咖啡吧。',
+          '① Nhấn nút lớn trên dải hướng dẫn màu vàng — avatar sẽ tự làm giúp bạn! Đến quầy gọi cà phê nhé.',
+          '① Tekan tombol besar di panduan kuning — avatar akan melakukannya! Pergi ke kasir dan pesan kopi.',
+          '① ¡Pulsa el botón grande de la franja amarilla y el avatar lo hace por ti! Ve al mostrador y pide un café.'
         ]
       },
       {
         selector: '#pg-cmd-input',
         arrow: 'type',
         text: [
-          '하고 싶은 말을 입력하거나 🎤로 말해요. 예: \'아메리카노 한 잔 주세요\'',
-          'Type what you want to say or tap the mic. e.g. \'One americano, please.\'',
-          '言いたいことを入力するかマイクで話しましょう。例：「アメリカーノを一杯ください」',
-          '输入想说的话或按麦克风说。例：“请给我一杯美式咖啡”',
-          'Gõ điều muốn nói hoặc dùng mic. Ví dụ: \'Cho tôi một ly americano\'',
-          'Ketik yang ingin dikatakan atau pakai mic. Contoh: \'Minta satu americano\'',
-          'Escribe lo que quieras decir o usa el micrófono. Ej.: \'Un americano, por favor.\''
+          '② 직접 말하고 싶으면 여기에 쓰거나 🎤를 눌러요. 예: “커피 가져와”, “자리에 앉아”',
+          '② To say it yourself, type here or tap 🎤. e.g. “커피 가져와”, “자리에 앉아”',
+          '② 自分で言うなら、ここに入力するか🎤を押します。例：「커피 가져와」「자리에 앉아」',
+          '② 想自己说就在此输入或按🎤。例：“커피 가져와”“자리에 앉아”',
+          '② Muốn tự nói thì gõ vào đây hoặc nhấn 🎤. VD: “커피 가져와”, “자리에 앉아”',
+          '② Ingin bicara sendiri? Ketik di sini atau tekan 🎤. Mis. “커피 가져와”, “자리에 앉아”',
+          '② Si quieres decirlo tú, escribe aquí o pulsa 🎤. Ej.: “커피 가져와”, “자리에 앉아”'
         ]
       },
       {
         selector: '#pg-clickhere',
         arrow: 'click',
         text: [
-          '가까이 가면 나타나는 버튼을 눌러 대화하고 문제를 풀어요!',
-          'When you get close, tap the button that appears to talk and solve questions!',
-          '近づくと出てくるボタンを押して、話したり問題を解いたりしましょう！',
-          '靠近后会出现按钮，点击它来对话并答题！',
-          'Đến gần sẽ hiện nút — nhấn để trò chuyện và giải câu hỏi!',
-          'Saat mendekat muncul tombol — ketuk untuk berbicara dan menjawab soal!',
-          '¡Al acercarte aparece un botón: tócalo para hablar y responder preguntas!'
+          '③ 가까이 가면 나타나는 [👆 클릭하세요]를 눌러 말하고, 확인 문제를 풀면 스탬프를 받아요!',
+          '③ When you get close, tap [👆 Click here], say the phrase, and solve the check question to get a stamp!',
+          '③ 近づくと出る [👆 クリック] を押して話し、確認問題を解くとスタンプがもらえます！',
+          '③ 靠近后点击出现的[👆 点击这里]，说出来并答对确认题就能得到印章！',
+          '③ Đến gần, nhấn [👆 Nhấn vào đây], nói câu và giải câu hỏi kiểm tra để nhận dấu!',
+          '③ Saat mendekat, tekan [👆 Klik di sini], ucapkan kalimatnya, lalu jawab soal cek untuk mendapat stempel!',
+          '③ Al acercarte, pulsa [👆 Pulsa aquí], dilo y resuelve la pregunta para conseguir un sello.'
         ]
       }
     ]

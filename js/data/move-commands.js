@@ -34,8 +34,9 @@ export const STOP_DEF = { id: 'stop', keys: ['멈춰', '정지', '그만', '스�
 
 // 자주 쓰는 연속 명령 (말로 움직이기 모드의 강조 칩 — 누르면 그대로 실행)
 export const CHAIN_CHIPS = [
+  { id: 'chain-coffee', text: '커피 가져와', chip: '☕ 카운터 가서 커피 가져와' },
+  { id: 'chain-sit', text: '자리에 앉아', chip: '🪑 빈 자리에 앉아' },
   { id: 'chain-order', text: '일어나서 커피 주문해', chip: '🧍☕ 일어나서 커피 주문해' },
-  { id: 'chain-sit', text: '의자에 앉아', chip: '🪑 의자에 앉아' },
   { id: 'chain-menu', text: '메뉴 봐', chip: '📋 메뉴 봐' },
   { id: 'chain-window-seat', text: '컵 들고 창가에 앉아', chip: '☕🪟 컵 들고 창가에 앉아' },
   { id: 'chain-door', text: '문 앞으로 가', chip: '🚪 문 앞으로 가' },
@@ -102,6 +103,7 @@ const VERB_DEFS = [
   { t: 'drink', emoji: '🥤', label: '마시기', keys: ['마셔', '마시', '마실', '한모금', 'drink'] },
   { t: 'eat', emoji: '🍰', label: '먹기', keys: ['케이크', '먹어', '먹자', '먹기'] },
   { t: 'order', emoji: '🙋', label: '주문하기', keys: ['주문', '시켜줘', '시켜', '주세요'] },
+  { t: 'place', emoji: '☕', label: '커피 내려놓기', keys: ['놓아', '놓고', '놓을', '내려놔', '내려놓', '컵놓', '올려놔'] },
   { t: 'wave', emoji: '👋', label: '손 흔들기', keys: ['손흔들', '손을흔들', '흔들어', '흔들', 'wave'] },
   { t: 'greet', emoji: '🙋', label: '인사하기', keys: ['인사해', '인사', '안녕', 'hello'] },
   { t: 'bow', emoji: '🙇', label: '절하기', keys: ['절해', '절하', '꾸벅', '큰절', 'bow'] },
@@ -175,6 +177,29 @@ export function parseChain(text, destDefs = null) {
       pushCand('컵들', ic, Math.max(2, norm.indexOf('들', ic + 1) + 1 - ic), () => ({ t: 'liftCup', emoji: '☕', label: '컵 들기' }));
     }
   }
+  // ☕ 2026-12-29 cafefix1 — 일상 표현으로 커피를 "가져와 / 가져오라 / 가지러 가 / 받아와 / 한 잔 / 아메리카노" 라고 하면
+  //   바로 카운터로 가서 주문하고 받아 온다 (order 토큰 · 0ms 규칙 파서 · AI 호출 없이 동작).
+  //   단, "커피 마셔 / 커피 놓아 / 커피 들고 앉아" 처럼 다른 동작이 함께 있으면 그 동작을 우선한다.
+  {
+    const ITEM_KEYS = ITEM_DEFS.map(([k]) => normText(k));
+    let itemHit = null;
+    ITEM_KEYS.forEach((k) => {
+      const i = k ? norm.indexOf(k) : -1;
+      if (i >= 0 && (!itemHit || i < itemHit.i || (i === itemHit.i && k.length > itemHit.k.length))) itemHit = { k, i };
+    });
+    if (itemHit) {
+      const FETCH_RE = /(가져|갖다|가지러|받아|받으러|주문|주세요|주시|시켜|사줘|뽑아|만들어|나와|한잔|주라|드려)/;
+      const STRONG_FETCH_RE = /(가져|갖다|가지러|받아|받으러|주문|시켜)/;
+      const hasFetch = FETCH_RE.test(norm);
+      const strongFetch = STRONG_FETCH_RE.test(norm);
+      const otherVerb = VERB_DEFS.some((v) => v.t !== 'order' && v.keys.some((k) => { const kk = normText(k); return kk && norm.includes(kk); }));
+      const blockingVerb = VERB_DEFS.some((v) => ['place', 'liftCup', 'drink', 'eat', 'sit', 'stand', 'thank', 'wave', 'greet', 'pay'].includes(v.t) && v.keys.some((k) => { const kk = normText(k); return kk && norm.includes(kk); }));
+      const anyVerb = VERB_DEFS.some((v) => v.keys.some((k) => { const kk = normText(k); return kk && norm.includes(kk); }));
+      if ((!otherVerb && (hasFetch || !anyVerb)) || (strongFetch && !blockingVerb)) {
+        pushCand(itemHit.k, itemHit.i, itemHit.k.length, () => ({ t: 'order', item: detectOrderItem(norm), emoji: '☕', label: '커피 주문해서 받기', fetch: true }));
+      }
+    }
+  }
   // 방향 이동 (다른 목적지/동작이 없을 때만 사용)
   DIR_DEFS.forEach((d) => d.keys.forEach((k) => {
     const kk = normText(k); const i = norm.indexOf(kk);
@@ -242,8 +267,16 @@ export function parseChain(text, destDefs = null) {
       continue;
     }
     if (cur.t === 'order') {
-      const token = { t: 'order', item: detectOrderItem(norm), emoji: '🙋', label: '주문하기' };
+      const prev = merged[merged.length - 1];
+      if (prev && prev.t === 'order') continue; // "커피 주문해" 처럼 아이템 단어+주문 동사가 겹쳐도 한 번만
+      const token = { t: 'order', item: detectOrderItem(norm), emoji: cur.emoji || '🙋', label: cur.label || '주문하기' };
       merged.push(token);
+      continue;
+    }
+    if (cur.t === 'place') {
+      const prev = merged[merged.length - 1];
+      if (prev && prev.t === 'place') continue;
+      merged.push({ t: 'place', emoji: '☕', label: cur.label || '커피 내려놓기' });
       continue;
     }
     if (cur.t === 'sit') {
@@ -258,9 +291,10 @@ export function parseChain(text, destDefs = null) {
   }
 
   // '일어나서' 같은 경우: stand 뒤 다른 동작이 오면 그대로 순차 실행 (stand → ...)
-  // 목적지가 하나도 없고 walkDir 만 남은 경우 그대로 반환
-  // "창가로 가" 처럼 dest만 있고 goto 로 변환된 것은 정상
-  return merged;
+  // "감사 인사해" → thank 하나만 (greet '인사' 중복 제거)
+  const hasThank = merged.some((o) => o.t === 'thank');
+  const finalOut = hasThank ? merged.filter((o) => o.t !== 'greet') : merged;
+  return finalOut;
 }
 
 // 기존 호환: parseChain 결과를 옛 명령 형태로 변환

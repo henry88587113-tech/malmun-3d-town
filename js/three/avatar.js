@@ -612,8 +612,18 @@ export function createAvatar(opts = {}) {
   let sitLift = 0;      // 좌판 높이 보정 (의자 좌판 y - 0.46)
   let seated = false;   // 의자에 앉아 있는 상태 (sitHold 유지)
 
+  // ☕ 2026-12-29 cafefix1 — 들고 다니는 소품(carryProp): 걷기·서기·앉기 중에도 손에서 사라지지 않는다.
+  //   (예: 카운터에서 받은 커피컵을 빈 자리까지 들고 가다가 테이블에 내려놓을 때 setCarry(null)로 비운다)
+  let carryProp = null;
+  let shownProps = [];
   function setProps(visibleList) {
-    Object.entries(props).forEach(([k, p]) => { if (k !== 'led') p.visible = visibleList.includes(k); });
+    shownProps = Array.isArray(visibleList) ? visibleList : [];
+    Object.entries(props).forEach(([k, p]) => { if (k === 'led') return; p.visible = shownProps.includes(k) || k === carryProp; });
+  }
+  function setCarry(name) {
+    carryProp = (name && props[name]) ? name : null;
+    setProps(shownProps);
+    return carryProp;
   }
 
   // 각 행동: (p, phase) => p 를 채움
@@ -1731,7 +1741,8 @@ export function createAvatar(opts = {}) {
   root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
 
   return {
-    root, play, playTemplate, stop, walkTo, faceTo, faceAngle, clearFace, faceDir, cancelMove, setWalking, sit, standUp, standInstant, update, props,
+    root, play, playTemplate, stop, walkTo, faceTo, faceAngle, clearFace, faceDir, cancelMove, setWalking, sit, standUp, standInstant, update, props, setCarry,
+    get carry() { return carryProp; },
     setMood, setLook, looks: AVATAR_LOOKS,
     get mood() { return mood; }, get look() { return currentLookId; },
     get animName() { return anim.name; }, get activeProp() { return activeProp; }, get animT() { return anim.t; }, get animDur() { return anim.dur; }, get moveActive() { return move.active; },
